@@ -1,0 +1,11 @@
+.ai-status {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+.ai-status p {
+  margin: 0;
+}
+.ai-status p + p {
+  margin-top: 12px;
+}

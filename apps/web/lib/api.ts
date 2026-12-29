@@ -123,6 +123,8 @@ export interface Health {
   observedAt: string;
   startedAt: string;
   worker: string;
+  workerStartedAt: string | null;
+  redis: string;
   ai: string;
 }
 export const statuses = [

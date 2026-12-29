@@ -1,0 +1,61 @@
+.analytics-workspace > :last-child {
+  margin-bottom: 0;
+}
+.analytics-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.analytics-filters .form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.analytics-table :is(th, td) {
+  vertical-align: top;
+}
+.analytics-table tbody th {
+  font-weight: 600;
+}
+.analytics-table small {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.analytics-table .analytics-caution {
+  color: #74540d;
+}
+.analytics-table caption {
+  margin-bottom: 8px;
+  color: var(--muted);
+  text-align: left;
+}
+.analytics-bar {
+  display: block;
+  max-width: 140px;
+  height: 5px;
+  margin-bottom: 6px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+.analytics-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.analytics-workspace .cards-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 0 20px;
+}
+@media (max-width: 1150px) {
+  .analytics-filters .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .analytics-filters .form-grid,
+  .analytics-workspace .cards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

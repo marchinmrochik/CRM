@@ -10,11 +10,11 @@ test('validated test-only analysis requires individual approval and never publis
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   const profile = await (await page.request.get('/api/v1/profile')).json();
   test.skip(
     profile?.content?.name !== 'Alex Morgan',
-    'Preserve a personal profile; this scenario uses only the synthetic Phase 2 fixture.',
+    'Preserve a personal profile; this scenario uses only the synthetic fixture.',
   );
   const headers = {
     Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
@@ -112,7 +112,7 @@ test('validated test-only analysis requires individual approval and never publis
   } finally {
     await db.$disconnect();
   }
-  await page.goto(`/?view=resumes&draft=${draft.id}`);
+  await page.goto(`/resume/drafts/${draft.id}`);
   await expect(page.getByRole('heading', { name: 'Extracted requirements' })).toBeVisible();
   const requirementsForm = page
     .getByRole('button', { name: 'Add reviewed requirements' })

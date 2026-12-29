@@ -1,0 +1,61 @@
+.operation-list,
+.attempt-list {
+  display: grid;
+  gap: 10px;
+}
+.operation-list {
+  max-height: 480px;
+  overflow: auto;
+  padding: 4px;
+}
+.operation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.operation-list .operation-row {
+  margin: 0;
+}
+.operation-row:hover {
+  background: var(--canvas);
+}
+.operation-row small {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.operation-detail {
+  overflow-wrap: anywhere;
+}
+.attempt-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.attempt-card p {
+  margin-bottom: 6px;
+}
+.operation-failed {
+  background: #fbe9e7;
+  color: #96362d;
+}
+.operation-succeeded {
+  background: #e4f1e6;
+  color: #2c6440;
+}
+.operation-retrying,
+.operation-running {
+  background: #fbf0d6;
+  color: #74540d;
+}

@@ -8,7 +8,7 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   const existing = await (await page.request.get('/api/v1/profile')).json();
   test.skip(
     !!existing && existing.content.name !== 'Alex Morgan',
@@ -32,8 +32,9 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
     })
   ).json();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Profile', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Resume', exact: true }).click();
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
   await page.getByLabel('Full name').fill('Alex Morgan');
   await page.getByLabel('Professional headline').fill('Senior Frontend Engineer');
   await page.getByLabel('Email', { exact: true }).fill('alex.morgan@example.com');
@@ -81,7 +82,7 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await expect(
     page.getByText('Revision ' + ((existing?.revision ?? 0) + 1), { exact: true }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Resumes', exact: true }).click();
+  await page.getByRole('link', { name: 'All resumes', exact: true }).click();
   await page.getByRole('button', { name: 'Create tailored resume', exact: true }).click();
   const name = `React tailoring ${Date.now()}`;
   await page.getByLabel('Resume name').fill(name);
@@ -127,19 +128,19 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
     timeout: 20000,
   });
   const versionUrl = page.url();
-  const versionId = new URL(versionUrl).searchParams.get('version')!;
+  const versionId = new URL(versionUrl).pathname.split('/').at(-1)!;
   const version = await (await page.request.get(`/api/v1/resume-versions/${versionId}`)).json();
   const pdf = await page.request.get(`/api/v1/resumes/${version.artifactId}/download`);
   expect(pdf.headers()['content-type']).toContain('application/pdf');
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
-  await page.getByRole('button', { name: '← Resume library' }).click();
+  await page.getByRole('link', { name: '← Resume library' }).click();
   await expect(
     page.getByRole('heading', { name: version.artifact.name, exact: true }),
   ).toBeVisible();
   const app = await (
     await page.request.post('/api/v1/applications', { headers, data: { vacancyId: vacancy.id } })
   ).json();
-  await page.goto(`/?view=applications&application=${app.id}`);
+  await page.goto(`/applications/${app.id}`);
   await page.getByLabel('New status').selectOption('applied');
   await page.getByLabel('Resume actually sent').selectOption(version.artifactId);
   await page.getByRole('button', { name: 'Update status' }).click();

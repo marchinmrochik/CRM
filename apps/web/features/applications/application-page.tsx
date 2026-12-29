@@ -1,47 +1,64 @@
 'use client';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { api, Application, Resume, statuses, iso } from '../lib/api';
-import { Badge, ErrorNotice, Field, Form } from './ui';
-import { useLocale } from './locale';
+import { api, ApiError, iso, statuses, type Application, type Resume } from '../../lib/api';
+import { useRefresh } from '../../components/actions';
+import { useLocale } from '../../components/locale';
+import { NotFound } from '../../components/not-found';
+import { PageTitle } from '../../components/page-header';
+import { Badge, ErrorNotice, Field, Form } from '../../components/ui';
 import { MilestoneForm } from './milestone-form';
+import './applications.css';
 
-export function ApplicationDetail({
-  id,
-  onBack,
-  refresh,
-  onTailor,
-}: {
-  id: string;
-  onBack: () => void;
-  refresh: () => Promise<void>;
-  onTailor?: (vacancyId: string) => void;
-}) {
-  const { t, label, date, event: translateEvent } = useLocale();
+export function ApplicationPage({ id }: { id: string }) {
+  const { t } = useLocale();
   const query = useQuery({
     queryKey: ['application', id],
     queryFn: () => api<Application>(`applications/${id}`),
   });
-  const resumes = useQuery({ queryKey: ['resumes'], queryFn: () => api<Resume[]>('resumes') });
-  const a = query.data;
-  if (!a)
+  if (query.error instanceof ApiError && query.error.status === 404)
     return (
-      <>
-        <ErrorNotice error={query.error} />
-        <p>{query.isPending ? t('Loading application…') : t('Application unavailable.')}</p>
-        <button className="button" onClick={onBack}>
-          {t('Back to applications')}
-        </button>
-      </>
+      <NotFound
+        title={t('Application not found')}
+        href="/applications"
+        action={t('Back to applications')}
+      >
+        {t('It may have been deleted, or the link is incomplete.')}
+      </NotFound>
     );
   return (
     <>
-      <button className="text-button" onClick={onBack}>
-        {t('← All applications')}
-      </button>
-      <div className="detail-heading">
+      <Link href="/applications">{t('← All applications')}</Link>
+      <ErrorNotice error={query.error} />
+      {query.data ? (
+        <ApplicationDetail application={query.data} />
+      ) : (
+        <>
+          <PageTitle title={t('Applications')} />
+          {query.isPending ? (
+            <p role="status">{t('Loading application…')}</p>
+          ) : (
+            <button className="button" onClick={() => void query.refetch()}>
+              {t('Try again')}
+            </button>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+function ApplicationDetail({ application: a }: { application: Application }) {
+  const { t, label, date, event: translateEvent } = useLocale();
+  const refresh = useRefresh();
+  const resumes = useQuery({ queryKey: ['resumes'], queryFn: () => api<Resume[]>('resumes') });
+  const id = a.id;
+  return (
+    <>
+      <PageTitle title={`${a.vacancySnapshot.title} – ${a.vacancySnapshot.company}`} />
+      <header className="detail-heading">
         <div>
           <p className="eyebrow">{a.vacancySnapshot.company}</p>
-          <h2>{a.vacancySnapshot.title}</h2>
+          <h1>{a.vacancySnapshot.title}</h1>
           <p>
             {t('Created {created} · Submitted {submitted}', {
               created: date(a.createdAt),
@@ -50,17 +67,18 @@ export function ApplicationDetail({
           </p>
         </div>
         <Badge value={a.status} />
-      </div>
-      {onTailor && (
-        <button className="button primary" onClick={() => onTailor(a.vacancy.id)}>
+        <Link
+          className="button primary"
+          href={`/resume?create=true&vacancy=${a.vacancy.id}&application=${id}`}
+        >
           {t('Create tailored resume')}
-        </button>
-      )}
+        </Link>
+      </header>
       <div className="detail-grid">
         <div className="stack">
           <MilestoneForm application={a} refresh={refresh} />
           <section className="panel">
-            <h3>{t('Update application')}</h3>
+            <h2>{t('Update application')}</h2>
             <Form
               key={a.revision}
               submit={t('Update status')}
@@ -125,16 +143,16 @@ export function ApplicationDetail({
             </Form>
           </section>
           <section className="panel">
-            <h3>{t('Submitted document')}</h3>
+            <h2>{t('Submitted document')}</h2>
             {a.resume?.version && (
               <p>
-                <a href={`?view=resumes&version=${a.resume.version.id}`}>
+                <Link href={`/resume/versions/${a.resume.version.id}`}>
                   {t('Published version {number}', { number: a.resume.version.number })}
-                </a>
+                </Link>
               </p>
             )}
             {a.resume ? (
-              <a className="document" href={`/api/v1/resumes/${a.resume.id}/download`}>
+              <a className="document" href={`/api/v1/resumes/${a.resume.id}/download`} download>
                 {a.resume.name} ↓
               </a>
             ) : (
@@ -142,13 +160,13 @@ export function ApplicationDetail({
                 {a.noResume
                   ? t('Submitted without a resume.')
                   : t(
-                      'No document pinned. Upload a PDF in Resumes, then select it when marking Applied.',
+                      'No document pinned. Upload a PDF in Resume, then select it when marking Applied.',
                     )}
               </p>
             )}
           </section>
           <section className="panel">
-            <h3>{t('Next actions')}</h3>
+            <h2>{t('Next actions')}</h2>
             {a.actions.map((action) => (
               <div className="item-row" key={action.id}>
                 <div>
@@ -197,7 +215,7 @@ export function ApplicationDetail({
             </Form>
           </section>
           <section className="panel">
-            <h3>{t('Interviews')}</h3>
+            <h2>{t('Interviews')}</h2>
             {a.interviews.map((interview) => (
               <div className="interview" key={interview.id}>
                 <div className="item-row">
@@ -271,7 +289,7 @@ export function ApplicationDetail({
         </div>
         <div className="stack">
           <section className="panel">
-            <h3>{t('Activity timeline')}</h3>
+            <h2>{t('Activity timeline')}</h2>
             <ol className="timeline">
               {a.events.map((event) => (
                 <li key={event.id}>
@@ -288,7 +306,7 @@ export function ApplicationDetail({
             </ol>
           </section>
           <section className="panel">
-            <h3>{t('Notes')}</h3>
+            <h2>{t('Notes')}</h2>
             {a.notes.map((note) => (
               <div key={note.id} className="note">
                 <p>{note.content}</p>
@@ -311,7 +329,7 @@ export function ApplicationDetail({
             </Form>
           </section>
           <section className="panel">
-            <h3>{t('Original vacancy snapshot')}</h3>
+            <h2>{t('Original vacancy snapshot')}</h2>
             <p className="muted">{t('Captured when this application was created.')}</p>
             <p className="description">{a.vacancySnapshot.description}</p>
             {a.vacancySnapshot.url && (

@@ -72,21 +72,21 @@ test('invalid filters and mutations fail without writing domain records', async 
     ).status(),
   ).toBe(403);
 });
-test('application URL restores filters and unknown sections open the overview', async ({
-  page,
-}) => {
+test('application URL restores filters and survive reload and Back', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Applications', exact: true }).click();
+  await page.getByRole('link', { name: 'Applications', exact: true }).click();
   await page.getByLabel('Search applications').fill('nonexistent-role-fixture');
   await page.getByLabel('Filter status').selectOption('applied');
   await expect(page).toHaveURL(/q=nonexistent-role-fixture&status=applied/);
-  await page.getByRole('button', { name: 'Companies', exact: true }).click();
+  await page.getByRole('link', { name: 'Companies', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Companies', exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByLabel('Search applications')).toHaveValue('nonexistent-role-fixture');
   await expect(page.getByLabel('Filter status')).toHaveValue('applied');
   await page.reload();
   await expect(page.getByLabel('Search applications')).toHaveValue('nonexistent-role-fixture');
   await expect(page.getByLabel('Filter status')).toHaveValue('applied');
-  await page.goto('/?view=unknown');
-  await expect(page.getByRole('heading', { name: 'Your focus today' })).toBeVisible();
+  await page.getByRole('link', { name: 'Applications', exact: true }).click();
+  await expect(page.getByLabel('Search applications')).toHaveValue('');
+  await expect(page).toHaveURL(/\/applications$/);
 });

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useLocale } from './locale';
 import { ErrorNotice } from './ui';
+import './ai-task.css';
 
 type Availability = 'ready' | 'off' | 'not_configured' | 'worker_unavailable';
 export interface AiRun<T = unknown> {

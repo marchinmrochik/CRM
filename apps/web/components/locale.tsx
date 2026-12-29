@@ -46,19 +46,23 @@ export function useLocale() {
           : value,
   };
 }
-export function LanguagePicker() {
-  const { locale, setLocale, t } = useLocale();
+export function LanguageSelect(props: React.ComponentProps<'select'>) {
+  const { locale, setLocale } = useLocale();
   return (
-    <select
-      className="language-picker"
-      data-testid="language-switch"
-      aria-label={t('Language')}
-      value={locale}
-      onChange={(event) => setLocale(event.target.value as Locale)}
-    >
+    <select {...props} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
       <option value="en">English</option>
       <option value="ru">Русский</option>
       <option value="uk">Українська</option>
     </select>
+  );
+}
+export function LanguagePicker() {
+  const { t } = useLocale();
+  return (
+    <LanguageSelect
+      className="language-picker"
+      data-testid="language-switch"
+      aria-label={t('Language')}
+    />
   );
 }

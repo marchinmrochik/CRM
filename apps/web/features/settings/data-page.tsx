@@ -1,0 +1,36 @@
+'use client';
+import { useLocale } from '../../components/locale';
+import { PageHeader } from '../../components/page-header';
+import './settings.css';
+
+export function DataPage() {
+  const { t } = useLocale();
+  return (
+    <>
+      <PageHeader title={t('Data')} subtitle={t('Your data. Your search.')} />
+      <section className="panel settings-panel">
+        <h2>{t('Export')}</h2>
+        <p className="muted">
+          {t('CSV is a table of your applications for Excel. JSON contains all saved records.')}
+        </p>
+        <div className="button-row">
+          <a className="button" href="/api/v1/export/csv" download>
+            {t('Export CSV ↓')}
+          </a>
+          <a className="button" href="/api/v1/export/json" download>
+            {t('Export JSON ↓')}
+          </a>
+        </div>
+      </section>
+      <section className="panel settings-panel">
+        <h2>{t('Backup')}</h2>
+        <p className="muted">
+          {t(
+            'A backup contains all records and resume files. Run this command in PowerShell in the project folder, and keep a copy outside this computer.',
+          )}
+        </p>
+        <code>node scripts/backup.mjs create</code>
+      </section>
+    </>
+  );
+}

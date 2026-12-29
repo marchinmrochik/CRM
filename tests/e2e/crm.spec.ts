@@ -7,13 +7,14 @@ test('manual CRM journey persists submission evidence and interview history', as
   pdf.addPage();
   const pdfBytes = Buffer.from(await pdf.save());
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Companies', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Applications', exact: true }).click();
+  await page.getByRole('link', { name: 'Companies', exact: true }).click();
   await page.getByRole('button', { name: 'Add company', exact: true }).click();
   await page.getByLabel('Company name').fill(name);
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('heading', { name })).toBeVisible();
-  await page.getByRole('button', { name: 'Vacancies', exact: true }).click();
+  await page.getByRole('link', { name: 'Vacancies', exact: true }).click();
   await page.getByRole('button', { name: 'Save vacancy', exact: true }).click();
   await page.getByLabel('Company', { exact: true }).selectOption({ label: name });
   await page.getByLabel('Role title').fill('Senior React Engineer');
@@ -28,13 +29,13 @@ test('manual CRM journey persists submission evidence and interview history', as
   await vacancyCard.getByRole('button', { name: 'Prepare application' }).click();
   await expect(page.getByRole('heading', { name: 'Activity timeline' })).toBeVisible();
   const applicationUrl = page.url();
-  await page.getByRole('button', { name: 'Create tailored resume', exact: true }).click();
+  await page.getByRole('link', { name: 'Create tailored resume', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByLabel('Target vacancy')).not.toHaveValue('');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Back to application', exact: true }).click();
+  await page.getByRole('link', { name: 'Back to application', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Activity timeline' })).toBeVisible();
-  await page.getByRole('button', { name: 'Resumes', exact: true }).click();
+  await page.getByRole('link', { name: 'Resume', exact: true }).click();
   await page.getByLabel('Resume PDF').setInputFiles({
     name: resumeName,
     mimeType: 'application/pdf',
@@ -72,14 +73,15 @@ test('manual CRM journey persists submission evidence and interview history', as
   expect(focus.actions.some((action: { title: string }) => action.title === 'Send follow-up')).toBe(
     true,
   );
-  await page.getByRole('button', { name: 'Applications', exact: true }).click();
+  await page.getByRole('link', { name: 'Applications', exact: true }).click();
   await page.getByLabel('Search applications').fill(name);
   await page.getByLabel('Filter status').selectOption('applied');
-  await expect(page.getByRole('button', { name: new RegExp(name) })).toBeVisible();
+  await expect(page.getByRole('link', { name: new RegExp(name) })).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Export CSV' }).click();
   expect((await download).suggestedFilename()).toBe('jobhunt-applications.csv');
-  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your focus today' })).toBeVisible();
   await page.screenshot({ path: 'test-results/phase1-overview.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -91,7 +93,8 @@ test('manual CRM journey persists submission evidence and interview history', as
       body: JSON.stringify({ message: 'Sign in to your private workspace.' }),
     }),
   );
-  await page.getByRole('button', { name: 'Analytics', exact: true }).click();
+  await page.getByRole('link', { name: 'Applications', exact: true }).click();
+  await page.getByRole('link', { name: 'Statistics', exact: true }).click();
   await expect(page.getByLabel('Owner password')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open workspace' })).toBeVisible();
 });

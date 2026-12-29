@@ -28,3 +28,11 @@
 11. Logs contain identifiers and error codes, never personal text or credentials.
 12. Prisma models are not returned as a public contract by new endpoints.
 13. Interface text exists in English, Russian and Ukrainian.
+
+## Web application
+
+1. Every section and every opened record has its own address. Files in `apps/web/app` only connect an address to a page from `apps/web/features/<section>`.
+2. A section keeps its pages, styles and list of pages in its feature folder, and its texts in `apps/web/lib/translations/<section>.ts`. Parts used by several sections live in `apps/web/components`, shared texts in `common.ts`.
+3. Moving between pages uses links, not buttons.
+4. An editor with unsaved input calls `useUnsavedChanges`. Links, Back, Forward, reload and closing are then covered. Code that leaves a page itself calls `useConfirmLeave` first.
+5. A component file has at most 400 lines.

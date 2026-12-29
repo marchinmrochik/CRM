@@ -60,7 +60,7 @@ test.afterEach(async ({ page }) => route(page.request, {}));
 test('a tailored resume continues by hand when AI is off', async ({ page }) => {
   await route(page.request, { all: { provider: 'none' } });
   const draft = await longDraft(page);
-  await page.goto(`/?view=resumes&draft=${draft.id}`);
+  await page.goto(`/resume/drafts/${draft.id}`);
   await expect(page.getByText(/AI is off\. You can add requirements/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Analyze saved draft' })).toHaveCount(0);
   const refused = await page.request.post(`/api/v1/resume-drafts/${draft.id}/analyze`, {
@@ -75,12 +75,12 @@ test('a tailored resume continues by hand when AI is off', async ({ page }) => {
   await page.getByRole('button', { name: 'Review and publish' }).click();
   await page.getByRole('dialog').getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Publish version and PDF' }).click();
-  await expect(page).toHaveURL(/version=/, { timeout: 30000 });
+  await expect(page).toHaveURL(/\/resume\/versions\//, { timeout: 30000 });
 });
 test('AI analyses a long vacancy, reports failures and can be cancelled', async ({ page }) => {
   await route(page.request, { all: { provider: 'fake', model: 'slow' } });
   const draft = await longDraft(page);
-  await page.goto(`/?view=resumes&draft=${draft.id}`);
+  await page.goto(`/resume/drafts/${draft.id}`);
   const start = page.getByRole('button', { name: 'Analyze saved draft' });
   await page.getByRole('checkbox', { name: /Send this vacancy/ }).check();
   await start.click();

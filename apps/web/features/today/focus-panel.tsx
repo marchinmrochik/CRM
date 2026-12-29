@@ -1,8 +1,10 @@
 'use client';
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../lib/api';
-import { useLocale } from './locale';
-import { ErrorNotice, Empty } from './ui';
+import { api } from '../../lib/api';
+import { useLocale } from '../../components/locale';
+import { Empty, ErrorNotice } from '../../components/ui';
+
 type Item = {
   id: string;
   applicationId: string;
@@ -11,7 +13,7 @@ type Item = {
   dueAt?: string;
   application: { vacancy: { title: string; company: { name: string } } };
 };
-export function TodayWorkspace({ open }: { open: (id: string) => void }) {
+export function FocusPanel() {
   const { t, date } = useLocale();
   const query = useQuery({
     queryKey: ['today'],
@@ -19,30 +21,33 @@ export function TodayWorkspace({ open }: { open: (id: string) => void }) {
     refetchInterval: 60000,
   });
   return (
-    <section className="panel today-panel">
+    <section className="panel focus-panel">
       <div className="section-title">
         <h2>{t('Your focus today')}</h2>
+        {query.data && (
+          <span className="muted">
+            {t('Draft applications: {count}', { count: query.data.drafts })}
+          </span>
+        )}
       </div>
       <ErrorNotice error={query.error} />
-      <p>{t('Draft applications: {count}', { count: String(query.data?.drafts ?? 0) })}</p>
-      {query.isPending ? (
-        <p role="status">{t('Updating results…')}</p>
-      ) : (
-        <div className="overview-grid">
+      {query.isPending && <p role="status">{t('Updating results…')}</p>}
+      {query.data && (
+        <div className="focus-grid">
           {(
             [
-              ['Follow-ups', query.data?.actions ?? []],
-              ['Upcoming interviews', query.data?.interviews ?? []],
+              ['Follow-ups', query.data.actions, 'No follow-ups due in the next 7 days.'],
+              ['Upcoming interviews', query.data.interviews, 'No interviews in the next 7 days.'],
             ] as const
-          ).map(([heading, items]) => (
+          ).map(([heading, items, empty]) => (
             <section key={heading}>
               <h3>{t(heading)}</h3>
               {items.length ? (
                 items.map((item) => (
-                  <button
+                  <Link
                     className="action-card"
                     key={item.id}
-                    onClick={() => open(item.applicationId)}
+                    href={`/applications/${item.applicationId}`}
                   >
                     <span>
                       <strong>{item.title ?? item.application.vacancy.title}</strong>
@@ -57,12 +62,10 @@ export function TodayWorkspace({ open }: { open: (id: string) => void }) {
                     >
                       {date(item.dueAt ?? item.scheduledAt)}
                     </span>
-                  </button>
+                  </Link>
                 ))
               ) : (
-                <Empty title={t('Nothing needs attention here')}>
-                  {t('Your upcoming actions')}
-                </Empty>
+                <Empty title={t('Nothing needs attention here')}>{t(empty)}</Empty>
               )}
             </section>
           ))}

@@ -34,6 +34,7 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 - **Operations:** claims, leases, retries, stale-attempt fencing, actual worker automatic/manual recovery and visible failure history.
 - **Analytics:** known-answer milestones/timing/denominators, attribution, corrections, owner boundaries and report/export parity.
 - **Today:** query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response.
+- **Navigation:** direct links, reload, Back/Forward, opened records, not-found pages, unsaved changes, keyboard and mobile menu.
 - **Shared UI:** labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width.
 - **Localization:** EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording.
 - **Leak prevention:** private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values.
@@ -44,7 +45,7 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 
 `pnpm test:coverage` generates ignored `coverage/index.html` and `coverage/coverage-summary.json`. CI uploads the report. Overall thresholds and stricter lifecycle/AI/transport/analytics thresholds fail the command on regressions.
 
-The V8 report includes all API source files, web library modules, shared UI/locale/Today components and the analytics package. Generated Prisma files and declarations are excluded. Full feature screens are exercised by Playwright rather than included in the component-unit percentage. API bootstrap and worker processes run in separate containers during E2E; that execution is not merged into Vitest percentages. Zero unit coverage for an entry point does not mean no E2E test; a passing E2E scenario does not prove every branch was executed.
+The V8 report includes all API source files, web library modules, shared UI, locale, unsaved-changes and Today components and the analytics package. Generated Prisma files and declarations are excluded. Full feature screens are exercised by Playwright rather than included in the component-unit percentage. API bootstrap and worker processes run in separate containers during E2E; that execution is not merged into Vitest percentages. Zero unit coverage for an entry point does not mean no E2E test; a passing E2E scenario does not prove every branch was executed.
 
 ## Failure handling and privacy
 

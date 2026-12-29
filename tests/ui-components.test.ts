@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Form, Field, ErrorNotice } from '../apps/web/components/ui';
 import { LocaleProvider, LanguagePicker } from '../apps/web/components/locale';
-import { TodayWorkspace } from '../apps/web/components/today-workspace';
+import { FocusPanel } from '../apps/web/features/today/focus-panel';
 import { api, ApiError } from '../apps/web/lib/api';
 vi.mock('../apps/web/lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../apps/web/lib/api')>()),
@@ -95,9 +95,7 @@ describe('shared UI behavior', () => {
 describe('Today dashboard', () => {
   function mount() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const open = vi.fn();
-    render(h(QueryClientProvider, { client, children: h(TodayWorkspace, { open }) }));
-    return { open };
+    render(h(QueryClientProvider, { client, children: h(FocusPanel) }));
   }
   it('shows pending state and handles empty schedules', async () => {
     let resolve!: (value: unknown) => void;
@@ -112,7 +110,7 @@ describe('Today dashboard', () => {
     await act(async () => resolve({ actions: [], interviews: [], drafts: 0 }));
     expect(await screen.findAllByText('Nothing needs attention here')).toHaveLength(2);
   });
-  it('opens the linked application and renders actual counts', async () => {
+  it('links to the application and renders actual counts', async () => {
     vi.mocked(api).mockResolvedValue({
       actions: [
         {
@@ -126,9 +124,9 @@ describe('Today dashboard', () => {
       interviews: [],
       drafts: 2,
     });
-    const { open } = mount();
-    fireEvent.click(await screen.findByRole('button', { name: /Follow up/ }));
-    expect(open).toHaveBeenCalledWith('app');
+    mount();
+    const link = await screen.findByRole('link', { name: /Follow up/ });
+    expect(link.getAttribute('href')).toBe('/applications/app');
     expect(screen.getByText(/Draft applications: 2/)).toBeTruthy();
   });
   it('exposes failed requests instead of silently claiming success', async () => {

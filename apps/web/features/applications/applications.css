@@ -1,0 +1,229 @@
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+.search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+}
+.search input {
+  width: 100%;
+  padding-left: 38px;
+}
+.table-panel {
+  padding: 6px;
+}
+.table-message {
+  padding: 16px;
+}
+.table-link {
+  display: block;
+  color: inherit;
+  font-weight: 400;
+}
+.table-link strong,
+.table-link span {
+  display: block;
+}
+.table-link span,
+.next-action small {
+  color: var(--muted);
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.pagination > span {
+  margin-right: auto;
+}
+.company-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+.vacancy-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.vacancy-heading .company-icon {
+  margin: 2px 0 0;
+}
+.vacancy-heading > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vacancy-heading :is(h2, p) {
+  margin-bottom: 2px;
+}
+.vacancy-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 14px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vacancy-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0 20px;
+}
+.detail-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.detail-heading p:last-child {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.interview {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.interview .item-row {
+  border: 0;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.interview > p {
+  color: var(--muted);
+}
+.timeline {
+  list-style: none;
+  padding: 0 0 0 5px;
+  margin: 0;
+}
+.timeline li {
+  position: relative;
+  padding: 0 0 18px 20px;
+  border-left: 1px solid #cfdcd2;
+  overflow-wrap: anywhere;
+}
+.timeline li::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5b9a78;
+}
+.timeline li:last-child {
+  padding-bottom: 0;
+}
+.timeline small,
+.note small {
+  color: var(--muted);
+}
+.note {
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--canvas);
+  overflow-wrap: anywhere;
+}
+.note p {
+  white-space: pre-wrap;
+  margin-bottom: 4px;
+}
+.document {
+  display: block;
+  padding: 11px 13px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .vacancy-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .detail-heading > div {
+    flex-basis: 100%;
+  }
+  .vacancy-heading {
+    flex-wrap: wrap;
+  }
+  .vacancy-heading .company-icon {
+    display: none;
+  }
+  .search {
+    flex-basis: 100%;
+  }
+  /* A row becomes a small card, so nothing hides behind sideways scrolling. */
+  .application-table :is(tbody, tr, td) {
+    display: block;
+  }
+  .application-table thead {
+    display: none;
+  }
+  .application-table tr {
+    padding: 13px 11px;
+    border-bottom: 1px solid var(--line);
+  }
+  .application-table tr:last-child {
+    border-bottom: 0;
+  }
+  .application-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+  .application-table td[data-label] {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    justify-items: start;
+  }
+  .application-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+}

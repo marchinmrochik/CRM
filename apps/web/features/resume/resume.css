@@ -1,0 +1,145 @@
+.resume-editor-grid,
+.resume-version-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 0 20px;
+}
+.resume-version-grid {
+  align-items: start;
+}
+.editor-block {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.editor-block > :last-child {
+  margin-bottom: 0;
+}
+.cards-grid > .editor-block h3 {
+  margin: 8px 0 4px;
+}
+.evidence-source {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--canvas);
+}
+.evidence-source summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.evidence-source p {
+  margin: 8px 0 0;
+}
+.vacancy-capture {
+  max-height: 320px;
+  overflow: auto;
+}
+.review-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+.review-summary {
+  max-height: 52vh;
+  overflow: auto;
+  margin-bottom: 16px;
+  padding: 0 5px 0 0;
+}
+.diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+.diff-grid > div {
+  border-radius: 8px;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.diff-grid p {
+  margin: 4px 0 0;
+}
+.diff-before {
+  background: #fcf0ec;
+}
+.diff-after {
+  background: var(--accent-soft);
+}
+.requirement-review {
+  margin-bottom: 14px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.requirement-review p {
+  margin-bottom: 6px;
+}
+.requirement-review small {
+  margin-top: 6px;
+}
+.evidence-status {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #e4f1e6;
+  color: #2c6440;
+  font-size: 12px;
+  font-weight: 600;
+}
+.evidence-partially_supported,
+.evidence-needs_confirmation,
+.evidence-unsupported {
+  background: #fbf0d6;
+  color: #74540d;
+}
+.resume-paper {
+  min-width: 0;
+  margin-bottom: 20px;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.resume-paper h2 {
+  margin-bottom: 6px;
+  font-size: 24px;
+}
+.resume-paper h3 {
+  margin: 22px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.resume-paper section p {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+.checksum {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+@media (max-width: 1000px) {
+  .resume-editor-grid,
+  .resume-version-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .diff-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .resume-paper {
+    padding: 20px;
+  }
+}

@@ -6,7 +6,7 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
 }) => {
   const source = `Synthetic Analytics ${randomUUID().slice(0, 8)}`;
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   const headers = {
     Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
     'X-Jobhunt-Client': 'web',
@@ -37,7 +37,7 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
       noResume: true,
     },
   });
-  await page.goto(`/?view=applications&application=${app.id}`);
+  await page.goto(`/applications/${app.id}`);
   const milestones = page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: 'Observed milestones', exact: true }) })
@@ -74,7 +74,7 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   await milestones.getByLabel('Actually occurred at').fill(actual.toISOString().slice(0, 16));
   await milestones.getByRole('button', { name: 'Record milestone' }).click();
   await expect(milestones.locator('.note')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Analytics', exact: true }).click();
+  await page.getByRole('link', { name: 'Statistics', exact: true }).click();
   await page.getByLabel('Captured source').selectOption(source);
   const submitted = page.locator('.stat-card').filter({ hasText: /^Submitted/ });
   await expect(submitted.locator('strong')).toHaveText('1');

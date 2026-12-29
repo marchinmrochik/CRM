@@ -6,6 +6,7 @@ import {
   eventLabel,
   formatDate,
   messages,
+  sections,
   type Locale,
 } from '../apps/web/lib/translations';
 describe('localization preserves evidence and user text', () => {
@@ -59,6 +60,15 @@ describe('localization preserves evidence and user text', () => {
       for (const text of refusals) expect(known).toContain(text);
     },
   );
+  it('defines every text once, so sections cannot override each other', () => {
+    const owners = new Map<string, string>();
+    for (const [section, texts] of Object.entries(sections))
+      for (const [en] of texts) {
+        expect(owners.get(en), `"${en}" in ${section}`).toBeUndefined();
+        owners.set(en, section);
+      }
+    expect(messages).toHaveLength(owners.size);
+  });
   it('translates core application statuses and keeps unknown events intact', () => {
     expect(statusLabel('ru', 'applied')).toBe('Отправлен');
     expect(statusLabel('uk', 'applied')).toBe('Надіслано');

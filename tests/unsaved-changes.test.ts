@@ -1,0 +1,147 @@
+// @vitest-environment jsdom
+import { createElement as h, useEffect, type ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguagePicker, LocaleProvider } from '../apps/web/components/locale';
+import {
+  UnsavedChangesGuard,
+  useConfirmLeave,
+  useUnsavedChanges,
+} from '../apps/web/components/unsaved-changes';
+
+let confirmLeave: () => boolean;
+function Editor({ dirty }: { dirty: boolean }) {
+  useUnsavedChanges(dirty);
+  confirmLeave = useConfirmLeave();
+  return null;
+}
+// The Next.js router adds its listener in an effect of a parent component.
+function Router({ children }: { children?: ReactNode }) {
+  useEffect(() => {
+    addEventListener('popstate', router);
+    return () => removeEventListener('popstate', router);
+  }, []);
+  return children;
+}
+function page(dirty: boolean) {
+  return h(
+    Router,
+    null,
+    h(LocaleProvider, null, h(UnsavedChangesGuard), h(LanguagePicker), h(Editor, { dirty })),
+    h('a', { href: '/today', id: 'inside' }, 'Today'),
+    h('a', { href: '/api/v1/export/csv', id: 'download', download: true }, 'Export'),
+    h('a', { href: 'https://example.com/', id: 'outside' }, 'Example'),
+    h('a', { href: '/today', id: 'tab', target: '_blank' }, 'New tab'),
+  );
+}
+const navigation = Object.assign(new EventTarget(), { currentEntry: { index: 4 } });
+const answer = vi.fn<() => boolean>();
+const go = vi.fn();
+const router = vi.fn();
+beforeEach(() => {
+  history.replaceState(null, '', '/resume/profile');
+  navigation.currentEntry = { index: 4 };
+  answer.mockReset();
+  go.mockReset();
+  router.mockReset();
+  vi.stubGlobal('navigation', navigation);
+  vi.stubGlobal('confirm', answer);
+  vi.spyOn(history, 'go').mockImplementation(go);
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+function click(id: string, init: MouseEventInit = {}) {
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+  // jsdom cannot open pages, so the browser's own reaction is switched off after the guard.
+  const stop = vi.fn((late: Event) => late.preventDefault());
+  document.addEventListener('click', stop, { once: true });
+  document.getElementById(id)!.dispatchEvent(event);
+  document.removeEventListener('click', stop);
+  return stop.mock.calls.length > 0;
+}
+function traverse(index: number, address: string) {
+  navigation.currentEntry = { index };
+  history.replaceState(null, '', address);
+  dispatchEvent(new PopStateEvent('popstate'));
+}
+describe('unsaved changes protection', () => {
+  it('lets everything through while nothing is edited', () => {
+    render(page(false));
+    expect(click('inside')).toBe(true);
+    traverse(3, '/resume');
+    const unload = new Event('beforeunload', { cancelable: true });
+    dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(false);
+    expect(router).toHaveBeenCalledTimes(1);
+    expect(confirmLeave()).toBe(true);
+    expect(answer).not.toHaveBeenCalled();
+  });
+  it('asks before a link, a reload and a move from code', () => {
+    render(page(true));
+    answer.mockReturnValue(false);
+    expect(click('inside')).toBe(false);
+    expect(confirmLeave()).toBe(false);
+    const unload = new Event('beforeunload', { cancelable: true });
+    dispatchEvent(unload);
+    expect(unload.defaultPrevented).toBe(true);
+    answer.mockReturnValue(true);
+    expect(click('inside')).toBe(true);
+    expect(answer).toHaveBeenCalledTimes(3);
+  });
+  it('does not ask for links that keep the page open', () => {
+    render(page(true));
+    for (const id of ['download', 'outside', 'tab']) expect(click(id), id).toBe(true);
+    expect(click('inside', { ctrlKey: true })).toBe(true);
+    expect(answer).not.toHaveBeenCalled();
+  });
+  it.each([
+    ['Back', 2, 2],
+    ['Forward', 5, -1],
+  ])('undoes a refused %s without telling the router', (_name, index, delta) => {
+    render(page(true));
+    answer.mockReturnValue(false);
+    traverse(index, '/today');
+    expect(go).toHaveBeenCalledExactlyOnceWith(delta);
+    traverse(4, '/resume/profile');
+    expect(answer).toHaveBeenCalledTimes(1);
+    expect(router).not.toHaveBeenCalled();
+    traverse(index, '/today');
+    expect(answer).toHaveBeenCalledTimes(2);
+  });
+  it('continues Back when the owner agrees to lose the changes', () => {
+    render(page(true));
+    answer.mockReturnValue(true);
+    traverse(3, '/today');
+    expect(router).toHaveBeenCalledTimes(1);
+    expect(go).not.toHaveBeenCalled();
+  });
+  it('follows new history entries and ignores moves inside the same page', () => {
+    render(page(true));
+    navigation.currentEntry = { index: 7 };
+    navigation.dispatchEvent(
+      Object.assign(new Event('currententrychange'), { navigationType: 'push' }),
+    );
+    traverse(6, '/resume/profile#facts');
+    expect(answer).not.toHaveBeenCalled();
+    answer.mockReturnValue(false);
+    traverse(5, '/today');
+    expect(go).toHaveBeenCalledExactlyOnceWith(1);
+  });
+  it('still goes first and asks in the new language after it was changed', () => {
+    render(page(true));
+    fireEvent.change(screen.getByTestId('language-switch'), { target: { value: 'uk' } });
+    answer.mockReturnValue(false);
+    traverse(3, '/today');
+    expect(answer).toHaveBeenCalledWith('Є незбережені зміни. Піти без збереження?');
+    expect(router).not.toHaveBeenCalled();
+  });
+  it('stops asking after saving', () => {
+    const view = render(page(true));
+    view.rerender(page(false));
+    expect(click('inside')).toBe(true);
+    expect(answer).not.toHaveBeenCalled();
+  });
+});

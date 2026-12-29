@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { milestoneKinds, type Milestone } from '@jobhunt/analytics';
-import type { Application } from '../lib/api';
-import { api, iso } from '../lib/api';
-import { Dialog, Field, Form } from './ui';
-import { useLocale } from './locale';
-import { milestoneTitles } from './analytics-workspace';
+import type { Application } from '../../lib/api';
+import { api, iso } from '../../lib/api';
+import { Dialog, Field, Form } from '../../components/ui';
+import { useLocale } from '../../components/locale';
+import { milestoneTitles } from './milestones';
 export function MilestoneForm({
   application,
   refresh,
@@ -23,7 +23,7 @@ export function MilestoneForm({
   );
   return (
     <section className="panel">
-      <h3>{t('Observed milestones')}</h3>
+      <h2>{t('Observed milestones')}</h2>
       <p className="muted">
         {t('Record actual contact and stages. A status change does not prove every funnel step.')}
       </p>

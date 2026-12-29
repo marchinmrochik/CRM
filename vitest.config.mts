@@ -36,8 +36,9 @@ export default defineConfig({
         'packages/analytics/src/**/*.ts',
         'apps/web/components/ui.tsx',
         'apps/web/components/locale.tsx',
-        'apps/web/components/today-workspace.tsx',
         'apps/web/components/ai-task.tsx',
+        'apps/web/components/unsaved-changes.tsx',
+        'apps/web/features/today/focus-panel.tsx',
       ],
       exclude: ['**/generated/**', '**/*.d.ts'],
       thresholds: {

@@ -31,7 +31,7 @@ Only connection failures and interrupted work are repeated automatically. Everyt
 1. Create `tasks/<name>.ts` with `defineAiTask`: id, input and output schema, prompt, limits and an optional `check`. The prompt returns only the data that the provider needs. `check` drops unusable items or throws `InvalidAnswer`.
 2. Output objects are strict and every field is required; use `nullable()` for a missing value. Tuples, records and values without a type are refused, because providers do not accept them.
 3. Register it in `tasks/index.ts` and add a fixture.
-4. Add its title in `operations-workspace.tsx` and an endpoint in the feature that calls `AiService.start`. Pass a `key` when repeated clicks must share one run; it is unique within the task.
+4. Add its title in `apps/web/lib/operations.ts`, its texts in the translations of the section, and an endpoint in the feature that calls `AiService.start`. Pass a `key` when repeated clicks must share one run; it is unique within the task.
 
 ### Add a provider
 
