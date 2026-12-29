@@ -7,6 +7,9 @@ function Write-Call([string]$Text) { [IO.File]::AppendAllText((Join-Path $testBi
 
 function Read-Host([string]$Prompt) {
     Write-Host "ASK $Prompt"
+    if ($env:TEST_EDIT_DESTINATION) {
+        Add-Content -LiteralPath '.env' -Value "`nDATABASE_HOST=database.example.com`nPOSTGRES_PORT=1`nPOSTGRES_DB=changed_after_prompt"
+    }
     if ($testAnswers.Count) { return $testAnswers.Dequeue() }
 }
 

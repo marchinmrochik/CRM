@@ -284,6 +284,111 @@ describe.skipIf(!powershell)('Windows scripts', () => {
   });
 
   describe('database reset', () => {
+    it.each([
+      ['stopped', []],
+      ['running on another port', ['postgres']],
+    ] as const)(
+      'leaves the database untouched when its port is occupied and postgres is %s',
+      async (_, services) => {
+        setUp({ services });
+        const server = await listen(project.ports.postgres);
+        try {
+          const result = project.run('db.ps1 reset', {
+            answers: ['reset jobhunt-crm'],
+            env: { TEST_RUNNING_PORT: '1' },
+          });
+          expect(project.calls()).toEqual([]);
+          expect(result.code).not.toBe(0);
+          expect(result.output).toContain(`Port ${project.ports.postgres}`);
+        } finally {
+          server.close();
+        }
+      },
+      timeout,
+    );
+
+    it.each([
+      ['TEST_DATABASE_NAME', 'different_database'],
+      ['TEST_PUBLISHED_PORT', '1'],
+      ['TEST_BIND_ADDRESS', '0.0.0.0'],
+    ])(
+      'rejects a different Compose endpoint before confirmation (%s)',
+      (name, value) => {
+        setUp();
+        const result = project.run('db.ps1 reset', {
+          answers: ['reset jobhunt-crm'],
+          env: { [name]: value },
+        });
+        expect(result.code).not.toBe(0);
+        expect(result.output).not.toContain('ASK');
+        expect(project.calls()).toEqual([]);
+      },
+      timeout,
+    );
+
+    it(
+      'keeps the verified endpoint occupied by project postgres when settings change',
+      async () => {
+        setUp();
+        const server = await listen(project.ports.postgres);
+        try {
+          const result = project.run('db.ps1 reset', {
+            answers: ['reset jobhunt-crm'],
+            env: { TEST_EDIT_DESTINATION: '1' },
+          });
+          expect(result.code, result.output).toBe(0);
+        } finally {
+          server.close();
+        }
+        expect(project.read('.env')).toContain('DATABASE_HOST=database.example.com');
+        expect(project.read('migration-target')).toBe(
+          `127.0.0.1:${project.ports.postgres}/jobhunt`,
+        );
+      },
+      timeout,
+    );
+
+    it.each([
+      ['DOCKER_HOST', 'tcp://docker.example.com:2376'],
+      ['TEST_DOCKER_ENDPOINT', 'ssh://docker.example.com'],
+      ['TEST_DOCKER_ENDPOINT', 'npipe:////server/pipe/docker_engine'],
+      ['TEST_DOCKER_ENDPOINT', 'invalid'],
+    ])(
+      'rejects an unsafe Docker destination before confirmation (%s=%s)',
+      (name, endpoint) => {
+        setUp();
+        const result = project.run('db.ps1 reset', {
+          answers: ['reset jobhunt-crm'],
+          env: { [name]: endpoint },
+        });
+        expect(project.calls()).toEqual([]);
+        expect(result.code).not.toBe(0);
+        expect(result.output).toContain('local Docker');
+        expect(result.output).not.toContain('ASK');
+      },
+      timeout,
+    );
+
+    it.each(['file', 'shell'])(
+      'rejects a non-local migration host from the %s before confirmation',
+      (source) => {
+        setUp();
+        const host = 'database.example.com';
+        if (source === 'file')
+          project.write('.env', `${project.read('.env')}\nDATABASE_HOST=${host}\n`);
+        const result = project.run('db.ps1 reset', {
+          answers: ['reset jobhunt-crm'],
+          env: source === 'shell' ? { DATABASE_HOST: host } : {},
+        });
+        expect(result.code).not.toBe(0);
+        expect(result.output).toContain('DATABASE_HOST');
+        expect(result.output).not.toContain(host);
+        expect(result.output).not.toContain('ASK');
+        expect(project.calls()).toEqual([]);
+      },
+      timeout,
+    );
+
     it(
       'erases only after the typed confirmation and creates the database again',
       () => {
@@ -324,6 +429,7 @@ describe.skipIf(!powershell)('Windows scripts', () => {
     it.each([
       [/^RUNTIME_DATABASE_USER=\r?\nRUNTIME_DATABASE_PASSWORD=$/m, 'RUNTIME_DATABASE_USER=postgres\nRUNTIME_DATABASE_PASSWORD=synthetic-runtime-password', 'RUNTIME_DATABASE_USER'], // prettier-ignore
       [/^OWNER_PASSWORD=.*$/m, 'OWNER_PASSWORD=', 'OWNER_PASSWORD'],
+      [/^POSTGRES_PORT=.*$/m, '$&\nPOSTGRES_PORT = 15432', 'POSTGRES_PORT'],
       [/^SESSION_SECRET=.*$/m, 'SESSION_SECRET=replace_with_a_random_session_secret', 'SESSION_SECRET'], // prettier-ignore
     ])(
       'checks settings before it asks: %s',

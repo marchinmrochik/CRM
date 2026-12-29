@@ -37,7 +37,11 @@ if (tool === 'docker') {
     console.error('Cannot connect to the Docker daemon.');
     process.exit(1);
   }
-  if (args[0] === 'ps') print(has('--all') && state.folder ? 'container-1' : '');
+  if (has('context', 'inspect'))
+    print(process.env.TEST_DOCKER_ENDPOINT ?? 'npipe:////./pipe/dockerDesktopLinuxEngine');
+  else if (args[0] === 'ps') print(has('--all') && state.folder ? 'container-1' : '');
+  else if (has('port', 'container-1', '5432/tcp'))
+    print(`127.0.0.1:${process.env.TEST_RUNNING_PORT ?? state.postgres}`);
   else if (args[0] === 'inspect')
     print(JSON.stringify({ 'com.docker.compose.project.working_dir': state.folder }));
   else if (has('volume', 'ls')) print(state.volume ? 'jobhunt-crm_postgres_data' : '');
@@ -46,7 +50,19 @@ if (tool === 'docker') {
       JSON.stringify({
         name: 'jobhunt-crm',
         volumes: { postgres_data: { name: 'jobhunt-crm_postgres_data' } },
-        services: { postgres: { environment: { POSTGRES_DB: 'jobhunt' } } },
+        services: {
+          postgres: {
+            environment: { POSTGRES_DB: process.env.TEST_DATABASE_NAME ?? 'jobhunt' },
+            ports: [
+              {
+                host_ip: process.env.TEST_BIND_ADDRESS ?? '127.0.0.1',
+                target: 5432,
+                published: process.env.TEST_PUBLISHED_PORT ?? String(state.postgres),
+                protocol: 'tcp',
+              },
+            ],
+          },
+        },
       }),
     );
   else if (has('compose', 'ps', '--services')) print(state.services.join('\n'));
@@ -95,6 +111,11 @@ else {
     write('apps/web/.next/BUILD_ID', 'build');
   }
   if (args[0] === 'db:migrate') {
+    if (process.env.TEST_EDIT_DESTINATION)
+      write(
+        'migration-target',
+        `${process.env.DATABASE_HOST}:${process.env.POSTGRES_PORT}/${process.env.POSTGRES_DB}`,
+      );
     Object.assign(state, {
       tables: ['_prisma_migrations', 'Company'],
       migrations: ['20260102_baseline'],

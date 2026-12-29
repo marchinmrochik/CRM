@@ -124,7 +124,9 @@ export async function createProject() {
     /^(POSTGRES|RUNTIME|REDIS|OPENAI|TEST|COMPOSE)_|^(APP_ROLE|DATABASE_HOST|AI_PROVIDER|STORAGE_PATH|SESSION_SECRET|OWNER_PASSWORD|WEB_ORIGIN|COOKIE_SECURE)$|_PORT$/;
   const inherited = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([name]) => !settings.test(name) && !/^(path|programfiles|localappdata)$/i.test(name),
+      ([name]) =>
+        !settings.test(name) &&
+        !/^(path|programfiles|localappdata|docker_host|docker_context)$/i.test(name),
     ),
   );
   const systemFolders = windows
