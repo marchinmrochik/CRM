@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$taskRoot = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'common.ps1')
 Push-Location -LiteralPath $taskRoot
 try {
     if ($Action -eq 'init') {
@@ -31,8 +31,7 @@ try {
     }
     if (-not (Test-Path -LiteralPath '.env')) { throw 'Missing .env. Run: ./scripts/db.ps1 init' }
     Get-Command docker -ErrorAction Stop | Out-Null
-    & docker info --format '{{.ServerVersion}}' | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Docker Desktop is unavailable. Start the Linux container engine and retry.' }
+    if (-not (Test-DockerReady)) { throw 'Docker Desktop is not running. Open Docker Desktop, wait until it says that the engine is running, and try again.' }
     & docker compose config --quiet
     if ($LASTEXITCODE -ne 0) { throw 'Compose configuration validation failed.' }
     $taskPortLine = Get-Content -LiteralPath '.env' | Where-Object { $_ -match '^POSTGRES_PORT=' } | Select-Object -Last 1
@@ -46,13 +45,19 @@ try {
     }
     switch ($Action) {
         'start' {
+            $taskFolder = Get-DatabaseFolder
+            $taskRecreate = @()
+            if ($taskFolder -and -not (Test-ProjectFolder $taskFolder)) {
+                if ($taskFolder -eq 'unknown' -or (Test-Path -LiteralPath $taskFolder)) { throw "The database belongs to another copy of the project: $taskFolder. Start the app from that folder. Nothing was changed." }
+                Write-Host "The project was moved from $taskFolder. The database container is created again for this folder, your data stays."
+                $taskRecreate = @('--force-recreate')
+            }
             $taskRunning = & docker compose ps --status running --quiet postgres
             if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the project container.' }
             if (-not $taskRunning) {
-                $taskListener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $taskPort)
-                try { $taskListener.Start() } catch { throw "Port $taskPort is occupied or unavailable. No other service was stopped." } finally { $taskListener.Stop() }
+                Assert-PortFree $taskPort 'the database'
             }
-            & docker compose up --detach --wait --wait-timeout 120 postgres
+            & docker compose up --detach --wait --wait-timeout 120 @taskRecreate postgres
         }
         'status' {
             & docker compose ps --all
@@ -67,10 +72,15 @@ try {
         'restart' { & docker compose restart postgres }
         'shell' { & docker compose exec postgres sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' }
         'reset' {
-            $taskProject = 'jobhunt-crm'
             $taskVolume = 'jobhunt-crm_postgres_data'
             foreach ($taskTool in @('node', 'pnpm')) { Get-Command $taskTool -ErrorAction Stop | Out-Null }
             if (-not (Test-Path -LiteralPath 'apps/api/node_modules')) { throw 'Packages are missing. Run pnpm install --frozen-lockfile first. Nothing was erased.' }
+            $taskFolder = Get-DatabaseFolder
+            if ($taskFolder -and -not (Test-ProjectFolder $taskFolder)) {
+                throw "The database belongs to another copy of the project: $taskFolder. Run reset there. If you moved the project to this folder, start the app here once and run reset again. Nothing was erased."
+            }
+            & node --import tsx scripts/check-settings.mjs
+            if ($LASTEXITCODE -ne 0) { throw 'Correct the settings named above in .env and run reset again. Nothing was erased.' }
             # The resolved configuration contains passwords: read it, never print it.
             $taskConfig = & docker compose config --format json | Out-String | ConvertFrom-Json
             if ($taskConfig.name -cne $taskProject -or $taskConfig.volumes.postgres_data.name -cne $taskVolume) {
@@ -83,6 +93,8 @@ try {
             $taskVolumeExists = $taskVolumes -ccontains $taskVolume
             if ($taskVolumeExists -and $taskOwned -cnotcontains $taskVolume) { throw "Volume $taskVolume was not created by this project. Nothing was erased." }
 
+            Write-Host "Project folder: $taskRoot"
+            if ($taskVolumeExists -and -not $taskFolder) { Write-Host 'Attention: there is no database container, so it is unknown which copy of the project created this data.' }
             Write-Host 'This permanently erases the local app database:'
             Write-Host "  - database '$($taskConfig.services.postgres.environment.POSTGRES_DB)': all companies, vacancies, applications, notes, interviews,"
             Write-Host '    profile, resume drafts and versions, background tasks and sign-in sessions'
@@ -92,6 +104,7 @@ try {
             Write-Host 'PDF files in storage/resumes stay on disk, but the empty database no longer knows them and the app cannot show them.'
             Write-Host 'Copy the ones you need, then delete the rest yourself.'
             Write-Host 'To keep a copy of everything, cancel and run: node scripts/backup.mjs create'
+            Write-Host 'Then check that the copy can be restored: node scripts/backup.mjs verify backups/<printed-directory>'
             $taskAnswer = Read-Host "Type 'reset $taskProject' to continue"
             if ($taskAnswer -cne "reset $taskProject") {
                 Write-Host 'Cancelled. Nothing was erased.'

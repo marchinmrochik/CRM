@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 const file = new URL('../.env', import.meta.url);
-let text = readFileSync(file, 'utf8');
+const original = readFileSync(file, 'utf8');
+let text = original;
 for (const [key, length] of [
   ['SESSION_SECRET', 32],
   ['OWNER_PASSWORD', 18],
@@ -12,5 +13,5 @@ for (const [key, length] of [
   else if (current[1].startsWith('replace_with_'))
     text = text.replace(pattern, `${key}=${randomBytes(length).toString('hex')}`);
 }
-writeFileSync(file, text);
+if (text !== original) writeFileSync(file, text);
 console.log('Application credentials configured in private .env; existing values preserved.');

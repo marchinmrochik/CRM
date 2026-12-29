@@ -6,36 +6,35 @@ Next.js, NestJS, PostgreSQL, Redis, TypeScript.
 
 ## Start on Windows
 
-Prerequisites: Docker Desktop, Node.js 24, pnpm 11.21.0, PowerShell 5.1 or newer.
+Install once: [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [Node.js 24 LTS](https://nodejs.org).
 
-First run:
+Double-click `start.cmd` in the project folder. It checks the programs, creates the private settings, installs and builds the app when its files changed, starts the database, applies migrations, starts the app and opens <http://127.0.0.1:43170>. The first start takes several minutes. If something is missing, the window stays open and says what to do. It asks before it installs pnpm, stops containers or erases anything.
 
-```powershell
-git config core.hooksPath .githooks
-./scripts/db.ps1 init
-node scripts/configure-app.mjs
-./scripts/db.ps1 start
-pnpm install --frozen-lockfile
-pnpm db:generate
-pnpm db:migrate
-node scripts/runtime-role.mjs
-docker compose --profile app up redis --detach --wait
-pnpm build
-./scripts/app.ps1 start
-```
+| Double-click                   | Result                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `start.cmd`                    | Starts the app; if it already runs, only opens the browser                        |
+| `stop.cmd`                     | Stops the app and its database containers; other programs and Docker stay         |
+| `scripts\show-password.cmd`    | Shows the password for signing in                                                 |
+| `scripts\desktop-shortcut.cmd` | Creates a desktop shortcut                                                        |
+| `scripts\autostart.cmd`        | Turns starting together with Windows on or off for the current user; off at first |
 
-Open <http://127.0.0.1:43170>. `./scripts/show-password.ps1` prints the local owner password.
+After an update of the project files, double-click `stop.cmd` and then `start.cmd`.
 
-Everyday commands:
+The app belongs to one folder: a second copy of the project refuses to use or erase the database of the first one.
+
+## Single steps
+
+For development and troubleshooting, in PowerShell. If Windows blocks the scripts, run `Set-ExecutionPolicy -Scope Process Bypass` in that window first.
 
 ```powershell
-./scripts/db.ps1 start      # PostgreSQL; Redis restarts with Docker
-./scripts/app.ps1 start     # API, worker and web
-./scripts/app.ps1 status
-./scripts/app.ps1 stop
+./scripts/db.ps1 start      # PostgreSQL; also status, logs, stop, restart, shell
+./scripts/app.ps1 start     # API, worker and web from the last build; also status, stop
+./scripts/db.ps1 reset      # erase the local app database and create an empty one
 ```
 
-`./scripts/db.ps1 reset` erases the local app database and creates an empty one. It lists what will be erased and asks for typed confirmation. PDF files in `storage/resumes` stay on disk but no longer appear in the app. Make a [backup](docs/backup-restore.md) first if the data matters.
+`reset` checks the settings and the project folder, lists what will be erased and asks for typed confirmation. PDF files in `storage/resumes` stay on disk but no longer appear in the app. Create and verify a [backup](docs/backup-restore.md) first if the data matters. A database created before the baseline migration cannot be updated and must be reset; `start.cmd` recognises it, saves a backup and offers the reset.
+
+Logs of the app are in `storage/runtime`.
 
 ## Ports
 
@@ -61,6 +60,8 @@ pnpm test:e2e     # browser scenarios
 Tests use disposable databases and synthetic data. See [tests](tests/README.md).
 
 ## Development rules
+
+Turn on the commit checks once per clone: `git config core.hooksPath .githooks`.
 
 - [Workflow](docs/workflow.md): how a change is made, checked and committed
 - [Architecture](docs/architecture.md): structure and boundaries

@@ -17,7 +17,7 @@ Artifact writes are immutable, so copying artifacts after the consistent databas
 
 ## Recover real data
 
-1. Stop API/web/worker. Preserve a separate backup of the damaged state.
+1. Stop API/web/worker with `./scripts/app.ps1 stop`; the database keeps running. Preserve a separate backup of the damaged state.
 2. Verify the selected backup with the command above.
 3. Create a new explicitly named recovery database. Restore its dump with `pg_restore --exit-on-error --no-owner --no-acl`; do not overwrite an existing database.
 4. Copy the backup's `resumes` directory into a new private artifact directory.

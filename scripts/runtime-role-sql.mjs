@@ -1,5 +1,6 @@
+export const runtimeRoleName = /^jobhunt_runtime_[a-f0-9]{8}$/;
 export function runtimeRoleSql(settings, user, password) {
-  if (!/^jobhunt_runtime_[a-f0-9]{8}$/.test(user)) throw new Error('Unexpected runtime role name');
+  if (!runtimeRoleName.test(user)) throw new Error('Unexpected runtime role name');
   const literal = (value) => `'${value.replaceAll("'", "''")}'`;
   const identifier = (value) => `"${value.replaceAll('"', '""')}"`;
   const role = identifier(user),

@@ -28,18 +28,19 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 
 ## Behavior matrix
 
-| Area            | Automated checks                                                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CRM             | Transition matrix, input bounds, ownership, snapshots, revisions, notes, follow-ups, interviews and browser submission journey                       |
-| Resumes         | Approved facts, evidence mapping, diffs, PDF bounds/text extraction, immutable versions, lineage, publication and actual submitted artifacts         |
-| AI              | Contract/refusal/network/HTTP/body errors, privacy filtering, invalid references, suggestion approval and no automatic publication                   |
-| Operations      | Claims, leases, retries, stale-attempt fencing, actual worker automatic/manual recovery and visible failure history                                  |
-| Analytics       | Known-answer milestones/timing/denominators, attribution, corrections, owner boundaries and report/export parity                                     |
-| Today           | Query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response                             |
-| Shared UI       | Labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width |
-| Localization    | EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording                                             |
-| Leak prevention | Private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values                                      |
-| Security/export | Private feature access, logout, CSRF/origin headers, invalid filters/uploads, safe health output, CSV formula neutralization and quote escaping      |
+| Area            | Automated checks                                                                                                                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CRM             | Transition matrix, input bounds, ownership, snapshots, revisions, notes, follow-ups, interviews and browser submission journey                                                               |
+| Resumes         | Approved facts, evidence mapping, diffs, PDF bounds/text extraction, immutable versions, lineage, publication and actual submitted artifacts                                                 |
+| AI              | Contract/refusal/network/HTTP/body errors, privacy filtering, invalid references, suggestion approval and no automatic publication                                                           |
+| Operations      | Claims, leases, retries, stale-attempt fencing, actual worker automatic/manual recovery and visible failure history                                                                          |
+| Analytics       | Known-answer milestones/timing/denominators, attribution, corrections, owner boundaries and report/export parity                                                                             |
+| Today           | Query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response                                                                     |
+| Shared UI       | Labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width                                         |
+| Localization    | EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording                                                                                     |
+| Leak prevention | Private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values                                                                              |
+| Windows scripts | First and repeated start, stop, missing programs, occupied ports, older databases, reset protection and shortcuts, with fake Docker and pnpm in a temporary copy; skipped without PowerShell |
+| Security/export | Private feature access, logout, CSRF/origin headers, invalid filters/uploads, safe health output, CSV formula neutralization and quote escaping                                              |
 
 ## Coverage reports and limits
 

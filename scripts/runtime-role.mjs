@@ -1,4 +1,4 @@
-import { runtimeRoleSql } from './runtime-role-sql.mjs';
+import { runtimeRoleName, runtimeRoleSql } from './runtime-role-sql.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -11,7 +11,7 @@ const source = await readFile(path, 'utf8'),
 const user = settings.RUNTIME_DATABASE_USER || `jobhunt_runtime_${randomBytes(4).toString('hex')}`;
 const password = settings.RUNTIME_DATABASE_PASSWORD || randomBytes(32).toString('base64url');
 const redis = settings.REDIS_PASSWORD || randomBytes(32).toString('base64url');
-if (!/^jobhunt_runtime_[a-f0-9]{8}$/.test(user))
+if (!runtimeRoleName.test(user))
   throw new Error('Unexpected runtime role name. Review it before provisioning.');
 const sql = runtimeRoleSql(settings, user, password);
 await new Promise((resolve, reject) => {
