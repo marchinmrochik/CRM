@@ -110,6 +110,22 @@ describe('question file', () => {
     expect(saved[0].status).toBe('duplicate');
   });
 });
+describe('imported texts', () => {
+  const check = (change: object) =>
+    checkRecords([{ ...valid, ...change }], technologies, new Set())[0];
+  it('joins the lines of a key point, because the editor shows one point per line', () => {
+    const { question } = check({ keyPoints: ['First\r\n  part\u2028second', ' Other '] });
+    expect(question?.keyPoints).toEqual(['First part second', 'Other']);
+    expect(check({ keyPoints: [' \n '] }).status).toBe('invalid');
+  });
+  it('names the record whose link contains a zero character', () => {
+    expect(check({ sourceUrl: 'https://example.com/\0' })).toMatchObject({
+      number: 1,
+      status: 'invalid',
+      problems: [{ field: 'sourceUrl' }],
+    });
+  });
+});
 describe('choice of topics', () => {
   const entry = (id: string, change: object = {}) => ({
     id,

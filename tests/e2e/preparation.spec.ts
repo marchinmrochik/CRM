@@ -57,6 +57,20 @@ test('the owner adds a technology and combines topics of two directions', async 
   await expect(topics.filter({ hasText: 'Git' })).toContainText('Junior');
   await expect(page.getByRole('heading', { name: 'Add questions' })).toBeVisible();
 
+  await page.goto('/preparation/questions/new');
+  await page.getByLabel('Topic').selectOption({ label: name });
+  await page.getByLabel('Level').selectOption('junior');
+  await page.getByLabel('Question text').fill(`What is a process ${run}?`);
+  await page.getByLabel('Key points of a good answer').fill('A light unit of work');
+  await page.getByRole('button', { name: 'Save question' }).click();
+  await expect(row(page, `What is a process ${run}?`)).toBeVisible();
+  await section(page).getByRole('link', { name: 'Overview' }).click();
+  await topics
+    .filter({ hasText: name })
+    .getByRole('link', { name: 'Saved in another language or level: 1' })
+    .click();
+  await expect(row(page, `What is a process ${run}?`)).toBeVisible();
+
   await section(page).getByRole('link', { name: 'What to study' }).click();
   await expect(page.getByLabel(`Level: ${name}`)).toHaveValue('senior');
   page.once('dialog', (question) => void question.dismiss());
@@ -64,6 +78,17 @@ test('the owner adds a technology and combines topics of two directions', async 
   await section(page).getByRole('link', { name: 'Overview' }).click();
   await expect(page).toHaveURL('/preparation/topics');
   await expect(page.getByRole('checkbox', { name: 'Vue', exact: true })).toBeChecked();
+
+  await page.getByRole('checkbox', { name: 'Vue', exact: true }).uncheck();
+  await page.goto('/settings/topics');
+  await backend.locator('summary').click();
+  let warning = '';
+  page.once('dialog', (question) => {
+    warning = question.message();
+    void question.dismiss();
+  });
+  await backend.getByRole('button', { name: `Delete: ${name}` }).click();
+  expect(warning).toContain('disappears from your topics');
 });
 test('a question is written, edited, approved and deleted', async ({ page }) => {
   const text = `What is a closure ${run}?`;

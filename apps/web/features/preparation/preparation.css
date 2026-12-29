@@ -31,6 +31,10 @@
   margin-left: auto;
   color: var(--muted);
 }
+.topic-others {
+  flex-basis: 100%;
+  font-size: 13px;
+}
 fieldset.panel {
   padding: 22px;
   margin-bottom: 20px;

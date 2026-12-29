@@ -74,7 +74,7 @@ function NextStep({ overview, name }: Props) {
   if (empty.length)
     return step(
       t('Add questions'),
-      t('No questions yet for: {topics}', {
+      t('No questions in your language and at your level yet for: {topics}', {
         topics: empty.map((topic) => name(topic.technologyId)).join(', '),
       }),
       <>
@@ -108,7 +108,7 @@ function Topics({ overview, name }: Props) {
         </p>
       )}
       <ul className="topic-list">
-        {overview.topics.map(({ technologyId, level, ready, drafts }) => (
+        {overview.topics.map(({ technologyId, level, ready, drafts, others }) => (
           <li key={technologyId}>
             <Link href={`/preparation/questions?technologyId=${technologyId}&level=${level}`}>
               {name(technologyId)}
@@ -118,6 +118,14 @@ function Topics({ overview, name }: Props) {
               <span>{t('Approved: {count}', { count: ready })}</span>
               <span>{t('Drafts: {count}', { count: drafts })}</span>
             </span>
+            {others > 0 && (
+              <Link
+                className="topic-others"
+                href={`/preparation/questions?technologyId=${technologyId}&language=all`}
+              >
+                {t('Saved in another language or level: {count}', { count: others })}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

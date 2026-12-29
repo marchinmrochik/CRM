@@ -263,6 +263,7 @@ describe('chosen topics', () => {
     expect(overview.topics.find((topic) => topic.technologyId === react)).toMatchObject({
       ready: 1,
       drafts: 1,
+      others: 2, // a senior and a Russian question
     });
     const nothing = planQuestions(owner, { version: 0, language: null, topics: [] });
     expect(await db.question.count({ where: nothing })).toBe(0);
@@ -294,6 +295,7 @@ describe('questions', () => {
       { keyPoints: [] },
       { keyPoints: ['zero \0 character'] },
       { sourceUrl: 'javascript:alert(1)' },
+      { sourceUrl: 'https://example.com/\0' },
       { extra: true },
     ])
       await expect(questions.create(owner, await question('Invalid?', change))).rejects.toThrow(
@@ -365,7 +367,13 @@ describe('questions', () => {
     const approved = await questions.list(owner, { state: 'approved', level: 'senior' });
     expect(approved.items.map((item) => item.wordings[0])).toEqual(['What is a fiber?']);
     expect((await questions.list(stranger, {})).total).toBe(0);
-    for (const query of [{ page: '0' }, { level: 'expert' }, { technologyId: 'x' }, { other: '1' }])
+    for (const query of [
+      { page: '0' },
+      { level: 'expert' },
+      { technologyId: 'x' },
+      { other: '1' },
+      { q: 'a\0b' },
+    ])
       await expect(questions.list(owner, query)).rejects.toThrow('highlighted');
   });
   it('approves and deletes marked questions or everything that the owner saw', async () => {

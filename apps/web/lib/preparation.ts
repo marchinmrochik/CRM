@@ -46,7 +46,7 @@ export interface StudyChoice {
   topics: StudyTopic[];
 }
 export interface PreparationOverview extends StudyChoice {
-  topics: (StudyTopic & { ready: number; drafts: number })[];
+  topics: (StudyTopic & { ready: number; drafts: number; others: number })[];
   questions: number;
 }
 export interface QuestionContent {

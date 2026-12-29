@@ -81,20 +81,25 @@ export class StudyService {
     const choice = await this.choice(ownerId);
     const count = (where: Prisma.QuestionWhereInput) =>
       this.db.question.groupBy({ by: ['technologyId'], where, _count: { _all: true } });
-    const [ready, drafts, total] = await Promise.all([
+    const [ready, drafts, all, total] = await Promise.all([
       count(planQuestions(ownerId, choice)),
       count({ ownerId, state: 'draft', ...chosenQuestions(choice) }),
+      count({ ownerId, technologyId: { in: choice.topics.map((topic) => topic.technologyId) } }),
       this.db.question.count({ where: { ownerId } }),
     ]);
     const find = (groups: typeof ready, technologyId: string) =>
       groups.find((group) => group.technologyId === technologyId)?._count._all ?? 0;
     return {
       ...choice,
-      topics: choice.topics.map((topic) => ({
-        ...topic,
-        ready: find(ready, topic.technologyId),
-        drafts: find(drafts, topic.technologyId),
-      })),
+      topics: choice.topics.map((topic) => {
+        const counts = {
+          ready: find(ready, topic.technologyId),
+          drafts: find(drafts, topic.technologyId),
+        };
+        /** Questions about this technology in another language or at another level. */
+        const others = find(all, topic.technologyId) - counts.ready - counts.drafts;
+        return { ...topic, ...counts, others };
+      }),
       /** All saved questions, whatever their topic, level, language and state. */
       questions: total,
     };

@@ -276,6 +276,11 @@ export const settings: Message[] = [
   ['Move up: {name}', 'Поднять: {name}', 'Підняти: {name}'],
   ['Move down: {name}', 'Опустить: {name}', 'Опустити: {name}'],
   ['Delete "{name}"?', 'Удалить «{name}»?', 'Видалити «{name}»?'],
+  [
+    'Delete "{name}"? It also disappears from your topics in What to study.',
+    'Удалить «{name}»? Эта тема также исчезнет из вашего выбора в «Что учить».',
+    'Видалити «{name}»? Ця тема також зникне з вашого вибору в «Що вчити».',
+  ],
   ['Name: {language}', 'Название: {language}', 'Назва: {language}'],
   [
     'An empty name is replaced with the name in another language.',

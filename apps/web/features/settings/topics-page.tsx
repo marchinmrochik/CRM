@@ -194,8 +194,14 @@ function EntryActions({
           aria-label={t('Delete: {name}', { name })}
           disabled={pending}
           onClick={() =>
-            confirm(t('Delete "{name}"?', { name })) &&
-            run(() => api(`preparation/${kind}/${entry.id}`, {}, 'DELETE'))
+            confirm(
+              t(
+                kind === 'technologies'
+                  ? 'Delete "{name}"? It also disappears from your topics in What to study.'
+                  : 'Delete "{name}"?',
+                { name },
+              ),
+            ) && run(() => api(`preparation/${kind}/${entry.id}`, {}, 'DELETE'))
           }
         >
           {t('Delete')}

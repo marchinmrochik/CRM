@@ -8,6 +8,14 @@ export const maxWordings = 3;
 // PostgreSQL cannot store the zero character.
 const plain = (value: string) => !value.includes('\0');
 const text = (max: number) => z.string().trim().min(1).max(max).refine(plain);
+/** The editor shows one key point per line, so a key point has no line breaks. */
+const line = (max: number) =>
+  z
+    .string()
+    .overwrite((value) => value.replace(/\s+/g, ' ').trim())
+    .min(1)
+    .max(max)
+    .refine(plain);
 /** Two texts that differ only in letter case or spaces are the same question. */
 export const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -21,9 +29,15 @@ export const questionFields = {
     .min(1)
     .max(maxWordings)
     .refine((items) => new Set(items.map(normalized)).size === items.length),
-  keyPoints: z.array(text(500)).min(1).max(12),
+  keyPoints: z.array(line(500)).min(1).max(12),
   sourceUrl: z
-    .union([z.url({ protocol: /^https?$/ }).max(2000), z.literal('')])
+    .union([
+      z
+        .url({ protocol: /^https?$/ })
+        .max(2000)
+        .refine(plain),
+      z.literal(''),
+    ])
     .nullish()
     .transform((value) => value || null),
 };
@@ -31,7 +45,7 @@ export const questionInput = z.strictObject({ technologyId: z.uuid(), ...questio
 export type QuestionInput = z.infer<typeof questionInput>;
 
 const filterFields = {
-  q: z.string().trim().max(200).default(''),
+  q: z.string().trim().max(200).refine(plain).default(''),
   technologyId: z.union([z.uuid(), z.literal('')]).default(''),
   level: z.enum([...levels, '']).default(''),
   language: z.enum([...languages, '']).default(''),

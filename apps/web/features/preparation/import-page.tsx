@@ -101,7 +101,7 @@ export function ImportPage() {
         <h2>{t('Export')}</h2>
         <p className="muted">
           {t(
-            'The file contains all your questions and can be imported again. To export a part, use the filters in the list of questions.',
+            'The file contains all your questions. A file with up to 2000 questions can be imported again. If you have more, export them in parts with the filters in the list of questions.',
           )}
         </p>
         <a className="button" href="/api/v1/preparation/questions/export" download>
