@@ -42,6 +42,13 @@ export function formatDate(locale: Locale, value?: string) {
       }).format(new Date(value))
     : '—';
 }
+/** A calendar day such as 2027-01-31. It is the same day in every time zone. */
+export function formatDay(locale: Locale, day: string) {
+  return new Intl.DateTimeFormat({ en: 'en-GB', ru: 'ru-RU', uk: 'uk-UA' }[locale], {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(`${day}T00:00:00Z`));
+}
 export function eventLabel(
   locale: Locale,
   event: { type?: string; label: string; metadata?: Record<string, unknown> },

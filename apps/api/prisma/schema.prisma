@@ -297,6 +297,18 @@ enum QuestionOrigin {
   import
 }
 
+enum StudyGrade {
+  forgot
+  hard
+  good
+  easy
+}
+
+enum StudyGrader {
+  owner
+  ai
+}
+
 model Direction {
   id String @id @default(uuid())
   ownerId String
@@ -376,6 +388,8 @@ model Question {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   variants QuestionVariant[]
+  review QuestionReview?
+  attempts AnswerAttempt[]
   @@index([ownerId, createdAt])
   @@index([ownerId, technologyId, language, level, state])
   @@index([technologyId])
@@ -388,4 +402,49 @@ model QuestionVariant {
   position Int
   text String
   @@unique([questionId, position])
+}
+
+model StudyPlan {
+  ownerId String @id
+  startedOn DateTime @db.Date
+  targetDate DateTime @db.Date
+  minutesPerDay Int
+  minutesPerQuestion Int
+  questions Int
+  timezone String
+  paused Boolean @default(false)
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model QuestionReview {
+  questionId String @id
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  ownerId String
+  introducedOn DateTime @db.Date
+  lastOn DateTime @db.Date
+  dueOn DateTime @db.Date
+  stability Float
+  difficulty Float
+  repetitions Int
+  lastGrade StudyGrade
+  lastWording String
+  @@index([ownerId, introducedOn])
+}
+
+model AnswerAttempt {
+  id String @id @default(uuid())
+  ownerId String
+  questionId String
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  repetition Int
+  wording String
+  answer String?
+  grade StudyGrade
+  gradedBy StudyGrader @default(owner)
+  answeredOn DateTime @db.Date
+  answeredAt DateTime @default(now())
+  @@unique([questionId, repetition])
+  @@index([ownerId, answeredOn])
 }

@@ -26,6 +26,7 @@ import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
 import { PreparationController } from './preparation/preparation.controller';
 import { CatalogService } from './preparation/catalog.service';
+import { PlanService } from './preparation/plan.service';
 import { StudyService } from './preparation/study.service';
 import { QuestionsService } from './preparation/questions.service';
 import { Database } from './database';
@@ -83,6 +84,7 @@ class SafeErrors implements ExceptionFilter {
     ResumeAnalysisService,
     CatalogService,
     StudyService,
+    PlanService,
     QuestionsService,
   ],
 })

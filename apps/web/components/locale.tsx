@@ -1,6 +1,13 @@
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { eventLabel, formatDate, statusLabel, translate, type Locale } from '../lib/translations';
+import {
+  eventLabel,
+  formatDate,
+  formatDay,
+  statusLabel,
+  translate,
+  type Locale,
+} from '../lib/translations';
 
 const LocaleContext = createContext<{ locale: Locale; setLocale: (value: Locale) => void }>({
   locale: 'en',
@@ -37,6 +44,7 @@ export function useLocale() {
       translate(context.locale, key, values),
     label: (value: string) => statusLabel(context.locale, value),
     date: (value?: string) => formatDate(context.locale, value),
+    day: (value: string) => formatDay(context.locale, value),
     event: (value: Parameters<typeof eventLabel>[1]) => eventLabel(context.locale, value),
     known: (value: string) =>
       value === 'Manual'

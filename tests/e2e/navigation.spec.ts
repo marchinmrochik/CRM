@@ -19,6 +19,7 @@ const pages = [
   { path: '/applications/statistics', section: 'Applications', name: 'Statistics' },
   { path: '/resume/profile', section: 'Resume', name: 'Profile' },
   { path: '/preparation/topics', section: 'Preparation', name: 'What to study' },
+  { path: '/preparation/plan', section: 'Preparation', name: 'Study plan' },
   { path: '/preparation/questions', section: 'Preparation', name: 'Questions' },
   { path: '/preparation/import', section: 'Preparation', name: 'Import and export' },
   { path: '/settings/topics', section: 'Settings', name: 'Study topics' },

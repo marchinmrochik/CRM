@@ -6,7 +6,9 @@ import { languageNames, levelNames, type PreparationOverview } from '../../lib/p
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
-import { useCatalog } from './queries';
+import { useCatalog, useStudyPlan } from './queries';
+import { StudyProgress, WeakQuestions } from './study-progress';
+import { StudyToday } from './study-today';
 import './preparation.css';
 
 export function PreparationPage() {
@@ -16,7 +18,9 @@ export function PreparationPage() {
     queryKey: ['preparation-overview'],
     queryFn: () => api<PreparationOverview>('preparation/overview'),
   });
-  const error = catalog.error ?? overview.error;
+  const study = useStudyPlan();
+  const plan = study.data?.plan;
+  const error = catalog.error ?? overview.error ?? study.error;
   const names = new Map(catalog.data?.technologies.map((item) => [item.id, item.names[locale]]));
   const name = (id: string) => names.get(id) ?? '';
   return (
@@ -26,12 +30,20 @@ export function PreparationPage() {
         subtitle={t('Get ready for interviews at your own pace.')}
       />
       <ErrorNotice error={error} />
-      {!error && !(catalog.data && overview.data) && (
+      {!error && !(catalog.data && overview.data && study.data) && (
         <p role="status">{t('Loading your preparation…')}</p>
       )}
-      {catalog.data && overview.data && (
+      {catalog.data && overview.data && study.data && (
         <>
-          <NextStep overview={overview.data} name={name} />
+          {plan && overview.data.topics.length ? (
+            <>
+              <StudyToday study={study.data} />
+              <StudyProgress study={study.data} plan={plan} />
+              <WeakQuestions weak={plan.weak} name={name} />
+            </>
+          ) : (
+            <NextStep overview={overview.data} name={name} />
+          )}
           {!!overview.data.topics.length && <Topics overview={overview.data} name={name} />}
         </>
       )}
@@ -46,7 +58,6 @@ function NextStep({ overview, name }: Props) {
   const { t } = useLocale();
   const { topics } = overview;
   const ready = topics.reduce((sum, topic) => sum + topic.ready, 0);
-  const empty = topics.filter((topic) => !topic.ready);
   const step = (title: string, text: string, children: React.ReactNode) => (
     <section className="panel next-step">
       <p className="eyebrow">{t('Next step')}</p>
@@ -71,11 +82,11 @@ function NextStep({ overview, name }: Props) {
         {t('Open drafts')}
       </Link>,
     );
-  if (empty.length)
+  if (!ready)
     return step(
       t('Add questions'),
       t('No questions in your language and at your level yet for: {topics}', {
-        topics: empty.map((topic) => name(topic.technologyId)).join(', '),
+        topics: topics.map((topic) => name(topic.technologyId)).join(', '),
       }),
       <>
         <Link className="button primary" href="/preparation/questions/new">
@@ -87,10 +98,12 @@ function NextStep({ overview, name }: Props) {
       </>,
     );
   return step(
-    t('Your questions are ready'),
-    t('Approved questions for your topics: {count}', { count: ready }),
-    <Link className="button primary" href="/preparation/questions?state=approved">
-      {t('Open questions')}
+    t('Make a study plan'),
+    t('Choose the date and your minutes a day. Approved questions for your topics: {count}', {
+      count: ready,
+    }),
+    <Link className="button primary" href="/preparation/plan">
+      {t('Make a plan')}
     </Link>,
   );
 }

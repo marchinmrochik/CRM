@@ -53,6 +53,7 @@ describe('localization preserves evidence and user text', () => {
     'ai/ai',
     'preparation/catalog',
     'preparation/study',
+    'preparation/plan',
     'preparation/questions',
   ])('translates every refusal of the %s service', (name) => {
     const known = new Set(messages.map(([en]) => en));

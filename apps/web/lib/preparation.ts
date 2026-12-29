@@ -109,3 +109,92 @@ export interface QuestionFilters {
 }
 export const questionQuery = (filters: QuestionFilters) =>
   new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+
+export const grades = ['forgot', 'hard', 'good', 'easy'] as const;
+export type Grade = (typeof grades)[number];
+export const gradeNames: Record<Grade, string> = {
+  forgot: 'Forgot',
+  hard: 'Hard',
+  good: 'Good',
+  easy: 'Easy',
+};
+/** The calendar day a number of days from now on the owner's computer. */
+export function dayAfter(days: number, now = new Date()) {
+  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, 12);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+export interface PlanSettings {
+  /** A calendar day such as 2027-01-31. */
+  targetDate: string;
+  minutesPerDay: number;
+  minutesPerQuestion: number;
+  questions: number;
+  timezone: string;
+}
+export interface PlanSchedule {
+  daysLeft: number;
+  phase: 'new' | 'repetition';
+  lastNewDay: string;
+  repetitionDays: number;
+  newPerDay: number;
+  fits: boolean;
+  /** Changes that make the plan fit, each of them alone. Null when the plan fits. */
+  offers: {
+    questions: number | null;
+    minutesPerDay: number | null;
+    targetDate: string | null;
+  } | null;
+}
+interface Postponed {
+  reviews: number;
+  fresh: number;
+}
+export interface StudyPlan extends PlanSettings {
+  version: number;
+  status: 'active' | 'paused' | 'finished';
+  /** Planned questions that are not written or not approved yet. */
+  missing: number;
+  schedule: PlanSchedule | null;
+  work: Postponed & { answered: number; postponed: Postponed };
+  weak: {
+    total: number;
+    questions: {
+      id: string;
+      technologyId: string;
+      language: Locale;
+      wording: string;
+      grade: Grade;
+    }[];
+  };
+}
+export interface StudyState {
+  available: number;
+  drafts: number;
+  learned: number;
+  plan: StudyPlan | null;
+}
+export interface StudyQuestion {
+  id: string;
+  version: number;
+  technologyId: string;
+  level: Level;
+  language: Locale;
+  repetition: number;
+  wording: string;
+  keyPoints: string[];
+  sourceUrl: string | null;
+}
+export interface StudySession {
+  status: 'none' | StudyPlan['status'];
+  answered?: number;
+  left?: number;
+  next: StudyQuestion | null;
+}
+export interface AnswerResult {
+  /** False when this repetition was already recorded. */
+  recorded: boolean;
+  /** Null when the question does not return before the target date. */
+  nextDate: string | null;
+  session: StudySession;
+}

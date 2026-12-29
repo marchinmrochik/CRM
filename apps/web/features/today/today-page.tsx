@@ -3,6 +3,7 @@ import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { useReminders } from '../applications/reminders';
 import { FocusPanel } from './focus-panel';
+import { StudyBlock } from '../preparation/study-today';
 import { BackupNotice } from '../settings/backup-settings';
 import './today.css';
 
@@ -17,6 +18,7 @@ export function TodayPage() {
       />
       <BackupNotice />
       <FocusPanel pending={pending.data} loading={pending.isPending} failure={pending.error} />
+      <StudyBlock />
     </>
   );
 }

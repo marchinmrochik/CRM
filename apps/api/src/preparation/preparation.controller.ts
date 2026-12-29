@@ -18,6 +18,7 @@ import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ownerId } from '../crm.controller';
 import { CatalogService } from './catalog.service';
+import { PlanService } from './plan.service';
 import { maxFileBytes, templateFile } from './question-file';
 import { QuestionsService } from './questions.service';
 import { StudyService } from './study.service';
@@ -50,6 +51,7 @@ export class PreparationController {
   constructor(
     @Inject(CatalogService) private readonly catalog: CatalogService,
     @Inject(StudyService) private readonly study: StudyService,
+    @Inject(PlanService) private readonly plans: PlanService,
     @Inject(QuestionsService) private readonly questions: QuestionsService,
   ) {}
   @Get('overview') overview() {
@@ -60,6 +62,27 @@ export class PreparationController {
   }
   @Put('study') saveChoice(@Body() body: unknown) {
     return this.study.saveChoice(ownerId, body);
+  }
+  @Get('vacancies/:id/topics') vacancyTopics(@Param('id') id: string) {
+    return this.study.vacancyTopics(ownerId, id);
+  }
+  @Get('plan') plan() {
+    return this.plans.plan(ownerId);
+  }
+  @Put('plan') savePlan(@Body() body: unknown) {
+    return this.plans.save(ownerId, body);
+  }
+  @Post('plan/preview') previewPlan(@Body() body: unknown) {
+    return this.plans.preview(ownerId, body);
+  }
+  @Post('plan/pause') pausePlan(@Body() body: unknown) {
+    return this.plans.pause(ownerId, body);
+  }
+  @Get('session') session() {
+    return this.plans.session(ownerId);
+  }
+  @Post('session/answers') answer(@Body() body: unknown) {
+    return this.plans.answer(ownerId, body);
   }
 
   @Get('catalog') entries() {

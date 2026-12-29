@@ -58,6 +58,11 @@ export function ErrorNotice({ error }: { error: Error | null }) {
                       wordings: 'Question text',
                       keyPoints: 'Key points of a good answer, one per line',
                       sourceUrl: 'Source link (optional)',
+                      factId: 'From your profile',
+                      targetDate: 'Be ready by',
+                      minutesPerDay: 'Minutes a day',
+                      minutesPerQuestion: 'Average minutes per question',
+                      questions: 'How many questions to learn',
                     } as Record<string, string>
                   )[
                     field.field.split('.').findLast((part) => !/^\d+$/.test(part)) ?? field.field

@@ -204,7 +204,86 @@ details[open] > summary {
 .file-format dd {
   margin: 0;
 }
+.hint {
+  margin: -8px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.study-progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-bottom: 12px;
+  accent-color: var(--accent);
+}
+.study-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.plan-state > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.plan-state p {
+  margin: 0;
+}
+.plan-state span {
+  display: block;
+}
+.plan-state,
+.plan-form,
+.study-question,
+.session-status {
+  max-width: 820px;
+}
+.plan-preview {
+  min-height: 72px;
+  margin-bottom: 14px;
+}
+.session-status:empty,
+.found-topics:empty {
+  display: none;
+}
+.study-question h2 {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+.study-question ul {
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+.study-question :is(h2, h3):focus {
+  outline: none;
+}
+.grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.grades h3 {
+  flex-basis: 100%;
+  margin: 0;
+}
+.grades .button {
+  flex: 1;
+  min-height: 44px;
+}
 @media (max-width: 900px) {
+  .plan-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-form .button-row .button {
+    width: 100%;
+  }
+  .grades .button {
+    flex-basis: 40%;
+  }
   .question-pages {
     flex-wrap: wrap;
   }

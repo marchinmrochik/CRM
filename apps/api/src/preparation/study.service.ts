@@ -1,9 +1,16 @@
-import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { parse } from '../crm.service';
 import { Database } from '../database';
 import type { Prisma } from '../generated/prisma/client';
 import { lockPreparation } from './owner-lock';
 import { studyInput, type levels, type languages } from './preparation.domain';
+import { levelInTitle, topicsInText } from './vacancy-topics';
 
 export interface StudyChoice {
   version: number;
@@ -18,7 +25,10 @@ export const planQuestions = (ownerId: string, { language, topics }: StudyChoice
     state: 'approved',
     ...chosenQuestions({ language, topics }),
   }) satisfies Prisma.QuestionWhereInput;
-const chosenQuestions = ({ language, topics }: Pick<StudyChoice, 'language' | 'topics'>) => ({
+export const chosenQuestions = ({
+  language,
+  topics,
+}: Pick<StudyChoice, 'language' | 'topics'>) => ({
   language: language ?? undefined,
   OR: topics.map(({ technologyId, level }) => ({ technologyId, level })),
 });
@@ -103,5 +113,27 @@ export class StudyService {
       /** All saved questions, whatever their topic, level, language and state. */
       questions: total,
     };
+  }
+  /** Topics that a saved vacancy names, with the level from its title. Saves nothing. */
+  async vacancyTopics(ownerId: string, id: string) {
+    const vacancy = await this.db.vacancy.findFirst({ where: { id, ownerId } });
+    if (!vacancy) throw new NotFoundException('Vacancy not found.');
+    const technologies = await this.db.technology.findMany({
+      where: {
+        ownerId,
+        hidden: false,
+        OR: [{ shared: true }, { directions: { some: { direction: { hidden: false } } } }],
+      },
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    });
+    const level = levelInTitle(vacancy.title);
+    return topicsInText(
+      `${vacancy.title}\n${vacancy.description}`,
+      technologies.map(({ id, key, nameEn, nameRu, nameUk }) => ({
+        id,
+        key,
+        names: [nameEn, nameRu, nameUk],
+      })),
+    ).map((technologyId) => ({ technologyId, level }));
   }
 }
