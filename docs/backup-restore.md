@@ -9,11 +9,11 @@ node scripts/backup.mjs create
 node scripts/backup.mjs verify backups/<printed-directory>
 ```
 
-A backup contains a PostgreSQL custom-format dump, immutable PDF artifacts, and a checksum manifest. It is private and ignored by Git. Keep an additional copy outside the laptop. Configuration secrets are intentionally excluded; protect `.env` separately.
+A backup contains a PostgreSQL custom-format dump, immutable PDF artifacts, and a checksum manifest. It is private and ignored by Git. Keep an additional copy outside the laptop. Configuration secrets and the ignored `private/` folder are not included; protect them separately.
 
 Verification restores into a newly created `jobhunt_restore_<timestamp>` database inside the project PostgreSQL service. It verifies the dump checksum and each restored resume reference against its artifact checksum, then removes only that temporary database. It never overwrites the live database.
 
-Current artifact writes are immutable and no purge endpoint exists, so copying artifacts after the consistent database dump can include harmless extra files. Before adding artifact deletion or multi-process purge, implement snapshot coordination. The development database currently uses the local bootstrap administrator; a hosted application requires a restricted role.
+Artifact writes are immutable, so copying artifacts after the consistent database dump can include harmless extra files.
 
 ## Recover real data
 
@@ -27,7 +27,4 @@ Current artifact writes are immutable and no purge endpoint exists, so copying a
 
 The verification command automates an isolated restore drill; a production cutover remains explicit. Never use volume deletion as recovery.
 
-Phase 3 backups include operation inputs, results, decisions and attempt history in the PostgreSQL dump. Redis is reconstructible transport, not the authoritative ledger. After recovery, keep the worker stopped until candidate snapshots and pending operations have been reviewed; restarting it resumes queued work and reconciles expired leases. AI retries can repeat provider charges after ambiguous timeouts. Existing successful records are not republished.
-# Phase 4 data coverage
-
-PostgreSQL backups also include discovery source configurations and request intervals, normalized listings, every changed snapshot, saved searches and their import run/attempt history. JSON export schema version 4 includes these owner-scoped records. Redis remains reconstructible transport. Stop the worker before a restore/cutover and review restored source quotas/pending runs before restarting monitoring; never use restoration to bypass provider request limits. A controlled restart check requires quiescent sources: disable scheduling and let active runs finish first.
+Backups contain AI task inputs and results as part of the database. Redis is only transport and is not backed up. After a restore, keep the worker stopped until pending operations have been reviewed.

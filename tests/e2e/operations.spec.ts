@@ -22,7 +22,7 @@ test('background operations preserve failures and expose automatic and manual re
   await expect(detail.locator('.attempt-card')).toHaveCount(2);
   await expect(detail).toContainText('DIAGNOSTIC_TRANSIENT');
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: 'docs/reviews/phase-3/recovery.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/recovery.png', fullPage: true });
   await page.getByLabel('Diagnostic scenario').selectOption('exhausted');
   await page.getByRole('button', { name: 'Run diagnostic' }).click();
   await expect(detail.getByRole('button', { name: 'Retry operation' })).toBeVisible({
@@ -40,5 +40,5 @@ test('background operations preserve failures and expose automatic and manual re
   await expect(page.getByRole('heading', { name: 'Історія спроб' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path: 'docs/reviews/phase-3/mobile-history.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/mobile-history.png', fullPage: true });
 });

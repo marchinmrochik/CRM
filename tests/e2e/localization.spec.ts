@@ -35,10 +35,10 @@ test('Russian and Ukrainian interfaces preserve language and candidate data', as
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   await page.getByRole('button', { name: 'Огляд', exact: true }).click();
-  await page.screenshot({ path: 'docs/reviews/phase-1/ukrainian.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/ukrainian.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path: 'docs/reviews/phase-1/ukrainian-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/ukrainian-mobile.png', fullPage: true });
   await page.getByTestId('language-switch').selectOption('ru');
   await expect(page.getByRole('heading', { name: 'Обзор', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

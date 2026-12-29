@@ -137,5 +137,5 @@ test('validated test-only analysis requires individual approval and never publis
   expect(reviewed.decisions[suggestionId].decision).toBe('accepted');
   expect(reviewed.decisions[rejectedId].decision).toBe('rejected');
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: 'docs/reviews/phase-3/suggestions.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/suggestions.png', fullPage: true });
 });

@@ -1,3 +1,3 @@
-# Shared Configuration Boundary
+# Shared configuration
 
-Reserved for shared TypeScript and lint configuration when application scaffolding starts. Runtime credentials do not belong here.
+For TypeScript and lint configuration used by several packages. Credentials do not belong here.

@@ -102,7 +102,7 @@ test('discovery explains matches, preserves snapshots and promotes reviewed vaca
     await expect(card).toContainText('SOURCE_FORMAT');
     await card.getByRole('button', { name: /Inspect import/ }).click();
     await expect(page.locator('.operation-detail')).toContainText('Synthetic source outage');
-    await page.screenshot({ path: 'docs/reviews/phase-4/source-history.png', fullPage: true });
+    await page.screenshot({ path: 'test-results/screens/source-history.png', fullPage: true });
     await page.getByRole('button', { name: 'Job search', exact: true }).click();
     await page.getByLabel('Keywords (all words)').fill('Synthetic Review React TypeScript');
     await page.getByLabel('Company name', { exact: true }).fill('definitely-not-this-fixture');
@@ -144,14 +144,14 @@ test('discovery explains matches, preserves snapshots and promotes reviewed vaca
     await detail.getByLabel('Source snapshot').selectOption('');
     await detail.getByRole('button', { name: 'Shortlist', exact: true }).click();
     await expect(row.locator('.badge')).toHaveText('Shortlisted');
-    await page.screenshot({ path: 'docs/reviews/phase-4/discovery.png', fullPage: true });
+    await page.screenshot({ path: 'test-results/screens/discovery.png', fullPage: true });
     await page.getByTestId('language-switch').selectOption('ru');
     await expect(page.getByRole('heading', { name: 'Вакансии из источников' })).toBeVisible();
     await page.getByTestId('language-switch').selectOption('uk');
     await expect(page.getByRole('heading', { name: 'Вакансії з джерел' })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-    await page.screenshot({ path: 'docs/reviews/phase-4/mobile.png', fullPage: true });
+    await page.screenshot({ path: 'test-results/screens/mobile.png', fullPage: true });
     await page.getByTestId('language-switch').selectOption('en');
     await detail.getByRole('button', { name: 'Save to CRM' }).click();
     const vacancy = page.locator('.vacancy-card').filter({ hasText: content.company }).first();

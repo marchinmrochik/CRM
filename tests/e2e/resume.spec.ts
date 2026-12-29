@@ -116,15 +116,15 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await page.getByLabel('Evidence status').last().selectOption('unsupported');
   await page.getByRole('button', { name: 'Save draft', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Review and publish' })).toBeEnabled();
-  mkdirSync('docs/reviews/phase-2', { recursive: true });
-  await page.screenshot({ path: 'docs/reviews/phase-2/editor.png', fullPage: true });
+  mkdirSync('test-results/screens', { recursive: true });
+  await page.screenshot({ path: 'test-results/screens/editor.png', fullPage: true });
   await page.getByRole('button', { name: 'Review and publish' }).click();
   await expect(page.locator('.diff-before')).toContainText(
     'Built accessible React and TypeScript interfaces. Improved application performance and collaborated with product designers.',
   );
   await expect(page.locator('.diff-after')).toContainText('through profiling');
   await expect(page.getByRole('dialog').getByText('Unsupported', { exact: true })).toBeVisible();
-  await page.screenshot({ path: 'docs/reviews/phase-2/review.png' });
+  await page.screenshot({ path: 'test-results/screens/review.png' });
   await page
     .getByLabel('I reviewed every change and confirm the resume accurately reflects my experience.')
     .check();
@@ -168,13 +168,13 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await page.getByTestId('language-switch').selectOption('uk');
   await expect(page.getByText('Незмінна опублікована версія', { exact: true })).toBeVisible();
   await expect(page.locator('.resume-paper')).toContainText('React and TypeScript');
-  await page.screenshot({ path: 'docs/reviews/phase-2/version-ukrainian.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/version-ukrainian.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path: 'docs/reviews/phase-2/mobile-version.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/mobile-version.png', fullPage: true });
   await page.goto(draftUrl);
   await expect(page.getByRole('heading', { name: 'Содержание резюме' })).not.toBeVisible();
   await expect(page.getByRole('heading', { name: 'Зміст резюме' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path: 'docs/reviews/phase-2/mobile-editor.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/mobile-editor.png', fullPage: true });
 });

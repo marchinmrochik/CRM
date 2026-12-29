@@ -1,3 +1,3 @@
-# API Contracts Boundary
+# API contracts
 
-Reserved for reviewed public request/response schemas or a generated API client. Do not export persistence models or backend secrets. Populate when web/API consumers exist.
+For public request and response schemas. Persistence models and secrets do not belong here.

@@ -1,9 +1,11 @@
 # Security policy
 
-This project is currently a private, local, single-owner application. Internet hosting and multi-user access are outside the verified deployment model.
+A private application for one person on one computer. It is not designed for the internet or for several users.
 
-Keep `.env`, private PDFs, database dumps, session data and provider responses out of Git, issue reports and screenshots. Report a suspected vulnerability privately to the repository owner using an available private security-reporting channel. Do not include real candidate data or exploit a live personal workspace.
+- All services listen on `127.0.0.1`. Do not publish or forward the ports.
+- Secrets, resumes, vacancies, answers and backups never enter Git. See [data safety](docs/data-safety.md).
+- Text sent to an AI provider leaves the computer. See [AI rules](docs/ai.md#data).
+- Dependencies follow the rules in the [workflow](docs/workflow.md#dependencies).
+- On Windows, restrict access to private files with `./scripts/protect-private-files.ps1`.
 
-Security maintenance includes pinned dependencies/actions, automated dependency advisories, owner-scoped API checks, session expiry, bounded file validation, restricted runtime database privileges and isolated tests. Run `pnpm audit`, `pnpm test:all` and the documented recovery checks before a release. Passing these checks is not a certification or penetration test.
-
-See [the 2026 security and architecture review](docs/security-architecture-review-2026.md) for the threat model, evidence, residual risks and local initialization procedure.
+Report a vulnerability privately to the repository owner. Do not include personal data or credentials.

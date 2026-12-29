@@ -1,5 +1,5 @@
-# Web Application Boundary
+# Web
 
-Phase 1 Next.js/React application on host port `43170`.
+Next.js application on port `43170`. Owns presentation, navigation, forms and the same-origin API proxy. Business rules and database access belong to the API.
 
-Owns presentation, navigation, semantic forms, TanStack Query state, and same-origin API proxy configuration. Business rules and direct database access belong to the API. Start from the root README; `components/workspace.tsx` coordinates the screens, and `components/application-detail.tsx` provides the full application journey.
+Rules: [architecture](../../docs/architecture.md).

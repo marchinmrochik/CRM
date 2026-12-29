@@ -35,6 +35,7 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 | Today           | Query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response                                           |
 | Shared UI       | Labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width               |
 | Localization    | EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording                                                           |
+| Leak prevention | Private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values                                                    |
 | Security/export | Private feature access, logout, CSRF/origin headers, invalid filters/uploads, safe health output, CSV formula neutralization and quote escaping                    |
 
 ## Coverage reports and limits
@@ -43,19 +44,13 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 
 The V8 report includes all API source files, web library modules, shared UI/locale/Today components and the analytics package. Generated Prisma files and declarations are excluded. Full feature screens are exercised by Playwright rather than included in the component-unit percentage. API bootstrap and worker processes run in separate containers during E2E; that execution is not merged into Vitest percentages. Zero unit coverage for an entry point does not mean no E2E test; a passing E2E scenario does not prove every branch was executed.
 
-No 100% whole-project claim is made. Exhaustive worker crash/transport combinations, broader feature-component isolation, screen-reader audits, live-provider monitoring and production load/penetration tests remain separate work. Live feed checks are opt-in and respect quotas.
-
-## Verified baseline
-
-On November 1, 2026: 123 unit/component/database tests passed across 15 files, and 11 browser/API scenarios passed. Measured source coverage was 70.09% lines, 69.30% statements, 70.48% branches and 65.97% functions in the scope described above. Application lifecycle and analytics calculations reached 100% lines; browser API transport and Today reached 100% lines; resume service reached 95.55% lines. These percentages do not combine container process or full-screen browser execution. Lint, TypeScript and the production build passed locally. CI configuration is prepared; no remote CI run is claimed.
+Live feed checks are opt-in and respect quotas.
 
 ## Failure handling and privacy
-
-Security follow-up on November 1, 2026: 154 unit/component/database tests passed across 19 files. Measured coverage was 70.68% lines, 69.84% statements, 70.74% branches and 66.91% functions, with existing thresholds unchanged. Added checks cover password concurrency, absolute session expiry, deployment configuration, structural PDF validation and actual runtime-role restrictions. Browser verification is recorded in the [security review](../docs/security-architecture-review-2026.md).
 
 - Mock providers in memory; never call paid AI from tests or seed personal data.
 - Keep fixtures synthetic and uniquely scoped. Do not commit private PDFs, credentials, provider dumps or traces.
 - Respect production login limits. The final API suite may wait for Retry-After; limits are not weakened for tests.
 - Do not lower thresholds or refresh snapshots merely to hide a failure.
 - Cleanup runs after startup, migration and test failures. After a hard process kill, stop only the named test project; never delete owner volumes.
-- Report actual current test results; historical counts are not fresh verification.
+- Report only results of the current run.

@@ -106,6 +106,6 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   await expect(page.getByRole('heading', { name: 'Порівняння резюме' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path: 'docs/reviews/phase-5/owner-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/owner-mobile.png', fullPage: true });
   expect((await page.request.get('/api/v1/export/json')).ok()).toBe(true);
 });
