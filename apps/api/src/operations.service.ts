@@ -27,6 +27,12 @@ export class OperationsService {
     if (!row) throw new NotFoundException('Operation not found.');
     return row;
   }
+  latest(ownerId: string, kind: string, targetId: string | null) {
+    return this.db.operationRun.findFirst({
+      where: { ownerId, kind, targetId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
   list(ownerId: string, targetId?: string) {
     if (targetId) parse(z.uuid(), targetId);
     return this.db.operationRun.findMany({

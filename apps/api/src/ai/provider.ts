@@ -1,5 +1,11 @@
-export const providerIds = ['none', 'openai-api', 'fake'] as const;
-export type ProviderId = (typeof providerIds)[number];
+/** Every provider with the name that the owner sees. */
+export const providerNames = {
+  none: 'No AI',
+  'openai-api': 'OpenAI',
+  fake: 'Test provider',
+};
+export type ProviderId = keyof typeof providerNames;
+export const providerIds = Object.keys(providerNames) as [ProviderId, ...ProviderId[]];
 export type ProviderStatus = 'ready' | 'needs_model' | 'not_configured';
 
 /** Characters accepted from a provider. Adapters stop reading here, the runner checks again. */

@@ -12,7 +12,7 @@ import type { OperationRun, Prisma } from '../generated/prisma/client';
 import { isAlive, OperationsService } from '../operations.service';
 import { SettingsService } from '../settings.service';
 import { aiFailures, allowsFallback } from './errors';
-import { providerIds, type ProviderId } from './provider';
+import { providerIds, providerNames, type ProviderId } from './provider';
 import { routeFor, taskState, usable, type WorkerAi } from './routing';
 import type { AiRunDetails } from './runner';
 import { aiTasks, isAiTask, type AiTaskId } from './tasks';
@@ -22,6 +22,11 @@ export type AiAvailability = ReturnType<typeof taskState> | 'worker_unavailable'
 export interface RetryChoice {
   fallback?: ProviderId;
 }
+export interface ProviderView {
+  id: ProviderId;
+  name: string;
+}
+const providerView = (id: ProviderId): ProviderView => ({ id, name: providerNames[id] ?? id });
 /** What the web app sees of an AI run. The input stays in PostgreSQL. */
 export interface AiRunView {
   id: string;
@@ -29,13 +34,16 @@ export interface AiRunView {
   targetId: string | null;
   status: string;
   result: unknown;
-  provider: ProviderId | null;
+  /** Known after the run has succeeded. */
+  provider: ProviderView | null;
+  /** What the owner already accepted or rejected from the result. */
+  decisions: unknown;
   shortened: AiRunDetails['shortened'];
   errorCode: string | null;
   message: string | null;
   canRetry: boolean;
   /** Set when the owner may repeat a failed run with the fallback provider. */
-  fallback: ProviderId | null;
+  fallback: ProviderView | null;
 }
 const unavailable: Record<Exclude<AiAvailability, 'ready'>, { code: string; message: string }> = {
   off: { code: 'AI_OFF', message: aiFailures.AI_OFF.message },
@@ -71,7 +79,7 @@ export class AiService {
         task,
         {
           state: ai ? taskState(route(task), ai) : ('worker_unavailable' as const),
-          provider: ai ? route(task).provider : null,
+          provider: ai ? providerView(route(task).provider) : null,
         },
       ]),
     );
@@ -94,6 +102,18 @@ export class AiService {
   }
   async get(ownerId: string, id: string) {
     return this.view(ownerId, await this.find(ownerId, id));
+  }
+  /** The newest run of a task for one record, or for a task without a record when it is left out. */
+  async latest(ownerId: string, query: unknown): Promise<{ run: AiRunView | null }> {
+    const { task, targetId } = parse(
+      z.object({
+        task: z.enum(Object.keys(aiTasks) as [AiTaskId, ...AiTaskId[]]),
+        targetId: z.string().min(1).max(100).optional(),
+      }),
+      query,
+    );
+    const run = await this.operations.latest(ownerId, task, targetId ?? null);
+    return { run: run && (await this.view(ownerId, run)) };
   }
   async retry(ownerId: string, id: string, body: unknown) {
     const { fallback } = parse(
@@ -131,18 +151,20 @@ export class AiService {
   private async view(ownerId: string, run: OperationRun): Promise<AiRunView> {
     const details = run.details as Partial<AiRunDetails>;
     const failed = run.status === 'failed';
+    const fallback = await this.offeredFallback(ownerId, run);
     return {
       id: run.id,
       task: run.kind,
       targetId: run.targetId,
       status: run.status,
       result: run.output,
-      provider: details.provider ?? null,
+      provider: details.provider ? providerView(details.provider) : null,
+      decisions: run.decisions,
       shortened: details.shortened ?? null,
       errorCode: failed ? run.errorCode : null,
       message: failed ? run.errorReason : null,
       canRetry: failed && run.retryable && run.maxAttempts < 30,
-      fallback: await this.offeredFallback(ownerId, run),
+      fallback: fallback && providerView(fallback),
     };
   }
 }

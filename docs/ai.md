@@ -24,19 +24,26 @@ When a stored route no longer fits, for example after a provider was removed, va
 
 Only connection failures and interrupted work are repeated automatically. Everything else that would cost another request waits for the owner. A failure is stored as a code with a fixed text from `errors.ts`.
 
-`GET ai/runs/:id` returns the state and the result. A result is never applied automatically. In the web app use `useAiTask` and `AiTaskStatus` from `components/ai-task.tsx`; `AiTaskStatus` needs a text that says how to do the work without AI.
+`GET ai/runs/:id` returns the state and the result, `GET ai/runs?task=&targetId=` the latest run for a record. A result is never applied automatically.
+
+In the web app use `components/ai-task.tsx`:
+
+- `useAiTask(task, targetId, { onFinish })` finds the latest run by itself, also after a reload. `targetId` is the value given to `AiService.start`, or null. Read the result from `run.result`; do not request the run again.
+- `start(path, body)` returns the run, or null when the server refused it. It never rejects.
+- `onFinish` is called once when a run that the page saw waiting or running ends; check `run.status`. It is not called for a run that had ended before the page was opened, nor when `start` returns a shared run that has already ended.
+- `AiTaskStatus` shows progress, errors including those of `start`, retry and cancel. It needs a text that says how to do the work without AI.
 
 ### Add a task
 
 1. Create `tasks/<name>.ts` with `defineAiTask`: id, input and output schema, prompt, limits and an optional `check`. The prompt returns only the data that the provider needs. `check` drops unusable items or throws `InvalidAnswer`.
 2. Output objects are strict and every field is required; use `nullable()` for a missing value. Tuples, records and values without a type are refused, because providers do not accept them.
 3. Register it in `tasks/index.ts` and add a fixture.
-4. Add its title in `apps/web/lib/operations.ts`, its texts in the translations of the section, and an endpoint in the feature that calls `AiService.start`. Pass a `key` when repeated clicks must share one run; it is unique within the task.
+4. Add its title in `apps/web/lib/operations.ts`, its texts in the translations of the section, and an endpoint in the feature that calls `AiService.start`. Pass `targetId` so that the web app finds the run again, and a `key` when repeated clicks must share one run; it is unique within the task.
 
 ### Add a provider
 
-1. Add the id to `providerIds` and implement `AiProvider` in `providers/<id>.ts`. `status` is quick and spends no request. `generate` stops on `signal`, limits the output and throws `AiError` or `InvalidAnswer`.
-2. Register it in `providers/index.ts` and add its name in `components/ai-task.tsx`.
+1. Add the id and the name for the owner to `providerNames` in `provider.ts` and implement `AiProvider` in `providers/<id>.ts`. `status` is quick and spends no request. `generate` stops on `signal`, limits the output and throws `AiError` or `InvalidAnswer`.
+2. Register it in `providers/index.ts`. The web app gets the name from the API and needs no change.
 3. Start child processes with `childEnvironment()`, never with `process.env`.
 
 ### Add a fixture

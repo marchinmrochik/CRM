@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { operationTitles, type Run } from '../../lib/operations';
-import type { Draft } from '../../lib/resume';
+import type { Draft, ResumeAnalysis } from '../../lib/resume';
 import { AiTaskStatus, useAiTask } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { RunDetail } from '../../components/operations/run-detail';
@@ -35,8 +35,8 @@ export function DraftOperations({
     refetchInterval: 2000,
   });
   const relevant = runs.data ?? [];
-  const ai = useAiTask('resume.analyze', relevant.find((r) => r.kind === 'resume.analyze')?.id);
-  const id = publishId ?? selected ?? ai.runId;
+  const ai = useAiTask<ResumeAnalysis>('resume.analyze', draft.id);
+  const id = publishId ?? selected;
   const run = useQuery({
     queryKey: ['operation', id],
     queryFn: () => api<Run>(`operations/${id}`),
@@ -69,11 +69,11 @@ export function DraftOperations({
             submit={t('Analyze saved draft')}
             disabled={disabled}
             onSubmit={async () => {
-              const started = await ai.start(`resume-drafts/${draft.id}/analyze`, {
+              await ai.start(`resume-drafts/${draft.id}/analyze`, {
                 revision: draft.revision,
                 consent: true,
               });
-              setSelected(started.id);
+              setSelected(null);
               await client.invalidateQueries({ queryKey: ['operations'] });
             }}
           >
@@ -106,19 +106,18 @@ export function DraftOperations({
           className="operation-row"
           key={r.id}
           onClick={() => {
-            setSelected(r.id);
-            if (r.kind === 'resume.analyze') ai.open(r.id);
+            const analysis = r.kind === 'resume.analyze';
+            setSelected(analysis ? null : r.id);
+            if (analysis) ai.open(r.id);
           }}
         >
           <span>{t(operationTitles[r.kind])}</span>
           <span className={`badge operation-${r.status}`}>{t(r.status)}</span>
         </button>
       ))}
-      {id && id !== ai.runId && (
-        <RunDetail id={id} versionHref={(version) => resumeHref(`versions/${version}`)} />
-      )}
-      {run.data?.kind === 'resume.analyze' && run.data.status === 'succeeded' && (
-        <DraftSuggestions draft={draft} run={run.data} disabled={disabled} />
+      {id && <RunDetail id={id} versionHref={(version) => resumeHref(`versions/${version}`)} />}
+      {!id && ai.run?.status === 'succeeded' && (
+        <DraftSuggestions draft={draft} run={ai.run} disabled={disabled} />
       )}
     </section>
   );

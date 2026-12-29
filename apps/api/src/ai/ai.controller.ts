@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Param, Post, Query } from '@nestjs/common';
 import { ownerId } from '../crm.controller';
 import { AiService } from './ai.service';
 
@@ -7,6 +7,9 @@ export class AiController {
   constructor(@Inject(AiService) private readonly ai: AiService) {}
   @Get('tasks') tasks() {
     return this.ai.tasks(ownerId);
+  }
+  @Get('runs') latest(@Query() query: unknown) {
+    return this.ai.latest(ownerId, query);
   }
   @Get('runs/:id') run(@Param('id') id: string) {
     return this.ai.get(ownerId, id);

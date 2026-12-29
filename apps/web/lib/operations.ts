@@ -1,5 +1,3 @@
-import type { Requirement } from './resume';
-
 export interface Run {
   id: string;
   kind: string;
@@ -13,12 +11,7 @@ export interface Run {
   errorCode: string | null;
   errorReason: string | null;
   retryable: boolean;
-  output?: {
-    versionId?: string;
-    requirements?: Requirement[];
-    suggestions?: { id: string; factId: string; before: string; after: string; reason: string }[];
-  };
-  decisions?: Record<string, { decision: string; at: string }>;
+  output?: { versionId?: string };
   attempts?: {
     id: string;
     number: number;

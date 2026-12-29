@@ -1,8 +1,8 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import type { Run } from '../../lib/operations';
-import type { Draft } from '../../lib/resume';
+import type { Draft, ResumeAnalysis } from '../../lib/resume';
+import type { AiRun } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { Form } from '../../components/ui';
 
@@ -12,21 +12,21 @@ export function DraftSuggestions({
   disabled,
 }: {
   draft: Draft;
-  run: Run;
+  run: AiRun<ResumeAnalysis>;
   disabled: boolean;
 }) {
   const { t, label } = useLocale();
   const client = useQueryClient();
   const refresh = async () => {
     await Promise.all([
-      client.invalidateQueries({ queryKey: ['operation', run.id] }),
+      client.invalidateQueries({ queryKey: ['ai-run', run.task, draft.id] }),
       client.invalidateQueries({ queryKey: ['resume-draft', draft.id] }),
     ]);
   };
   return (
     <>
       <h3>{t('Extracted requirements')}</h3>
-      {run.output?.requirements?.map((r) => (
+      {run.result?.requirements?.map((r) => (
         <article className="attempt-card" key={r.id}>
           <p>{r.quote}</p>
           <span className="badge">{label(r.state)}</span>
@@ -37,7 +37,7 @@ export function DraftSuggestions({
           </p>
         </article>
       ))}
-      {!!run.output?.requirements?.length && !run.decisions?.requirements && (
+      {!!run.result?.requirements?.length && !run.decisions.requirements && (
         <Form
           submit={t('Add reviewed requirements')}
           disabled={disabled}
@@ -52,7 +52,7 @@ export function DraftSuggestions({
           </label>
         </Form>
       )}
-      {run.output?.suggestions?.map((s) => (
+      {run.result?.suggestions?.map((s) => (
         <article className="attempt-card" key={s.id}>
           <h3>{draft.profileSnapshot.facts.find((f) => f.id === s.factId)?.title}</h3>
           <p>{s.reason}</p>
@@ -66,7 +66,7 @@ export function DraftSuggestions({
               <p>{s.after}</p>
             </div>
           </div>
-          {run.decisions?.[s.id] ? (
+          {run.decisions[s.id] ? (
             <span className="badge">
               {t(
                 run.decisions[s.id].decision === 'accepted'
@@ -109,7 +109,7 @@ export function DraftSuggestions({
           )}
         </article>
       ))}
-      {!run.output?.suggestions?.length && (
+      {!run.result?.suggestions?.length && (
         <p className="muted">{t('No wording suggestions returned.')}</p>
       )}
     </>

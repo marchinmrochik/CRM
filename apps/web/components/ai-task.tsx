@@ -1,24 +1,34 @@
 'use client';
-import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { useLocale } from './locale';
 import { ErrorNotice } from './ui';
 import './ai-task.css';
 
 type Availability = 'ready' | 'off' | 'not_configured' | 'worker_unavailable';
+export interface AiProvider {
+  id: string;
+  name: string;
+}
 export interface AiRun<T = unknown> {
   id: string;
   task: string;
+  targetId: string | null;
   status: 'queued' | 'running' | 'retrying' | 'succeeded' | 'failed' | 'cancelled';
   result: T | null;
+  /** Known after the run has succeeded. */
+  provider: AiProvider | null;
+  decisions: Record<string, { decision: string; at: string }>;
   shortened: { originalChars: number; sentChars: number } | null;
+  errorCode: string | null;
   message: string | null;
   canRetry: boolean;
-  fallback: string | null;
+  /** The provider that the owner may try after a failure. */
+  fallback: AiProvider | null;
 }
-const active = (run?: AiRun) => !!run && ['queued', 'running', 'retrying'].includes(run.status);
-const providerNames: Record<string, string> = { 'openai-api': 'OpenAI' };
+const active = (run?: AiRun | null) =>
+  !!run && ['queued', 'running', 'retrying'].includes(run.status);
 const unavailable: Record<Exclude<Availability, 'ready'>, string> = {
   off: 'AI is off.',
   not_configured:
@@ -28,48 +38,93 @@ const unavailable: Record<Exclude<Availability, 'ready'>, string> = {
 };
 
 /**
- * Starts one AI task, waits for it and gives its result. `latestRunId` is a run of an earlier
- * visit. The result is only shown; the feature applies it after the owner confirms.
+ * Starts one AI task, waits for it and gives its result, also after a reload. `targetId` is the
+ * record that the task works on, or null for a task without a record. The result is only shown; the
+ * feature applies it after the owner confirms.
+ *
+ * `onFinish` is called once when a run that this page saw waiting or running ends, whatever the
+ * outcome. It is not called for a run that had already ended when the page was opened.
  */
-export function useAiTask<T>(task: string, latestRunId?: string | null) {
+export function useAiTask<T>(
+  task: string,
+  targetId: string | null,
+  { onFinish }: { onFinish?: (run: AiRun<T>) => void } = {},
+) {
   const client = useQueryClient();
-  const [openedId, open] = useState<string | null>(null);
-  const runId = openedId ?? latestRunId ?? null;
+  const scope = `${task} ${targetId ?? ''}`;
+  // Both belong to one target and are ignored when the component moves on to another one.
+  const [opened, setOpened] = useState<{ scope: string; id: string } | null>(null);
+  const [failure, setFailure] = useState<{ scope: string; error: Error } | null>(null);
+  const [pending, setPending] = useState(0);
+  const openedId = opened?.scope === scope ? opened.id : null;
+  const latestKey = ['ai-run', task, targetId];
+  const runKey = openedId ? [...latestKey, openedId] : latestKey;
   const tasks = useQuery({
     queryKey: ['ai-tasks'],
     queryFn: () => api<Record<string, { state: Availability }>>('ai/tasks'),
     refetchInterval: 5000,
   });
-  const run = useQuery({
-    queryKey: ['ai-run', runId],
-    queryFn: () => api<AiRun<T>>(`ai/runs/${runId}`),
-    enabled: !!runId,
-    refetchInterval: (query) => (active(query.state.data) ? 1500 : false),
+  const query = useQuery({
+    queryKey: runKey,
+    queryFn: async () => {
+      const shown = client.getQueryData<AiRun<T> | null>(runKey);
+      const id = openedId ?? (active(shown) ? shown!.id : null);
+      if (id) return api<AiRun<T>>(`ai/runs/${id}`);
+      const search = new URLSearchParams({ task, ...(targetId ? { targetId } : {}) });
+      return (await api<{ run: AiRun<T> | null }>(`ai/runs?${search}`)).run;
+    },
+    refetchInterval: (current) => (active(current.state.data) ? 1500 : false),
   });
-  const send = async (path: string, body: unknown) => {
+  const run = query.data ?? null;
+
+  const finish = useRef(onFinish);
+  useEffect(() => {
+    finish.current = onFinish;
+  });
+  const waiting = useRef(new Set<string>());
+  useEffect(() => {
+    if (!run) return;
+    if (active(run)) waiting.current.add(run.id);
+    else if (waiting.current.delete(run.id)) finish.current?.(run);
+  }, [run]);
+
+  /** Never rejects: AiTaskStatus shows the error, and the result is null. */
+  const send = async (key: unknown[], path: string, body: unknown) => {
+    setFailure(null);
+    setPending((count) => count + 1);
     try {
       const next = await api<AiRun<T>>(path, body);
-      client.setQueryData(['ai-run', next.id], next);
-      open(next.id);
+      // An answer that is still on its way describes the state before this request.
+      await client.cancelQueries({ queryKey: key, exact: true });
+      client.setQueryData(key, next);
       return next;
     } catch (error) {
+      setFailure({ scope, error: error instanceof Error ? error : new Error('Request failed.') });
       // The refusal may mean that the run or the settings changed since they were shown.
-      void client.invalidateQueries({ queryKey: ['ai-run', runId] });
+      void client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: ['ai-tasks'] });
-      throw error;
+      return null;
+    } finally {
+      setPending((count) => count - 1);
     }
   };
   return {
     state: tasks.data?.[task]?.state,
-    runId,
-    run: run.data,
-    error: run.error ?? tasks.error,
-    open,
+    run,
+    error: (failure?.scope === scope ? failure.error : null) ?? query.error ?? tasks.error,
+    pending: pending > 0,
+    /** Shows an earlier run of the same target instead of the latest one. */
+    open: (id: string) => setOpened({ scope, id }),
     /** `path` is the endpoint of the feature that prepares the input and starts the task. */
-    start: send,
+    start: async (path: string, body: unknown) => {
+      const started = await send(latestKey, path, body);
+      if (started) setOpened((current) => (current?.scope === scope ? null : current));
+      return started;
+    },
     /** `fallback` is the provider offered by the run; the server refuses any other. */
-    retry: (fallback: string | null = null) => send(`ai/runs/${runId}/retry`, { fallback }),
-    cancel: () => send(`ai/runs/${runId}/cancel`, {}),
+    retry: (fallback: string | null = null) =>
+      send(runKey, `ai/runs/${run?.id}/retry`, { fallback }),
+    cancel: () => send(runKey, `ai/runs/${run?.id}/cancel`, {}),
   };
 }
 
@@ -77,21 +132,15 @@ export function useAiTask<T>(task: string, latestRunId?: string | null) {
 export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>; manual: string }) {
   const { t, locale } = useLocale();
   const count = (value: number) => new Intl.NumberFormat(locale).format(value);
-  const action = useMutation({ mutationFn: (run: () => Promise<unknown>) => run() });
   const { state, run } = ai;
   const button = (text: string, onClick: () => Promise<unknown>) => (
-    <button
-      type="button"
-      className="button"
-      disabled={action.isPending}
-      onClick={() => action.mutate(onClick)}
-    >
+    <button type="button" className="button" disabled={ai.pending} onClick={() => void onClick()}>
       {text}
     </button>
   );
   return (
     <div className="ai-status">
-      <ErrorNotice error={action.error ?? ai.error} />
+      <ErrorNotice error={ai.error} />
       <div role="status">
         {state && state !== 'ready' && (
           <p className="info-banner">
@@ -127,9 +176,8 @@ export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>;
         <div className="button-row">
           {button(t('Try again'), () => ai.retry())}
           {run.fallback &&
-            button(
-              t('Try with {provider}', { provider: providerNames[run.fallback] ?? run.fallback }),
-              () => ai.retry(run.fallback),
+            button(t('Try with {provider}', { provider: run.fallback.name }), () =>
+              ai.retry(run.fallback!.id),
             )}
         </div>
       )}

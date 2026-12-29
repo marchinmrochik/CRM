@@ -162,7 +162,11 @@ describe('AI runs', () => {
     expect(started).toMatchObject({ task: 'resume.analyze', status: 'queued', result: null });
     expect(JSON.stringify(started)).not.toContain('synthetic@example.com');
     const done = await work(started.id);
-    expect(done).toMatchObject({ status: 'succeeded', provider: 'fake', message: null });
+    expect(done).toMatchObject({
+      status: 'succeeded',
+      provider: { id: 'fake', name: 'Test provider' },
+      message: null,
+    });
     expect(done.shortened!.originalChars).toBe(60000);
     expect(done.shortened!.sentChars).toBeLessThanOrEqual(20000);
     expect(resumeAnalysis.output.parse(done.result).requirements[0].quote).toBe('Потрібен React.');
@@ -177,6 +181,18 @@ describe('AI runs', () => {
     await work(second.id);
     expect((await analyze()).id).toBe(second.id);
     expect(await db.operationRun.count({ where: { ownerId: owner } })).toBe(2);
+  });
+  it('finds the latest run of a task and target for its owner only', async () => {
+    const query = { task: 'resume.analyze', targetId: draftId };
+    expect(await ai.latest(owner, query)).toEqual({ run: null });
+    const first = await analyze();
+    await ai.cancel(owner, first.id);
+    const second = await analyze();
+    expect((await ai.latest(owner, query)).run?.id).toBe(second.id);
+    expect(await ai.latest('other-owner', query)).toEqual({ run: null });
+    expect(await ai.latest(owner, { ...query, targetId: randomUUID() })).toEqual({ run: null });
+    expect(await ai.latest(owner, { task: 'resume.analyze' })).toEqual({ run: null });
+    await expect(ai.latest(owner, { task: 'diagnostic' })).rejects.toThrow('highlighted');
   });
   it('keeps runs and other operations of different owners apart', async () => {
     const { id } = await analyze();
@@ -198,15 +214,15 @@ describe('AI runs', () => {
     const code: AiFailureCode = 'AI_NOT_CONFIGURED';
     expect(failed).toMatchObject({ status: 'failed', errorCode: code, canRetry: true });
     expect(failed.message).toBe(new AiError(code).message);
-    expect(failed.fallback).toBe('fake');
+    expect(failed.fallback).toEqual({ id: 'fake', name: 'Test provider' });
     expect((await ai.retry(owner, id, { fallback: 'fake' })).status).toBe('retrying');
-    expect(await work(id)).toMatchObject({ status: 'succeeded', provider: 'fake' });
+    expect(await work(id)).toMatchObject({ status: 'succeeded', provider: { id: 'fake' } });
   });
   it('refuses a retry with a provider that is not the offered fallback', async () => {
     const primary = { provider: 'openai-api', model: 'synthetic-model' };
     await route({ all: { ...primary, fallback: { provider: 'fake' } } });
     const { id } = await analyze();
-    expect((await work(id)).fallback).toBe('fake');
+    expect((await work(id)).fallback?.id).toBe('fake');
     await expect(ai.retry(owner, id, { fallback: 'openai-api' })).rejects.toMatchObject({
       status: 409,
     });
