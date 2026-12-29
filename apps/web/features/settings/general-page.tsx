@@ -1,4 +1,5 @@
 'use client';
+import { ReminderSettings } from './reminder-settings';
 import { LogOut } from 'lucide-react';
 import { LanguageSelect, useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
@@ -21,6 +22,7 @@ export function GeneralPage() {
           {t('What you write yourself is never translated and stays as you entered it.')}
         </p>
       </section>
+      <ReminderSettings />
       <section className="panel settings-panel">
         <h2>{t('Access')}</h2>
         <p className="muted">

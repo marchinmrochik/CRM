@@ -1,6 +1,20 @@
 import type { Message } from './message';
 
 export const settings: Message[] = [
+  [
+    'Changes recalculate all pending reminders, including earlier applications. Days follow your local calendar. Dismissed items stay hidden. Status changes only when you confirm.',
+    'Сроки пересчитываются и для прежних откликов по местным календарным дням. Скрытые напоминания не возвращаются. Статус меняется только после подтверждения.',
+    'Строки перераховуються також для попередніх відгуків за місцевими календарними днями. Приховані нагадування не повертаються. Статус змінюється лише після підтвердження.',
+  ],
+  ['Save reminder periods', 'Сохранить сроки', 'Зберегти строки'],
+  ['Follow up after (days)', 'Напомнить о себе через (дней)', 'Нагадати про себе через (днів)'],
+  [
+    'Suggest no response after (days)',
+    'Предложить «Нет ответа» через (дней)',
+    'Запропонувати «Немає відповіді» через (днів)',
+  ],
+  ['Reminder periods saved.', 'Сроки напоминаний сохранены.', 'Строки нагадувань збережено.'],
+
   ['initial', 'Первый запуск', 'Перший запуск'],
   ['automatic_retry', 'Автоматический повтор', 'Автоматичне повторення'],
   ['manual_retry', 'Ручной повтор', 'Ручне повторення'],

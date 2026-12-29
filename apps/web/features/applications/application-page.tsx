@@ -1,4 +1,5 @@
 'use client';
+import { Reminders } from './reminders';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { DeleteRecord, ActivityControls } from './record-controls';
@@ -78,7 +79,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
       </header>
       <div className="detail-grid">
         <div className="stack">
-          <ApplicationDetails application={a} />
+          {a.status === 'applied' && <Reminders id={id} />} <ApplicationDetails application={a} />
           <DeleteRecord kind="applications" record={a} />
           <MilestoneForm application={a} refresh={refresh} />
           <section className="panel">

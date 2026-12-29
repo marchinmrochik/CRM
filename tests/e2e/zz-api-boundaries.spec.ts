@@ -8,6 +8,7 @@ const headers = {
 };
 const protectedReads = [
   'today',
+  'reminders?zone=UTC',
   'companies',
   'vacancies',
   'applications',

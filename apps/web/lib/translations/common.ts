@@ -1,6 +1,8 @@
 import type { Message } from './message';
 
 export const common: Message[] = [
+  ['Application reminders', 'Напоминания об откликах', 'Нагадування про відгуки'],
+
   ['All resumes', 'Все резюме', 'Усі резюме'],
   ['failed', 'Ошибка', 'Помилка'],
   ['View published version', 'Посмотреть опубликованную версию', 'Переглянути опубліковану версію'],

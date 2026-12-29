@@ -1,3 +1,4 @@
+import { periods } from './reminders';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { aiRoutingSchema, repairAiRouting } from './ai/routing';
@@ -10,6 +11,7 @@ import type { Prisma } from './generated/prisma/client';
  * fits the schema; it keeps the valid parts and is careful with the rest.
  */
 const definitions = {
+  'application.reminders': { schema: periods, repair: () => periods.parse({}) },
   'ai.routing': { schema: aiRoutingSchema, repair: repairAiRouting },
 };
 export type SettingKey = keyof typeof definitions;

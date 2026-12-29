@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Reminders } from '../applications/reminders';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, BriefcaseBusiness, ChevronRight, Plus } from 'lucide-react';
@@ -34,6 +35,7 @@ export function TodayPage() {
         </button>
       </PageHeader>
       <FocusPanel />
+      <Reminders />
       <ErrorNotice error={overview.error} />
       {overview.data && (
         <div className="stats-grid">

@@ -1,3 +1,4 @@
+import { RemindersController } from './reminders.controller';
 import 'reflect-metadata';
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -59,6 +60,7 @@ class SafeErrors implements ExceptionFilter {
 @Module({
   controllers: [
     CrmController,
+    RemindersController,
     ResumeController,
     OperationsController,
     AnalyticsController,
