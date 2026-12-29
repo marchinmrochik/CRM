@@ -35,3 +35,8 @@ test-results
 *.db
 *.db-wal
 *.db-shm
+private
+.private-terms
+**/*.pdf
+**/*.docx
+**/*.har

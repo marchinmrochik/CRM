@@ -12,3 +12,4 @@
 *.prisma text eol=lf
 *.sql text eol=lf
 Dockerfile text eol=lf
+.githooks/* text eol=lf

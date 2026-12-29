@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
+      - name: Check for private data and credentials
+        run: node scripts/check-secrets.mjs --all
       - run: npm install --global pnpm@11.21.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit --audit-level=high

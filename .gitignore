@@ -40,6 +40,25 @@ apps/web/next-env.d.ts
 *.db-wal
 *.db-shm
 
+# Personal documents and recordings (tests create synthetic ones in memory)
+/private/
+.private-terms
+*.pdf
+*.doc
+*.docx
+*.odt
+*.rtf
+*.xls
+*.xlsx
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.har
+auth.json
+credentials.json
+storage-state.json
+
 # Verification artifacts
 coverage/
 playwright-report/
