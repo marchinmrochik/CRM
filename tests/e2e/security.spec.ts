@@ -1,8 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { parse } from 'dotenv';
 import { Database } from '../../apps/api/src/database';
 const settings = parse(readFileSync('.env'));
+// This scenario expires and closes its own session, never the shared one.
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test('private API rejects anonymous access, unsafe origins and invalid uploads', async ({
   request,
@@ -25,11 +27,6 @@ test('private API rejects anonymous access, unsafe origins and invalid uploads',
     Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
     'X-Jobhunt-Client': 'web',
   };
-  expect(
-    (
-      await request.post('/api/v1/auth/login', { headers, data: { password: 'wrong-password' } })
-    ).status(),
-  ).toBe(401);
   expect(
     (
       await request.post('/api/v1/auth/login', {

@@ -57,7 +57,7 @@ if (process.env.CI) {
     )
       throw new Error('Disposable test database could not start.');
     if (await run('docker', [...compose, 'run', '--rm', '--no-deps', 'migrate']))
-      throw new Error('Disposable test migrations failed. Build api image first.');
+      throw new Error('Disposable test migrations failed. Run pnpm test:images first.');
     process.exitCode = await run(process.execPath, [
       fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url)),
       'run',

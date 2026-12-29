@@ -1,16 +1,9 @@
-import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { parse } from 'dotenv';
-const settings = parse(readFileSync('.env'));
+import { test, expect } from './fixtures';
 test('background operations preserve failures and expose automatic and manual recovery', async ({
   page,
 }) => {
   test.setTimeout(60000);
   await page.goto('/');
-  await page
-    .getByLabel('Owner password')
-    .fill(process.env.OWNER_PASSWORD ?? settings.OWNER_PASSWORD);
-  await page.getByRole('button', { name: 'Open workspace' }).click();
   await page.getByRole('button', { name: 'System activity', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Recent operations' })).toBeVisible();
   await page.getByLabel('Diagnostic scenario').selectOption('transient');

@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm db:generate
 pnpm exec playwright install chromium
 # Build once, and again after API/schema/UI changes:
-docker compose --profile app build api web
+pnpm test:images
 pnpm test:unit
 pnpm test
 pnpm test:coverage
@@ -16,11 +16,15 @@ pnpm test:e2e
 pnpm test:all
 ```
 
+`pnpm test:images` builds `jobhunt-crm-e2e-api` and `jobhunt-crm-e2e-web` from `compose.e2e.yaml`. `pnpm test`, `pnpm test:coverage` and `pnpm test:e2e` use only these images, so building tests never replaces the images of the owner's app.
+
 Unit tests need no running database or Redis. Configuration-dependent modules still require valid local configuration as described in the root README. Tests do not use real provider requests or AI API keys.
 
 `scripts/test.mjs` creates the separate `jobhunt-crm-tests` Compose project, temporary PostgreSQL database `jobhunt_e2e` on port 45442 and a UUID PDF directory under ignored `storage/`. No test worker can steal integration-test operation claims. The personal worker stays running. The runner validates its storage path before cleanup and removes only its named resources.
 
 Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 and separate PDF storage. Run the suites sequentially because they share the reserved test database port. Do not run two instances of a runner concurrently. Direct local integration/browser execution against personal data is guarded. CI uses its existing disposable database rather than requiring locally built Docker images.
+
+`tests/e2e/sign-in.setup.ts` checks sign-in once per run and saves the session to the ignored `test-results/.auth/storage-state.json`. Every other browser scenario starts signed in with it. A scenario that signs in, signs out or expires a session starts with an empty `storageState` and uses its own session, so the shared one stays valid. Scenarios import `test` from `tests/e2e/fixtures.ts`, which waits for the next minute when the API read limit is nearly used up.
 
 ## Behavior matrix
 
@@ -47,7 +51,7 @@ The V8 report includes all API source files, web library modules, shared UI/loca
 
 - Mock providers in memory; never call paid AI from tests or seed personal data.
 - Keep fixtures synthetic and uniquely scoped. Do not commit private PDFs, credentials, provider dumps or traces.
-- Respect production login limits. The final API suite may wait for Retry-After; limits are not weakened for tests.
+- Respect production login limits. The API allows 10 sign-in attempts a minute, so scenarios reuse the shared session; limits are not weakened for tests.
 - Do not lower thresholds or refresh snapshots merely to hide a failure.
 - Cleanup runs after startup, migration and test failures. After a hard process kill, stop only the named test project; never delete owner volumes.
 - Report only results of the current run.

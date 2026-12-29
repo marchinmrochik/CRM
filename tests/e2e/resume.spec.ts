@@ -1,7 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { readFileSync, mkdirSync } from 'node:fs';
-import { parse } from 'dotenv';
-const settings = parse(readFileSync('.env'));
+import { test, expect } from './fixtures';
+import { mkdirSync } from 'node:fs';
 const headers = {
   Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
   'X-Jobhunt-Client': 'web',
@@ -10,10 +8,6 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   page,
 }) => {
   await page.goto('/');
-  await page
-    .getByLabel('Owner password')
-    .fill(process.env.OWNER_PASSWORD ?? settings.OWNER_PASSWORD);
-  await page.getByRole('button', { name: 'Open workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   const existing = await (await page.request.get('/api/v1/profile')).json();
   test.skip(

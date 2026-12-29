@@ -1,8 +1,5 @@
-import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { parse } from 'dotenv';
+import { test, expect } from './fixtures';
 import { PDFDocument } from 'pdf-lib';
-const settings = parse(readFileSync('.env'));
 test('manual CRM journey persists submission evidence and interview history', async ({ page }) => {
   const name = `Review Company ${Date.now()}`;
   const resumeName = `synthetic-review-${Date.now()}.pdf`;
@@ -10,10 +7,6 @@ test('manual CRM journey persists submission evidence and interview history', as
   pdf.addPage();
   const pdfBytes = Buffer.from(await pdf.save());
   await page.goto('/');
-  await page
-    .getByLabel('Owner password')
-    .fill(process.env.OWNER_PASSWORD ?? settings.OWNER_PASSWORD);
-  await page.getByRole('button', { name: 'Open workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Companies', exact: true }).click();
   await page.getByRole('button', { name: 'Add company', exact: true }).click();
@@ -100,4 +93,5 @@ test('manual CRM journey persists submission evidence and interview history', as
   );
   await page.getByRole('button', { name: 'Analytics', exact: true }).click();
   await expect(page.getByLabel('Owner password')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open workspace' })).toBeVisible();
 });

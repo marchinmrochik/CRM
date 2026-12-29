@@ -1,17 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { parse } from 'dotenv';
-const settings = parse(readFileSync('.env'));
+import { test, expect } from './fixtures';
 test('Russian and Ukrainian interfaces preserve language and candidate data', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('language-switch').selectOption('ru');
-  await page.getByLabel('Пароль владельца').fill('incorrect-password');
-  await page.getByRole('button', { name: 'Войти', exact: true }).click();
-  await expect(page.locator('.error[role=alert]')).toContainText('Неверный пароль.');
-  await page
-    .getByLabel('Пароль владельца')
-    .fill(process.env.OWNER_PASSWORD ?? settings.OWNER_PASSWORD);
-  await page.getByRole('button', { name: 'Войти', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Обзор', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');

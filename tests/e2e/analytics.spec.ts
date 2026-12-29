@@ -1,18 +1,11 @@
-import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
-import { parse } from 'dotenv';
 
 test('owner analytics records, corrects and exports evidence for an isolated submission cohort', async ({
   page,
 }) => {
-  const settings = parse(readFileSync('.env')),
-    source = `Synthetic Analytics ${randomUUID().slice(0, 8)}`;
+  const source = `Synthetic Analytics ${randomUUID().slice(0, 8)}`;
   await page.goto('/');
-  await page
-    .getByLabel('Owner password')
-    .fill(process.env.OWNER_PASSWORD ?? settings.OWNER_PASSWORD);
-  await page.getByRole('button', { name: 'Open workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   const headers = {
     Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',

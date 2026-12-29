@@ -53,9 +53,9 @@ All services listen on `127.0.0.1` only.
 ## Checks
 
 ```powershell
-docker compose --profile app build api web   # images for the test database and browser tests
-pnpm verify      # private data, lint, types, build, tests with coverage, vulnerabilities
-pnpm test:e2e    # browser scenarios
+pnpm test:images  # images for the test database and browser tests
+pnpm verify       # private data, lint, types, build, tests with coverage, vulnerabilities
+pnpm test:e2e     # browser scenarios
 ```
 
 Tests use disposable databases and synthetic data. See [tests](tests/README.md).

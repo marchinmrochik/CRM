@@ -33,7 +33,7 @@ try {
     '--wait-timeout',
     '180',
   ]);
-  if (started) throw new Error('Isolated E2E stack could not start. Build the owner images first.');
+  if (started) throw new Error('Isolated E2E stack could not start. Run pnpm test:images first.');
   const cli = fileURLToPath(new URL('../node_modules/@playwright/test/cli.js', import.meta.url));
   process.exitCode = await run(process.execPath, [cli, 'test', ...process.argv.slice(2)]);
 } finally {

@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { sessionFile } from './tests/e2e/session';
 if (
   !process.env.CI &&
   (process.env.POSTGRES_DB !== 'jobhunt_e2e' ||
@@ -20,4 +21,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     viewport: { width: 1440, height: 1000 },
   },
+  projects: [
+    { name: 'sign-in', testMatch: 'sign-in.setup.ts' },
+    { name: 'scenarios', dependencies: ['sign-in'], use: { storageState: sessionFile } },
+  ],
 });

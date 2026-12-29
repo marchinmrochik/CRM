@@ -11,6 +11,7 @@
     "typecheck": "pnpm --filter @jobhunt/analytics build && pnpm -r --if-present typecheck",
     "lint": "eslint apps packages tests scripts --ignore-pattern '**/generated/**'",
     "test": "pnpm --filter @jobhunt/analytics build && node scripts/test.mjs",
+    "test:images": "docker compose -f compose.e2e.yaml build",
     "test:e2e": "node scripts/test-e2e.mjs",
     "db:generate": "pnpm --filter @jobhunt/api db:generate",
     "db:migrate": "pnpm --filter @jobhunt/api db:migrate",

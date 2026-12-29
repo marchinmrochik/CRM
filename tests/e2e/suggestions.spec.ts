@@ -1,18 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { parse } from 'dotenv';
 import { Database } from '../../apps/api/src/database';
 import { validateAnalysis, analysisInputSchema } from '../../apps/api/src/ai.provider';
-const settings = parse(readFileSync('.env'));
 test('validated test-only analysis requires individual approval and never publishes automatically', async ({
   page,
 }) => {
   await page.goto('/');
-  await page
-    .getByLabel('Owner password')
-    .fill(process.env.OWNER_PASSWORD ?? settings.OWNER_PASSWORD);
-  await page.getByRole('button', { name: 'Open workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
   const profile = await (await page.request.get('/api/v1/profile')).json();
   test.skip(
