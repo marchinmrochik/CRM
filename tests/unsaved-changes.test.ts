@@ -34,19 +34,24 @@ function page(dirty: boolean) {
     h('a', { href: '/today', id: 'tab', target: '_blank' }, 'New tab'),
   );
 }
-const navigation = Object.assign(new EventTarget(), { currentEntry: { index: 4 } });
+const returnTo = vi.fn<(key: string) => object>(() => {
+  const cancelled = Promise.reject(new DOMException('Cancelled by a newer move', 'AbortError'));
+  return { committed: cancelled, finished: cancelled };
+});
+const navigation = Object.assign(new EventTarget(), {
+  currentEntry: { key: 'entry-4' },
+  traverseTo: returnTo,
+});
 const answer = vi.fn<() => boolean>();
-const go = vi.fn();
 const router = vi.fn();
 beforeEach(() => {
   history.replaceState(null, '', '/resume/profile');
-  navigation.currentEntry = { index: 4 };
+  navigation.currentEntry = { key: 'entry-4' };
   answer.mockReset();
-  go.mockReset();
+  returnTo.mockClear();
   router.mockReset();
   vi.stubGlobal('navigation', navigation);
   vi.stubGlobal('confirm', answer);
-  vi.spyOn(history, 'go').mockImplementation(go);
 });
 afterEach(() => {
   cleanup();
@@ -63,7 +68,7 @@ function click(id: string, init: MouseEventInit = {}) {
   return stop.mock.calls.length > 0;
 }
 function traverse(index: number, address: string) {
-  navigation.currentEntry = { index };
+  navigation.currentEntry = { key: `entry-${index}` };
   history.replaceState(null, '', address);
   dispatchEvent(new PopStateEvent('popstate'));
 }
@@ -98,17 +103,33 @@ describe('unsaved changes protection', () => {
     expect(answer).not.toHaveBeenCalled();
   });
   it.each([
-    ['Back', 2, 2],
-    ['Forward', 5, -1],
-  ])('undoes a refused %s without telling the router', (_name, index, delta) => {
+    ['Back', 2],
+    ['Forward', 5],
+  ])('undoes a refused %s without telling the router', (_name, index) => {
     render(page(true));
     answer.mockReturnValue(false);
     traverse(index, '/today');
-    expect(go).toHaveBeenCalledExactlyOnceWith(delta);
+    expect(returnTo).toHaveBeenCalledExactlyOnceWith('entry-4');
     traverse(4, '/resume/profile');
     expect(answer).toHaveBeenCalledTimes(1);
     expect(router).not.toHaveBeenCalled();
     traverse(index, '/today');
+    expect(answer).toHaveBeenCalledTimes(2);
+  });
+  it.each([
+    ['Backs', 3, 2],
+    ['Forwards', 5, 6],
+  ])('returns to the editor after two quick %s', (_name, first, second) => {
+    render(page(true));
+    answer.mockReturnValue(false);
+    traverse(first, '/settings');
+    traverse(second, '/today');
+    expect(returnTo.mock.calls).toEqual([['entry-4'], ['entry-4']]);
+    traverse(4, '/resume/profile');
+    expect(returnTo).toHaveBeenCalledTimes(2);
+    expect(answer).toHaveBeenCalledTimes(1);
+    expect(router).not.toHaveBeenCalled();
+    traverse(first, '/settings');
     expect(answer).toHaveBeenCalledTimes(2);
   });
   it('continues Back when the owner agrees to lose the changes', () => {
@@ -116,11 +137,11 @@ describe('unsaved changes protection', () => {
     answer.mockReturnValue(true);
     traverse(3, '/today');
     expect(router).toHaveBeenCalledTimes(1);
-    expect(go).not.toHaveBeenCalled();
+    expect(returnTo).not.toHaveBeenCalled();
   });
   it('follows new history entries and ignores moves inside the same page', () => {
     render(page(true));
-    navigation.currentEntry = { index: 7 };
+    navigation.currentEntry = { key: 'entry-7' };
     navigation.dispatchEvent(
       Object.assign(new Event('currententrychange'), { navigationType: 'push' }),
     );
@@ -128,7 +149,7 @@ describe('unsaved changes protection', () => {
     expect(answer).not.toHaveBeenCalled();
     answer.mockReturnValue(false);
     traverse(5, '/today');
-    expect(go).toHaveBeenCalledExactlyOnceWith(1);
+    expect(returnTo).toHaveBeenCalledExactlyOnceWith('entry-6');
   });
   it('still goes first and asks in the new language after it was changed', () => {
     render(page(true));

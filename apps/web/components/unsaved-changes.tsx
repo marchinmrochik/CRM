@@ -5,7 +5,8 @@ import { useLocale } from './locale';
 
 // TypeScript does not describe the browser's Navigation API yet.
 interface BrowserNavigation extends EventTarget {
-  currentEntry: { index: number } | null;
+  currentEntry: { key: string } | null;
+  traverseTo(key: string): { committed: Promise<unknown>; finished: Promise<unknown> };
 }
 const editors = new Set<symbol>();
 const currentPage = () => location.pathname + location.search;
@@ -78,24 +79,32 @@ export function UnsavedChangesGuard() {
 function watchHistory(confirmLeave: () => boolean) {
   const { navigation } = window as unknown as { navigation?: BrowserNavigation };
   if (!navigation) return watchLegacyHistory(confirmLeave);
-  const read = () => ({ index: navigation.currentEntry?.index ?? 0, page: currentPage() });
+  const read = () => ({ key: navigation.currentEntry?.key ?? '', page: currentPage() });
   let shown = read();
   let returning = false;
   const change = (event: Event) => {
     if ((event as Event & { navigationType: string | null }).navigationType !== 'traverse')
       shown = read();
   };
+  // Names the entry instead of counting steps, so it is right whatever other moves are under way.
+  const goBack = () => {
+    const { committed, finished } = navigation.traverseTo(shown.key);
+    // A newer move cancels this one and is answered by the next event.
+    committed.catch(() => {});
+    finished.catch(() => {});
+  };
   const traverse = (event: PopStateEvent) => {
     const target = read();
     if (returning) {
-      returning = false;
       event.stopImmediatePropagation();
-    } else if (target.page === shown.page || target.index === shown.index || confirmLeave()) {
+      if (target.key === shown.key) returning = false;
+      else goBack();
+    } else if (target.page === shown.page || target.key === shown.key || confirmLeave()) {
       shown = target;
     } else {
       returning = true;
       event.stopImmediatePropagation();
-      history.go(shown.index - target.index);
+      goBack();
     }
   };
   navigation.addEventListener('currententrychange', change);

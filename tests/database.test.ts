@@ -59,6 +59,17 @@ describe('PostgreSQL integrity', () => {
     });
     expect(row.vacancy.description).toBe('Edited description');
   });
+  it('edits a vacancy of an archived company without moving other vacancies there', async () => {
+    const archived = await crm.saveCompany(owner, { name: 'Synthetic Archived Company' });
+    const input = { companyId: archived.id, title: 'Role', description: 'Description' };
+    const { id } = await crm.saveVacancy(owner, input);
+    await db.company.update({ where: { id: archived.id }, data: { archived: true } });
+    const saved = await crm.saveVacancy(owner, { ...input, title: 'Edited role' }, id);
+    expect(saved).toMatchObject({ companyId: archived.id, title: 'Edited role' });
+    const refusal = 'Cannot add a vacancy to an archived company.';
+    await expect(crm.saveVacancy(owner, input)).rejects.toThrow(refusal);
+    await expect(crm.saveVacancy(owner, input, vacancyId)).rejects.toThrow(refusal);
+  });
   it('rejects duplicate drafts unless explicitly confirmed', async () => {
     await expect(crm.createApplication(owner, { vacancyId })).rejects.toThrow('already exists');
   });

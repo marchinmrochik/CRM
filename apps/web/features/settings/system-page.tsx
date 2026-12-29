@@ -137,7 +137,9 @@ function RecentTasks({ onSelect }: { onSelect: (id: string) => void }) {
       <p className="muted">
         {t('Errors stay in the history after a successful retry. The latest 100 tasks are shown.')}
       </p>
-      {!runs.data?.length && <p>{t('No tasks yet.')}</p>}
+      <ErrorNotice error={runs.error} />
+      {runs.isPending && <p role="status">{t('Loading tasks…')}</p>}
+      {runs.data?.length === 0 && <p>{t('No tasks yet.')}</p>}
       <div className="operation-list">
         {runs.data?.map((run) => (
           <button

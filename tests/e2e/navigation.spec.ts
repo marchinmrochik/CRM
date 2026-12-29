@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { Page } from '@playwright/test';
 const headers = {
   Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
@@ -113,9 +114,11 @@ for (const fallback of [false, true]) {
           Object.defineProperty(window, 'navigation', { value: undefined, configurable: true });
         });
       let answer = false;
+      let answerDelay = 0;
       const questions: string[] = [];
       page.on('dialog', async (dialog) => {
         questions.push(dialog.type());
+        if (answerDelay) await delay(answerDelay);
         await (answer ? dialog.accept() : dialog.dismiss());
       });
       const phone = page.getByLabel('Phone');
@@ -143,6 +146,23 @@ for (const fallback of [false, true]) {
       await stays('confirm');
       await page.evaluate(() => history.go(-2));
       await stays('confirm');
+      if (!fallback) {
+  // The second press arrives while the question about the first one is still open.
+  const browser = await page.context().newCDPSession(page);
+  answerDelay = 300;
+  for (const step of [-1, 1]) {
+    const { currentIndex, entries } = await browser.send('Page.getNavigationHistory');
+    for (const steps of [step, 2 * step]) {
+      const entry = entries[currentIndex + steps];
+      if (entry)
+        void browser.send('Page.navigateToHistoryEntry', { entryId: entry.id }).catch(() => {});
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(1000);
+    await stays('confirm');
+  }
+  answerDelay = 0;
+      }
       await page.evaluate(() => location.reload());
       await stays('beforeunload');
       await page.close({ runBeforeUnload: true });
@@ -174,6 +194,25 @@ for (const fallback of [false, true]) {
     },
   );
 }
+test('creating a resume does not open its window again after Back', async ({ page }) => {
+  const id = randomUUID();
+  // Only the finished creation matters here, so the draft itself is not stored.
+  await page.route('**/api/v1/resume-drafts', (route) =>
+    route.request().method() === 'POST' ? route.fulfill({ json: { id } }) : route.continue(),
+  );
+  const application = await createApplication(page, 'Draft Window Engineer');
+  await page.goto(`/applications/${application.id}`);
+  await page.getByRole('link', { name: 'Create tailored resume' }).click();
+  await page.getByLabel('Resume name').fill('Synthetic resume');
+  await page.getByRole('button', { name: 'Create draft', exact: true }).click();
+  await expect(page).toHaveURL(`/resume/drafts/${id}?application=${application.id}`);
+  await page.goBack();
+  await expect(page).toHaveURL(`/resume?application=${application.id}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Resume', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back to application' }).click();
+  await expect(page).toHaveURL(`/applications/${application.id}`);
+});
 test('the menu works from the keyboard', async ({ page }) => {
   await page.goto('/today');
   await expectPage(page, '/today', 'Today');

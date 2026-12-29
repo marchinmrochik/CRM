@@ -58,6 +58,7 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
               {active.map((company) => (
                 <option key={company.id} value={company.id}>
                   {company.name}
+                  {company.archived && ` · ${label('archived')}`}
                 </option>
               ))}
             </select>

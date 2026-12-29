@@ -40,6 +40,8 @@ export function CreateDraftDialog({
               vacancyRevision: target?.revision,
             });
             await client.invalidateQueries({ queryKey: ['resume-drafts'] });
+            // Back returns to the list and must not open this window again.
+            history.replaceState(null, '', resumeHref());
             router.push(resumeHref(`drafts/${draft.id}`));
           }}
         >

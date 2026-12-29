@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { focusManager, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BriefcaseBusiness, LogOut } from 'lucide-react';
 import { api, type Overview } from '../../lib/api';
 import { LanguagePicker, useLocale } from '../locale';
@@ -10,29 +10,52 @@ import { appName } from '../page-header';
 import { QuickEntry } from '../../features/applications/quick-entry';
 import { ErrorNotice } from '../ui';
 import { activeLink, ariaCurrent, sections } from './navigation';
-import { Connecting, SignIn } from './sign-in';
+import { Connecting, SignIn, SignInAgain } from './sign-in';
 import { useSignOut } from './use-sign-out';
 import './shell.css';
 
+/** `expired`: the session ended by itself while the workspace was open. */
+interface Access {
+  authenticated: boolean;
+  expired?: boolean;
+}
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const client = useQueryClient();
-  useEffect(() => {
-    const expired = () => {
-      void client.cancelQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
-      client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
-      client.setQueryData(['auth'], { authenticated: false });
-    };
-    addEventListener('jobhunt:session-expired', expired);
-    return () => removeEventListener('jobhunt:session-expired', expired);
-  }, [client]);
   const auth = useQuery({
     queryKey: ['auth'],
-    queryFn: () => api<{ authenticated: boolean }>('auth/me'),
+    queryFn: async (): Promise<Access> => {
+      const { authenticated } = await api<Access>('auth/me');
+      const before = client.getQueryData<Access>(['auth']);
+      return { authenticated, expired: !authenticated && isOpen(before) };
+    },
   });
+  const expired = !!auth.data?.expired;
+  useEffect(() => {
+    const expire = () => {
+      void client.cancelQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
+      client.setQueryData<Access>(['auth'], (access) =>
+        isOpen(access) ? { authenticated: false, expired: true } : access,
+      );
+    };
+    addEventListener('jobhunt:session-expired', expire);
+    return () => removeEventListener('jobhunt:session-expired', expire);
+  }, [client]);
+  useEffect(() => {
+    if (!expired) return;
+    // Pages behind the sign-in stop asking the API for updates.
+    focusManager.setFocused(false);
+    return () => focusManager.setFocused(undefined);
+  }, [expired]);
   if (auth.isPending) return <Connecting />;
-  if (!auth.data?.authenticated) return <SignIn error={auth.error} />;
-  return <SignedIn>{children}</SignedIn>;
+  if (!isOpen(auth.data)) return <SignIn error={auth.error} />;
+  return (
+    <>
+      <SignedIn>{children}</SignedIn>
+      {expired && <SignInAgain error={auth.error} />}
+    </>
+  );
 }
+const isOpen = (access?: Access) => !!access && (access.authenticated || !!access.expired);
 function SignedIn({ children }: { children: React.ReactNode }) {
   const { t } = useLocale();
   const pathname = usePathname();
