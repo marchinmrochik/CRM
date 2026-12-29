@@ -51,6 +51,21 @@ describe.skipIf(!powershell)('Windows scripts', () => {
 
   describe('start and stop', () => {
     it(
+      'ignores Compose overrides when stopping and starting the local project',
+      () => {
+        setUp({ services: ['postgres', 'redis', 'api'] });
+        const env = { COMPOSE_PROJECT_NAME: 'other', COMPOSE_FILE: 'other.yaml' };
+        const start = project.run('start.ps1', { env, answers: ['1'] });
+        expect(start, start.output).toMatchObject({ code: 0 });
+        expect(project.calls()).toContain('docker compose --profile app stop api worker web');
+        const stop = project.run('stop.ps1', { env });
+        expect(stop, stop.output).toMatchObject({ code: 0 });
+        expect(project.calls()).toEqual(['docker compose --profile app stop']);
+      },
+      timeout,
+    );
+
+    it(
       'sets everything up once, then only opens the browser, and builds again only after a change',
       async () => {
         const first = project.run('start.ps1', { answers: ['1', ''] });

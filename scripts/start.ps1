@@ -160,8 +160,11 @@ function Enable-RedisContainer {
 }
 
 $taskLock = $null
+$taskPreviousProject = $env:COMPOSE_PROJECT_NAME
+$taskPreviousFile = $env:COMPOSE_FILE
 Push-Location -LiteralPath $taskRoot
 try {
+    Set-ProjectCompose
     $taskManifest = Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json
     $taskLock = Enter-AppLock
     & (Join-Path $PSScriptRoot 'app.ps1') status
@@ -215,5 +218,7 @@ try {
     exit 1
 } finally {
     if ($taskLock) { $taskLock.Dispose() }
+    $env:COMPOSE_PROJECT_NAME = $taskPreviousProject
+    $env:COMPOSE_FILE = $taskPreviousFile
     Pop-Location
 }

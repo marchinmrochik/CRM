@@ -14,6 +14,14 @@ const bin = dirname(fileURLToPath(import.meta.url));
 const stateFile = join(bin, 'state.json');
 const state = JSON.parse(readFileSync(stateFile, 'utf8'));
 const [tool, ...args] = process.argv.slice(2);
+if (tool === 'docker' && args[0] === 'compose') {
+  const project = args[1] === '-p' ? args.splice(1, 2)[1] : process.env.COMPOSE_PROJECT_NAME;
+  const file = args[1] === '-f' ? args.splice(1, 2)[1] : process.env.COMPOSE_FILE;
+  if (project !== 'jobhunt-crm' || file !== join(process.cwd(), 'compose.yaml')) {
+    console.error('Unexpected Compose project or file');
+    process.exit(1);
+  }
+}
 const call = `${tool} ${args.join(' ')}`;
 const has = (...words) => words.every((word) => args.includes(word));
 const print = (value) => value !== '' && console.log(value);

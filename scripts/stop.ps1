@@ -11,7 +11,7 @@ try {
     } else {
         $taskFolder = Get-DatabaseFolder
         if ($taskFolder -and (Test-ProjectFolder $taskFolder)) {
-            & docker compose --profile app stop
+            & docker compose -p $taskProject -f $taskComposeFile --profile app stop
             if ($LASTEXITCODE -ne 0) { throw 'The database could not be stopped. Stop the group jobhunt-crm in Docker Desktop.' }
         } elseif ($taskFolder) { Write-Host "The database belongs to another folder and keeps running: $taskFolder" }
     }

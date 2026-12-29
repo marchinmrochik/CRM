@@ -6,8 +6,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
+$taskPreviousProject = $env:COMPOSE_PROJECT_NAME
+$taskPreviousFile = $env:COMPOSE_FILE
 Push-Location -LiteralPath $taskRoot
 try {
+    Set-ProjectCompose
     if ($Action -eq 'init') {
         if (Test-Path -LiteralPath '.env') {
             Write-Host 'Existing .env preserved.'
@@ -133,5 +136,7 @@ try {
     }
     if ($LASTEXITCODE -ne 0) { throw "Database action '$Action' failed. Run status and logs for details." }
 } finally {
+    $env:COMPOSE_PROJECT_NAME = $taskPreviousProject
+    $env:COMPOSE_FILE = $taskPreviousFile
     Pop-Location
 }

@@ -1,6 +1,13 @@
 # Shared functions of the Windows scripts. Load it with a dot: . scripts/common.ps1
 $taskRoot = Split-Path -Parent $PSScriptRoot
 $taskProject = 'jobhunt-crm'
+$taskComposeFile = Join-Path $taskRoot 'compose.yaml'
+
+# Child processes such as backup and runtime-role also invoke Compose.
+function Set-ProjectCompose {
+    $env:COMPOSE_PROJECT_NAME = $taskProject
+    $env:COMPOSE_FILE = $taskComposeFile
+}
 
 # Runs a program without showing its output. Windows PowerShell 5.1 would turn hidden error output into an exception.
 function Test-Native([scriptblock]$Command) {
