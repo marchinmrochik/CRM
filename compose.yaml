@@ -12,7 +12,7 @@ x-hardening: &hardening
 services:
   redis:
     profiles: [app]
-    image: redis:8.2.11-bookworm
+    image: redis:8.2.11-bookworm@sha256:99ffb973380cc2f47bca06bd094f7f8c7138a0879a63cb8939896a22b7a65bba
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-runtime_setup_required_redis_password}
     command:
@@ -88,7 +88,7 @@ services:
         max-file: '3'
 
   postgres:
-    image: postgres:17.11-bookworm
+    image: postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Run scripts/db.ps1 init first}

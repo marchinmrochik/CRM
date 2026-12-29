@@ -1,11 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
+  closeSync,
   copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -121,7 +123,9 @@ export async function createProject() {
   const settings =
     /^(POSTGRES|RUNTIME|REDIS|OPENAI|TEST|COMPOSE)_|^(APP_ROLE|DATABASE_HOST|AI_PROVIDER|STORAGE_PATH|SESSION_SECRET|OWNER_PASSWORD|WEB_ORIGIN|COOKIE_SECURE)$|_PORT$/;
   const inherited = Object.fromEntries(
-    Object.entries(process.env).filter(([name]) => !settings.test(name) && !/^path$/i.test(name)),
+    Object.entries(process.env).filter(
+      ([name]) => !settings.test(name) && !/^(path|programfiles|localappdata)$/i.test(name),
+    ),
   );
   const systemFolders = windows
     ? [dirname(process.execPath), join(process.env.SystemRoot ?? '', 'System32')]
@@ -129,24 +133,37 @@ export async function createProject() {
   const run = (script: string, { answers = [], env = {} }: Run = {}) => {
     const quoted = (path: string) => `'${path.replaceAll("'", "''")}'`;
     const [file, ...args] = script.split(' ');
-    const command = `. ${quoted(join(bin, 'prelude.ps1'))}; & ${quoted(join(root, 'scripts', file))} ${args.join(' ')}; exit $LASTEXITCODE`;
-    const result = spawnSync(
-      powershell!,
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command],
-      {
-        encoding: 'utf8',
-        cwd: base,
-        env: {
-          ...inherited,
-          PATH: [bin, ...systemFolders].join(delimiter),
-          ProgramFiles: join(base, 'Program Files'),
-          LOCALAPPDATA: join(base, 'Local'),
-          TEST_ANSWERS: answers.join('|'),
-          ...env,
+    const isolate = windows
+      ? `$env:ProgramFiles = ${quoted(join(base, 'Program Files'))}; $env:LOCALAPPDATA = ${quoted(join(base, 'Local'))}; `
+      : '';
+    const command = `${isolate}. ${quoted(join(bin, 'prelude.ps1'))}; & ${quoted(join(root, 'scripts', file))} ${args.join(' ')}; exit $LASTEXITCODE`;
+    // Windows services can inherit the PowerShell pipes and keep spawnSync waiting
+    // for EOF after the launcher exits. Capture each invocation in its own file.
+    const capture = join(base, 'output-' + crypto.randomUUID() + '.log');
+    const fd = openSync(capture, 'wx');
+    try {
+      const result = spawnSync(
+        powershell!,
+        ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command],
+        {
+          stdio: ['ignore', fd, fd],
+          timeout: 120_000,
+          cwd: base,
+          env: {
+            ...inherited,
+            PATH: [bin, ...systemFolders].join(delimiter),
+            ProgramFiles: join(base, 'Program Files'),
+            LOCALAPPDATA: join(base, 'Local'),
+            TEST_ANSWERS: answers.join('|'),
+            ...env,
+          },
         },
-      },
-    );
-    return { code: result.status, output: `${result.stdout}${result.stderr}` };
+      );
+      if (result.error) throw result.error;
+      return { code: result.status, output: readFileSync(capture, 'utf8') };
+    } finally {
+      closeSync(fd);
+    }
   };
   const callsFile = join(bin, 'calls.log');
   return {

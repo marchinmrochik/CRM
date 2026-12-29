@@ -21,7 +21,7 @@ x-settings: &settings
   AI_PROVIDER: disabled
 services:
   postgres:
-    image: postgres:17.11-bookworm
+    image: postgres:17.11-bookworm@sha256:639ab7ceb90e13123085b741fb31ef493fba25463002f6da665352e7b534b652
     environment: *settings
     ports: ['127.0.0.1:45442:5432']
     tmpfs: ['/var/lib/postgresql/data']
@@ -30,7 +30,7 @@ services:
       interval: 2s
       retries: 30
   redis:
-    image: redis:8.2.11-bookworm
+    image: redis:8.2.11-bookworm@sha256:99ffb973380cc2f47bca06bd094f7f8c7138a0879a63cb8939896a22b7a65bba
     healthcheck:
       test: [CMD, redis-cli, ping]
       interval: 2s

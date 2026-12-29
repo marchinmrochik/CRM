@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const compose = ['compose', '-f', 'compose.e2e.yaml'];
+const compose = ['compose', '-p', 'jobhunt-crm-e2e', '-f', 'compose.e2e.yaml'];
 const env = {
   ...process.env,
   POSTGRES_DB: 'jobhunt_e2e',

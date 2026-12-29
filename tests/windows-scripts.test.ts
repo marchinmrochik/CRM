@@ -14,7 +14,9 @@ it('keeps Windows scripts readable for Windows PowerShell 5.1', () => {
       .filter((name) => /\.(ps1|cmd)$/.test(name))
       .map((name) => join(folder, name)),
   );
-  expect(files).toEqual(expect.arrayContaining(['start.cmd', 'stop.cmd', 'scripts/start.ps1']));
+  expect(files).toEqual(
+    expect.arrayContaining(['start.cmd', 'stop.cmd', join('scripts', 'start.ps1')]),
+  );
   for (const file of files)
     expect(
       [...readFileSync(file)].every((byte) => byte < 128),
@@ -305,7 +307,7 @@ describe.skipIf(!powershell)('Windows scripts', () => {
     );
 
     it.each([
-      ['RUNTIME_DATABASE_USER=\nRUNTIME_DATABASE_PASSWORD=', 'RUNTIME_DATABASE_USER=postgres\nRUNTIME_DATABASE_PASSWORD=synthetic-runtime-password', 'RUNTIME_DATABASE_USER'], // prettier-ignore
+      [/^RUNTIME_DATABASE_USER=\r?\nRUNTIME_DATABASE_PASSWORD=$/m, 'RUNTIME_DATABASE_USER=postgres\nRUNTIME_DATABASE_PASSWORD=synthetic-runtime-password', 'RUNTIME_DATABASE_USER'], // prettier-ignore
       [/^OWNER_PASSWORD=.*$/m, 'OWNER_PASSWORD=', 'OWNER_PASSWORD'],
       [/^SESSION_SECRET=.*$/m, 'SESSION_SECRET=replace_with_a_random_session_secret', 'SESSION_SECRET'], // prettier-ignore
     ])(
@@ -314,7 +316,7 @@ describe.skipIf(!powershell)('Windows scripts', () => {
         setUp();
         const env = project.read('.env');
         const wrong = env.replace(from, to);
-        expect(wrong).not.toBe(env);
+        expect(wrong !== env).toBe(true);
         project.write('.env', wrong);
         const result = project.run('db.ps1 reset', { answers: ['reset jobhunt-crm'] });
         expect(result.code).not.toBe(0);
