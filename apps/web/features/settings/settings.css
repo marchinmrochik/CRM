@@ -28,3 +28,64 @@
   gap: 4px 18px;
   margin-bottom: 14px;
 }
+.topic-group > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  cursor: pointer;
+}
+.topic-group > summary::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+}
+.topic-group[open] > summary::before {
+  rotate: 45deg;
+}
+.topic-group[open] > summary {
+  margin-bottom: 14px;
+}
+.topic-group h2 {
+  margin: 0;
+}
+.topic-group ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 14px;
+}
+.topic-group li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.entry-actions .icon-button + .icon-button {
+  margin-left: -12px;
+}
+.entry-actions .icon-button:first-child {
+  margin-left: -8px;
+}
+.direction-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0 14px;
+}
+.direction-choice legend {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}

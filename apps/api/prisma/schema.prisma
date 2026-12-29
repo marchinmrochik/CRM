@@ -273,3 +273,119 @@ model Setting {
   updatedAt DateTime @updatedAt
   @@id([ownerId, key])
 }
+
+enum StudyLevel {
+  junior
+  middle
+  senior
+}
+
+enum StudyLanguage {
+  en
+  ru
+  uk
+}
+
+enum QuestionState {
+  draft
+  approved
+}
+
+enum QuestionOrigin {
+  manual
+  ai
+  import
+}
+
+model Direction {
+  id String @id @default(uuid())
+  ownerId String
+  key String
+  nameEn String
+  nameRu String
+  nameUk String
+  position Int
+  hidden Boolean @default(false)
+  system Boolean @default(false)
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  technologies DirectionTechnology[]
+  @@unique([ownerId, key])
+}
+
+model Technology {
+  id String @id @default(uuid())
+  ownerId String
+  key String
+  nameEn String
+  nameRu String
+  nameUk String
+  position Int
+  shared Boolean @default(false)
+  hidden Boolean @default(false)
+  system Boolean @default(false)
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  directions DirectionTechnology[]
+  studyTopics StudyTopic[]
+  questions Question[]
+  @@unique([ownerId, key])
+}
+
+model DirectionTechnology {
+  directionId String
+  direction Direction @relation(fields: [directionId], references: [id], onDelete: Cascade)
+  technologyId String
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  @@id([directionId, technologyId])
+  @@index([technologyId])
+}
+
+model StudySelection {
+  ownerId String @id
+  language StudyLanguage
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  topics StudyTopic[]
+}
+
+model StudyTopic {
+  ownerId String
+  selection StudySelection @relation(fields: [ownerId], references: [ownerId], onDelete: Cascade)
+  technologyId String
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  level StudyLevel
+  @@id([ownerId, technologyId])
+  @@index([technologyId])
+}
+
+model Question {
+  id String @id @default(uuid())
+  ownerId String
+  technologyId String
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Restrict)
+  level StudyLevel
+  language StudyLanguage
+  state QuestionState @default(draft)
+  origin QuestionOrigin @default(manual)
+  keyPoints String[]
+  sourceUrl String?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  variants QuestionVariant[]
+  @@index([ownerId, createdAt])
+  @@index([ownerId, technologyId, language, level, state])
+  @@index([technologyId])
+}
+
+model QuestionVariant {
+  id String @id @default(uuid())
+  questionId String
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  position Int
+  text String
+  @@unique([questionId, position])
+}

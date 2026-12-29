@@ -528,7 +528,7 @@ export class CrmService {
   async exportData(ownerId: string) {
     return this.db.$transaction(
       async (tx) => ({
-        schemaVersion: 9,
+        schemaVersion: 10,
         settings: await tx.setting.findMany({ where: { ownerId } }),
         operations: await tx.operationRun.findMany({
           where: { ownerId },
@@ -543,6 +543,19 @@ export class CrmService {
         applications: await tx.application.findMany({
           where: { ownerId },
           include: { contacts: true, events: true, notes: true, actions: true, interviews: true },
+        }),
+        directions: await tx.direction.findMany({
+          where: { ownerId },
+          include: { technologies: true },
+        }),
+        technologies: await tx.technology.findMany({ where: { ownerId } }),
+        study: await tx.studySelection.findUnique({
+          where: { ownerId },
+          include: { topics: true },
+        }),
+        questions: await tx.question.findMany({
+          where: { ownerId },
+          include: { variants: true },
         }),
         resumes: await tx.resumeArtifact.findMany({
           where: { ownerId },

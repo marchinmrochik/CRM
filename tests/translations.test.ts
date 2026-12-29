@@ -45,21 +45,27 @@ describe('localization preserves evidence and user text', () => {
       expect(keys(uk), en).toEqual(keys(en));
     }
   });
-  it.each(['operations', 'resume-analysis', 'resume', 'settings', 'ai/ai'])(
-    'translates every refusal of the %s service',
-    (name) => {
-      const known = new Set(messages.map(([en]) => en));
-      const source = readFileSync(
-        new URL(`../apps/api/src/${name}.service.ts`, import.meta.url),
-        'utf8',
-      );
-      const refusals = [
-        ...source.matchAll(/(?:Exception|OperationError)\(\s*(?:'[A-Z_]+',\s*)?'([^']+)'/g),
-      ].map((match) => match[1]);
-      expect(refusals).not.toHaveLength(0);
-      for (const text of refusals) expect(known).toContain(text);
-    },
-  );
+  it.each([
+    'operations',
+    'resume-analysis',
+    'resume',
+    'settings',
+    'ai/ai',
+    'preparation/catalog',
+    'preparation/study',
+    'preparation/questions',
+  ])('translates every refusal of the %s service', (name) => {
+    const known = new Set(messages.map(([en]) => en));
+    const source = readFileSync(
+      new URL(`../apps/api/src/${name}.service.ts`, import.meta.url),
+      'utf8',
+    );
+    const refusals = [
+      ...source.matchAll(/(?:Exception|OperationError)\(\s*(?:'[A-Z_]+',\s*)?'([^']+)'/g),
+    ].map((match) => match[1]);
+    expect(refusals).not.toHaveLength(0);
+    for (const text of refusals) expect(known).toContain(text);
+  });
   it('defines every text once, so sections cannot override each other', () => {
     const owners = new Map<string, string>();
     for (const [section, texts] of Object.entries(sections))

@@ -16,6 +16,7 @@ export const statusLabels: Record<string, [string, string, string]> = {
   needs_confirmation: ['Needs confirmation', 'Нужно подтверждение', 'Потрібне підтвердження'],
   unsupported: ['Unsupported', 'Не подтверждено', 'Не підтверджено'],
   draft: ['Draft', 'Черновик', 'Чернетка'],
+  approved: ['Approved', 'Утверждён', 'Затверджено'],
   applied: ['Applied', 'Отправлен', 'Надіслано'],
   responded: ['Responded', 'Ответили', 'Відповіли'],
   interview: ['Interview', 'Собеседование', 'Співбесіда'],

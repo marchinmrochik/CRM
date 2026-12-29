@@ -24,6 +24,10 @@ import { SettingsController } from './settings.controller';
 import { SettingsService } from './settings.service';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
+import { PreparationController } from './preparation/preparation.controller';
+import { CatalogService } from './preparation/catalog.service';
+import { StudyService } from './preparation/study.service';
+import { QuestionsService } from './preparation/questions.service';
 import { Database } from './database';
 import { databaseUrl, settings } from './config';
 
@@ -66,6 +70,7 @@ class SafeErrors implements ExceptionFilter {
     AnalyticsController,
     SettingsController,
     AiController,
+    PreparationController,
   ],
   providers: [
     Database,
@@ -76,6 +81,9 @@ class SafeErrors implements ExceptionFilter {
     SettingsService,
     AiService,
     ResumeAnalysisService,
+    CatalogService,
+    StudyService,
+    QuestionsService,
   ],
 })
 class AppModule {}
@@ -85,6 +93,7 @@ async function bootstrap() {
   app.useBodyParser('json', { limit: '256kb' });
   const db = app.get(Database);
   await db.$connect();
+  await app.get(CatalogService).fill(ownerId);
   if (!settings.OWNER_PASSWORD || !settings.SESSION_SECRET)
     throw new Error('API authentication configuration is missing.');
   const verifyPassword = await passwordVerifier(settings.OWNER_PASSWORD);

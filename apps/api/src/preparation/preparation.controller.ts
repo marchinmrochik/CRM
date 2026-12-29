@@ -1,0 +1,127 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Inject,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+  Res,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import { ownerId } from '../crm.controller';
+import { CatalogService } from './catalog.service';
+import { maxFileBytes, templateFile } from './question-file';
+import { QuestionsService } from './questions.service';
+import { StudyService } from './study.service';
+
+const QuestionFile = () =>
+  UseInterceptors(
+    FileInterceptor('file', {
+      limits: {
+        fileSize: maxFileBytes,
+        files: 1,
+        fields: 1,
+        parts: 3,
+        fieldNameSize: 100,
+        fieldSize: 100,
+        headerPairs: 50,
+      },
+    }),
+  );
+function download(res: Response, name: string, content: object) {
+  res
+    .set({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${name}"`,
+    })
+    .send(JSON.stringify(content, null, 2));
+}
+@ApiTags('Preparation')
+@Controller('api/v1/preparation')
+export class PreparationController {
+  constructor(
+    @Inject(CatalogService) private readonly catalog: CatalogService,
+    @Inject(StudyService) private readonly study: StudyService,
+    @Inject(QuestionsService) private readonly questions: QuestionsService,
+  ) {}
+  @Get('overview') overview() {
+    return this.study.overview(ownerId);
+  }
+  @Get('study') choice() {
+    return this.study.choice(ownerId);
+  }
+  @Put('study') saveChoice(@Body() body: unknown) {
+    return this.study.saveChoice(ownerId, body);
+  }
+
+  @Get('catalog') entries() {
+    return this.catalog.catalog(ownerId);
+  }
+  @Post('directions') addDirection(@Body() body: unknown) {
+    return this.catalog.addDirection(ownerId, body);
+  }
+  @Put('directions/order') orderDirections(@Body() body: unknown) {
+    return this.catalog.orderDirections(ownerId, body);
+  }
+  @Patch('directions/:id') changeDirection(@Param('id') id: string, @Body() body: unknown) {
+    return this.catalog.changeDirection(ownerId, id, body);
+  }
+  @Delete('directions/:id') removeDirection(@Param('id') id: string) {
+    return this.catalog.removeDirection(ownerId, id);
+  }
+  @Post('technologies') addTechnology(@Body() body: unknown) {
+    return this.catalog.addTechnology(ownerId, body);
+  }
+  @Put('technologies/order') orderTechnologies(@Body() body: unknown) {
+    return this.catalog.orderTechnologies(ownerId, body);
+  }
+  @Patch('technologies/:id') changeTechnology(@Param('id') id: string, @Body() body: unknown) {
+    return this.catalog.changeTechnology(ownerId, id, body);
+  }
+  @Delete('technologies/:id') removeTechnology(@Param('id') id: string) {
+    return this.catalog.removeTechnology(ownerId, id);
+  }
+
+  @Get('questions') list(@Query() query: unknown) {
+    return this.questions.list(ownerId, query);
+  }
+  @Post('questions') create(@Body() body: unknown) {
+    return this.questions.create(ownerId, body);
+  }
+  @Post('questions/bulk') bulk(@Body() body: unknown) {
+    return this.questions.bulk(ownerId, body);
+  }
+  @Get('questions/export') async exportFile(@Query() query: unknown, @Res() res: Response) {
+    download(res, 'jobhunt-questions.json', await this.questions.exportFile(ownerId, query));
+  }
+  @Get('questions/template') template(@Res() res: Response) {
+    download(res, 'jobhunt-questions-template.json', templateFile);
+  }
+  @Post('questions/import/preview')
+  @QuestionFile()
+  preview(@UploadedFile() file?: Express.Multer.File) {
+    return this.questions.preview(ownerId, file);
+  }
+  @Post('questions/import')
+  @QuestionFile()
+  importFile(@Body('partial') partial: unknown, @UploadedFile() file?: Express.Multer.File) {
+    return this.questions.importFile(ownerId, file, partial === 'true');
+  }
+  @Get('questions/:id') question(@Param('id') id: string) {
+    return this.questions.question(ownerId, id);
+  }
+  @Put('questions/:id') update(@Param('id') id: string, @Body() body: unknown) {
+    return this.questions.update(ownerId, id, body);
+  }
+  @Delete('questions/:id') remove(@Param('id') id: string) {
+    return this.questions.remove(ownerId, id);
+  }
+}

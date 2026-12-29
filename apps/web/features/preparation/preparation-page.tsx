@@ -1,23 +1,126 @@
 'use client';
+import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../lib/api';
+import { languageNames, levelNames, type PreparationOverview } from '../../lib/preparation';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
-import { Empty } from '../../components/ui';
+import { ErrorNotice } from '../../components/ui';
+import { useCatalog } from './queries';
+import './preparation.css';
 
 export function PreparationPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const catalog = useCatalog();
+  const overview = useQuery({
+    queryKey: ['preparation-overview'],
+    queryFn: () => api<PreparationOverview>('preparation/overview'),
+  });
+  const error = catalog.error ?? overview.error;
+  const names = new Map(catalog.data?.technologies.map((item) => [item.id, item.names[locale]]));
+  const name = (id: string) => names.get(id) ?? '';
   return (
     <>
       <PageHeader
         title={t('Preparation')}
         subtitle={t('Get ready for interviews at your own pace.')}
       />
-      <section className="panel">
-        <Empty title={t('Nothing to prepare yet')}>
-          {t(
-            'This is where you will choose what to study, repeat questions by plan, practise mock interviews and train your English.',
-          )}
-        </Empty>
-      </section>
+      <ErrorNotice error={error} />
+      {!error && !(catalog.data && overview.data) && (
+        <p role="status">{t('Loading your preparation…')}</p>
+      )}
+      {catalog.data && overview.data && (
+        <>
+          <NextStep overview={overview.data} name={name} />
+          {!!overview.data.topics.length && <Topics overview={overview.data} name={name} />}
+        </>
+      )}
     </>
+  );
+}
+interface Props {
+  overview: PreparationOverview;
+  name: (technologyId: string) => string;
+}
+function NextStep({ overview, name }: Props) {
+  const { t } = useLocale();
+  const { topics } = overview;
+  const ready = topics.reduce((sum, topic) => sum + topic.ready, 0);
+  const empty = topics.filter((topic) => !topic.ready);
+  const step = (title: string, text: string, children: React.ReactNode) => (
+    <section className="panel next-step">
+      <p className="eyebrow">{t('Next step')}</p>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div className="button-row">{children}</div>
+    </section>
+  );
+  if (!topics.length)
+    return step(
+      t('Choose what to study'),
+      t('Pick a direction, then the technologies and your level in each of them.'),
+      <Link className="button primary" href="/preparation/topics">
+        {t('Choose topics')}
+      </Link>,
+    );
+  if (topics.some((topic) => topic.drafts))
+    return step(
+      t('Check the draft questions'),
+      t('Approve the questions you want to learn. Drafts are not used for studying.'),
+      <Link className="button primary" href="/preparation/questions?state=draft">
+        {t('Open drafts')}
+      </Link>,
+    );
+  if (empty.length)
+    return step(
+      t('Add questions'),
+      t('No questions yet for: {topics}', {
+        topics: empty.map((topic) => name(topic.technologyId)).join(', '),
+      }),
+      <>
+        <Link className="button primary" href="/preparation/questions/new">
+          {t('Add question')}
+        </Link>
+        <Link className="button" href="/preparation/import">
+          {t('Import from a file')}
+        </Link>
+      </>,
+    );
+  return step(
+    t('Your questions are ready'),
+    t('Approved questions for your topics: {count}', { count: ready }),
+    <Link className="button primary" href="/preparation/questions?state=approved">
+      {t('Open questions')}
+    </Link>,
+  );
+}
+function Topics({ overview, name }: Props) {
+  const { t } = useLocale();
+  return (
+    <section className="panel">
+      <div className="section-title">
+        <h2>{t('Your topics')}</h2>
+        <Link href="/preparation/topics">{t('Change')}</Link>
+      </div>
+      {overview.language && (
+        <p className="muted">
+          {t('Questions in: {language}', { language: languageNames[overview.language] })}
+        </p>
+      )}
+      <ul className="topic-list">
+        {overview.topics.map(({ technologyId, level, ready, drafts }) => (
+          <li key={technologyId}>
+            <Link href={`/preparation/questions?technologyId=${technologyId}&level=${level}`}>
+              {name(technologyId)}
+            </Link>
+            <span className="badge">{levelNames[level]}</span>
+            <span className="topic-counts">
+              <span>{t('Approved: {count}', { count: ready })}</span>
+              <span>{t('Drafts: {count}', { count: drafts })}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

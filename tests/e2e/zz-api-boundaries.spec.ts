@@ -17,6 +17,10 @@ const protectedReads = [
   'analytics',
   'analytics/export',
   'operations',
+  'preparation/catalog',
+  'preparation/overview',
+  'preparation/questions',
+  'preparation/questions/export',
   'export/json',
   'export/csv',
 ];

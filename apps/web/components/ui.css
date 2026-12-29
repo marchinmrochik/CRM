@@ -335,6 +335,38 @@ thead th {
 tbody tr:last-child > * {
   border-bottom: 0;
 }
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+}
+.search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+}
+.search input {
+  width: 100%;
+  padding-left: 38px;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.pagination > span {
+  margin-right: auto;
+}
 .stack {
   min-width: 0;
 }
@@ -378,6 +410,9 @@ tbody tr:last-child > * {
   }
   .section-title {
     flex-wrap: wrap;
+  }
+  .search {
+    flex-basis: 100%;
   }
   .modal {
     padding: 18px;

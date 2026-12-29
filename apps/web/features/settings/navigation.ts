@@ -1,5 +1,6 @@
 export const settingsNavigation = [
   { href: '/settings', label: 'General' },
+  { href: '/settings/topics', label: 'Study topics' },
   { href: '/settings/data', label: 'Data' },
   { href: '/settings/system', label: 'System activity' },
 ];

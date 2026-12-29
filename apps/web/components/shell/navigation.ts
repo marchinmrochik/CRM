@@ -1,5 +1,6 @@
 import { BriefcaseBusiness, CalendarCheck, FileText, GraduationCap, Settings } from 'lucide-react';
 import { applicationsNavigation } from '../../features/applications/navigation';
+import { preparationNavigation } from '../../features/preparation/navigation';
 import { resumeNavigation } from '../../features/resume/navigation';
 import { settingsNavigation } from '../../features/settings/navigation';
 
@@ -16,7 +17,7 @@ export const sections = [
     pages: applicationsNavigation,
   },
   { href: '/resume', label: 'Resume', icon: FileText, pages: resumeNavigation },
-  { href: '/preparation', label: 'Preparation', icon: GraduationCap, pages: [] },
+  { href: '/preparation', label: 'Preparation', icon: GraduationCap, pages: preparationNavigation },
   { href: '/settings', label: 'Settings', icon: Settings, pages: settingsNavigation },
 ];
 /** The most specific link that contains the address: an opened record belongs to its list. */

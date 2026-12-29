@@ -6,6 +6,7 @@ const integration = [
   'tests/operations.test.ts',
   'tests/ai-service.test.ts',
   'tests/analytics-database.test.ts',
+  'tests/preparation-database.test.ts',
 ];
 export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },

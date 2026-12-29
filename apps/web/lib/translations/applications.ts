@@ -426,11 +426,8 @@ export const applications: Message[] = [
     'Откликов: {count} · Страница {page}',
     'Відгуків: {count} · Сторінка {page}',
   ],
-  ['Previous', 'Назад', 'Назад'],
-  ['Next', 'Далее', 'Далі'],
   ['Company website ↗', 'Сайт компании ↗', 'Сайт компанії ↗'],
   ['No website saved', 'Сайт не указан', 'Сайт не вказано'],
-  ['Edit', 'Редактировать', 'Редагувати'],
   ['Archive', 'Архивировать', 'Архівувати'],
   [
     'Archive this company? Existing history will be preserved.',

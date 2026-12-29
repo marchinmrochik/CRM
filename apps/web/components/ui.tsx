@@ -55,9 +55,13 @@ export function ErrorNotice({ error }: { error: Error | null }) {
                       factIds: 'Evidence facts',
                       factId: 'Approved source fact',
                       approved: 'I confirm this fact is accurate',
+                      wordings: 'Question text',
+                      keyPoints: 'Key points of a good answer, one per line',
+                      sourceUrl: 'Source link (optional)',
                     } as Record<string, string>
-                  )[field.field.split('.').at(-1) ?? field.field] ??
-                    'Check the highlighted fields.',
+                  )[
+                    field.field.split('.').findLast((part) => !/^\d+$/.test(part)) ?? field.field
+                  ] ?? 'Check the highlighted fields.',
                 ),
               })}
             </small>

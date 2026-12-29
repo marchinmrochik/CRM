@@ -2,16 +2,17 @@
 
 ## Structure
 
-| Path                     | Responsibility                                                        |
-| ------------------------ | --------------------------------------------------------------------- |
-| `apps/web`               | Next.js interface. Presentation, navigation and forms only            |
-| `apps/api/src`           | NestJS API: sign-in, validation, business rules, storage              |
-| `apps/api/src/ai`        | AI tasks, providers, routing and test fixtures                        |
-| `apps/api/src/worker.ts` | Separate process for background work: PDF creation, AI calls, retries |
-| `apps/api/prisma`        | Schema and migrations                                                 |
-| `packages/analytics`     | Pure metric calculations shared by API and web                        |
-| `scripts`                | Local start, checks, backup                                           |
-| `tests`                  | Unit, integration and browser tests                                   |
+| Path                       | Responsibility                                                        |
+| -------------------------- | --------------------------------------------------------------------- |
+| `apps/web`                 | Next.js interface. Presentation, navigation and forms only            |
+| `apps/api/src`             | NestJS API: sign-in, validation, business rules, storage              |
+| `apps/api/src/ai`          | AI tasks, providers, routing and test fixtures                        |
+| `apps/api/src/preparation` | Study catalog, chosen topics, questions and their file format         |
+| `apps/api/src/worker.ts`   | Separate process for background work: PDF creation, AI calls, retries |
+| `apps/api/prisma`          | Schema and migrations                                                 |
+| `packages/analytics`       | Pure metric calculations shared by API and web                        |
+| `scripts`                  | Local start, checks, backup                                           |
+| `tests`                    | Unit, integration and browser tests                                   |
 
 ## Rules
 
@@ -28,6 +29,8 @@
 11. Logs contain identifiers and error codes, never personal text or credentials.
 12. Prisma models are not returned as a public contract by new endpoints.
 13. Interface text exists in English, Russian and Ukrainian.
+14. Built-in study topics live in `preparation/catalog.data.ts`. Every start of the API adds the missing ones by key and changes nothing else, so a key is permanent and the owner's names, order and hidden entries stay.
+15. Only approved questions are used for studying. Select them with `planQuestions` from `preparation/study.service.ts`.
 
 ## Record changes
 

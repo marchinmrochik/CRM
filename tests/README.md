@@ -39,6 +39,7 @@ Run `node scripts/test-backup.mjs` with the pinned PostgreSQL image available lo
 - **Analytics:** known-answer milestones/timing/denominators, attribution, corrections, owner boundaries and report/export parity.
 - **Today:** query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response.
 - **Navigation:** direct links, reload, Back/Forward, opened records, not-found pages, unsaved changes, keyboard and mobile menu.
+- **Preparation:** repeated catalog fill, owner boundaries, choice from several directions, one to three wordings, bulk changes, duplicates, file validation, consent for a partial import and export round trip.
 - **Shared UI:** labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width.
 - **Localization:** EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording.
 - **Leak prevention:** private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values.

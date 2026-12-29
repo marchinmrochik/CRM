@@ -18,6 +18,10 @@ const pages = [
   { path: '/applications/companies', section: 'Applications', name: 'Companies' },
   { path: '/applications/statistics', section: 'Applications', name: 'Statistics' },
   { path: '/resume/profile', section: 'Resume', name: 'Profile' },
+  { path: '/preparation/topics', section: 'Preparation', name: 'What to study' },
+  { path: '/preparation/questions', section: 'Preparation', name: 'Questions' },
+  { path: '/preparation/import', section: 'Preparation', name: 'Import and export' },
+  { path: '/settings/topics', section: 'Settings', name: 'Study topics' },
   { path: '/settings/data', section: 'Settings', name: 'Data' },
   { path: '/settings/system', section: 'Settings', name: 'System activity' },
 ];
@@ -88,6 +92,7 @@ test('an opened application has its own address', async ({ page }) => {
 test('unknown addresses and records show a clear not-found page', async ({ page }) => {
   for (const [path, title] of [
     [`/applications/${randomUUID()}`, 'Application not found'],
+    [`/preparation/questions/${randomUUID()}`, 'Question not found'],
     [`/resume/drafts/${randomUUID()}`, 'Resume draft not found'],
     [`/resume/versions/${randomUUID()}`, 'Resume version not found'],
   ]) {
