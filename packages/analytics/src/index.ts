@@ -58,7 +58,10 @@ export function evidence(application: AnalyticsApplication, asOf: string): Evide
       milestoneKinds.includes(event.metadata.kind as Milestone)
     )
       add(event.metadata.kind as Milestone, event.occurredAt);
-    if (event.type === 'status_changed' && event.metadata.to === 'offer_received')
+    if (
+      event.type === 'status_changed' &&
+      ['offer_received', 'offer'].includes(String(event.metadata.to))
+    )
       add('offer', event.occurredAt);
     if (event.type === 'interview_completed') {
       add('interview', event.occurredAt);
@@ -195,4 +198,3 @@ export function buildReport(
   };
 }
 export type AnalyticsReport = ReturnType<typeof buildReport>;
-

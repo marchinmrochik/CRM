@@ -83,7 +83,20 @@ export interface Interview {
   status: string;
   outcome?: string;
 }
+export interface Contact {
+  id?: string;
+  name: string;
+  channel: string;
+  link: string | null;
+}
 export interface Application {
+  location?: string;
+  workMode?: string;
+  url?: string;
+  salaryAmount?: string;
+  salaryCurrency?: string;
+  salaryPeriod?: string;
+  contacts?: Contact[];
   id: string;
   status: string;
   revision: number;
@@ -130,10 +143,12 @@ export interface Health {
 export const statuses = [
   'draft',
   'applied',
-  'in_progress',
-  'offer_received',
+  'responded',
+  'interview',
+  'offer',
   'accepted',
   'rejected',
+  'no_response',
   'withdrawn',
 ];
 export const label = (value: string) =>

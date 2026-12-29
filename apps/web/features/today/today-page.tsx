@@ -50,12 +50,12 @@ export function TodayPage() {
             },
             {
               name: t('In progress'),
-              value: count('in_progress'),
+              value: count('responded') + count('interview'),
               note: t('Conversations moving forward'),
             },
             {
               name: t('Offers'),
-              value: count('offer_received') + count('accepted'),
+              value: count('offer') + count('accepted'),
               note: t('Your next chapter is getting closer'),
             },
           ].map((stat) => (

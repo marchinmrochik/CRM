@@ -11,10 +11,12 @@ datasource db {
 enum ApplicationStatus {
   draft
   applied
-  in_progress
-  offer_received
+  responded
+  interview
+  offer
   accepted
   rejected
+  no_response
   withdrawn
 }
 
@@ -54,6 +56,13 @@ model Application {
   vacancyId String
   vacancy Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Restrict)
   vacancySnapshot Json
+  location String?
+  workMode String?
+  url String?
+  salaryAmount Decimal? @db.Decimal(14, 2)
+  salaryCurrency String?
+  salaryPeriod String?
+  contacts Contact[]
   status ApplicationStatus @default(draft)
   submittedAt DateTime?
   resumeId String?
@@ -67,6 +76,16 @@ model Application {
   actions NextAction[]
   interviews Interview[]
   @@index([ownerId, status, submittedAt])
+}
+
+model Contact {
+  id String @id @default(uuid())
+  applicationId String
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  name String
+  channel String
+  link String?
+  @@index([applicationId])
 }
 
 model ApplicationEvent {

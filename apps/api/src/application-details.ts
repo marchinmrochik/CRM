@@ -1,0 +1,41 @@
+import { z } from 'zod';
+
+const link = z
+  .url({ protocol: /^https?$/ })
+  .max(2048)
+  .nullable();
+export const salaryInput = z
+  .object({
+    amount: z
+      .string()
+      .regex(/^(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/)
+      .refine((value) => Number(value) > 0),
+    currency: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{3}$/),
+    period: z.enum(['hour', 'day', 'week', 'month', 'year']),
+  })
+  .strict();
+export const applicationDetails = z
+  .object({
+    revision: z.number().int().nonnegative(),
+    location: z.string().trim().max(5000),
+    workMode: z.enum(['remote', 'hybrid', 'office']),
+    url: link,
+    salary: salaryInput.nullable(),
+    contacts: z
+      .array(
+        z
+          .object({
+            id: z.uuid().optional(),
+            name: z.string().trim().min(1).max(200),
+            channel: z.string().trim().min(1).max(500),
+            link,
+          })
+          .strict(),
+      )
+      .max(30),
+  })
+  .strict();

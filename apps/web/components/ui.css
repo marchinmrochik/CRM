@@ -167,12 +167,13 @@
   background: #e8eff9;
   color: #2f5580;
 }
-.badge-in_progress,
+.badge-responded,
+.badge-interview,
 .badge-shortlisted {
   background: #fbf0d6;
   color: #74540d;
 }
-.badge-offer_received,
+.badge-offer,
 .badge-accepted,
 .badge-healthy,
 .badge-completed,
@@ -180,6 +181,7 @@
   background: #e4f1e6;
   color: #2c6440;
 }
+.badge-no_response,
 .badge-rejected,
 .badge-unavailable,
 .badge-ineligible {

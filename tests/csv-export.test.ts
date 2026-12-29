@@ -25,6 +25,13 @@ it('neutralizes spreadsheet formulas and escapes CSV quotes/newlines', async () 
       status: 'draft',
       submittedAt: null,
       resumeId: null,
+      contacts: [{ name: 'Example "Recruiter"', channel: 'chat', link: null }],
+      salaryAmount: '4600.75',
+      salaryCurrency: 'EUR',
+      salaryPeriod: 'month',
+      location: '=formula',
+      workMode: 'hybrid',
+      url: 'https://example.com/jobs',
     })),
   };
   const exportData = vi.fn().mockResolvedValue(data);
@@ -41,6 +48,9 @@ it('neutralizes spreadsheet formulas and escapes CSV quotes/newlines', async () 
   for (const name of names.slice(0, 5)) expect(csv).toContain(`"'${name}"`);
   expect(csv).toContain('Company ""quoted"", inc\nSecond line');
   expect(csv).toContain('Role ""with quotes""');
+  expect(csv).toContain('"4600.75","EUR","month"');
+  expect(csv).toContain('""channel"":""chat""');
+  expect(csv).toContain(`"'=formula"`);
   expect(csv.charCodeAt(0)).toBe(0xfeff);
   expect(response.set).toHaveBeenCalledWith(
     expect.objectContaining({ 'Content-Type': 'text/csv; charset=utf-8' }),

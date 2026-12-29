@@ -97,6 +97,9 @@ export class CrmController {
   @Get('applications/:id') application(@Param('id') id: string) {
     return this.crm.application(ownerId, id);
   }
+  @Patch('applications/:id/details') updateDetails(@Param('id') id: string, @Body() body: unknown) {
+    return this.crm.updateDetails(ownerId, id, body);
+  }
   @Post('applications/:id/transition') transition(@Param('id') id: string, @Body() body: unknown) {
     return this.crm.transition(ownerId, id, body);
   }
@@ -192,7 +195,21 @@ export class CrmController {
       return `"${text.replaceAll('"', '""')}"`;
     };
     const rows = [
-      ['id', 'company', 'role', 'status', 'submitted_at', 'resume_id'],
+      [
+        'id',
+        'company',
+        'role',
+        'status',
+        'submitted_at',
+        'resume_id',
+        'location',
+        'work_mode',
+        'link',
+        'salary_amount',
+        'currency',
+        'period',
+        'contacts',
+      ],
       ...data.applications.map((a) => {
         const vacancy = data.vacancies.find((v) => v.id === a.vacancyId);
         return [
@@ -202,6 +219,13 @@ export class CrmController {
           a.status,
           a.submittedAt?.toISOString() ?? '',
           a.resumeId ?? '',
+          a.location,
+          a.workMode,
+          a.url,
+          a.salaryAmount,
+          a.salaryCurrency,
+          a.salaryPeriod,
+          JSON.stringify(a.contacts.map(({ name, channel, link }) => ({ name, channel, link }))),
         ];
       }),
     ];

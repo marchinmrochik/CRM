@@ -68,7 +68,7 @@ describe('PostgreSQL integrity', () => {
       noResume: true,
     });
     await expect(
-      crm.transition(owner, applicationId, { status: 'in_progress', revision: 0 }),
+      crm.transition(owner, applicationId, { status: 'responded', revision: 0 }),
     ).rejects.toThrow('changed');
     const row = await crm.application(owner, applicationId);
     expect(row.status).toBe('applied');
@@ -149,4 +149,71 @@ describe('PostgreSQL integrity', () => {
     ).rejects.toThrow('valid PDF header');
     expect(await db.resumeArtifact.count({ where: { ownerId: owner } })).toBe(0);
   });
+});
+
+it('serializes details and contacts, rejects other owners and preserves the submitted snapshot', async () => {
+  const a = await crm.createApplication(owner, { vacancyId, allowRepeat: true });
+  const input = {
+    revision: 0,
+    salary: { amount: '2000.50', currency: 'usd', period: 'month' },
+    url: 'https://example.com/jobs/1',
+    location: 'Kyiv',
+    workMode: 'hybrid',
+    contacts: [{ name: 'Example Contact', channel: 'chat', link: null }],
+  };
+  await expect(crm.updateDetails('another-owner', a.id, input)).rejects.toThrow('changed');
+  for (const bad of [
+    { ...input, salary: { ...input.salary, amount: '-1' } },
+    { ...input, url: 'javascript:alert(1)' },
+  ])
+    await expect(crm.updateDetails(owner, a.id, bad)).rejects.toThrow();
+  const results = await Promise.allSettled([
+    crm.updateDetails(owner, a.id, input),
+    crm.updateDetails(owner, a.id, input),
+  ]);
+  expect(results.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+  const saved = await crm.application(owner, a.id);
+  expect(saved.salaryAmount?.toString()).toBe('2000.5');
+  expect(saved.salaryCurrency).toBe('USD');
+  expect(saved.contacts).toHaveLength(1);
+  expect(saved.events.filter((e) => e.type === 'details_updated')).toHaveLength(1);
+  const contact = { ...input.contacts[0], id: saved.contacts[0].id, name: 'Updated' };
+  await expect(
+    crm.updateDetails(owner, a.id, {
+      ...input,
+      revision: 1,
+      contacts: [{ ...contact, id: randomUUID() }],
+    }),
+  ).rejects.toThrow();
+  await crm.updateDetails(owner, a.id, { ...input, revision: 1, contacts: [contact] });
+  const exported = await crm.exportData(owner);
+  expect(exported.applications.find((x) => x.id === a.id)?.contacts[0]).toMatchObject(contact);
+  await crm.updateDetails(owner, a.id, { ...input, revision: 2, contacts: [], salary: null });
+  const cleared = await crm.application(owner, a.id);
+  expect(cleared.contacts).toHaveLength(0);
+  expect(cleared.salaryAmount).toBeNull();
+  expect(cleared.vacancySnapshot).toEqual(a.vacancySnapshot);
+});
+it('keeps dated status changes and a correction without erasing the first event', async () => {
+  const a = await crm.createApplication(owner, { vacancyId, allowRepeat: true });
+  const at = (minutes: number) => new Date(Date.now() + minutes * 60000).toISOString();
+  await crm.transition(owner, a.id, {
+    status: 'applied',
+    revision: 0,
+    noResume: true,
+    submittedAt: at(-60),
+  });
+  const when = at(-30);
+  await crm.transition(owner, a.id, { status: 'responded', revision: 1, occurredAt: when });
+  await expect(
+    crm.transition(owner, a.id, { status: 'interview', revision: 2, occurredAt: at(-40) }),
+  ).rejects.toThrow('date');
+  await crm.transition(owner, a.id, { status: 'no_response', revision: 2 });
+  await crm.transition(owner, a.id, { status: 'interview', reopen: true, revision: 3 });
+  const saved = await crm.application(owner, a.id);
+  expect(
+    saved.events.find((e) => e.label === 'applied → responded')?.occurredAt.toISOString(),
+  ).toBe(when);
+  expect(saved.status).toBe('interview');
+  expect(saved.events.filter((e) => e.type === 'status_changed')).toHaveLength(4);
 });

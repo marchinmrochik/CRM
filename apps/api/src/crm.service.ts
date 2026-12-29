@@ -10,7 +10,8 @@ import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { Database } from './database';
-import { companyInput, vacancyInput, transitionInput, transitionProblem } from './domain';
+import { applicationDetails } from './application-details';
+import { statuses, companyInput, vacancyInput, transitionInput, transitionProblem } from './domain';
 import { storagePath } from './config';
 import { validateUploadedPdf } from './pdf-validation';
 
@@ -54,7 +55,8 @@ export class CrmService {
             version: { select: { id: true, number: true, name: true } },
           },
         },
-        events: { orderBy: { occurredAt: 'desc' } },
+        contacts: { orderBy: [{ name: 'asc' }, { id: 'asc' }] },
+        events: { orderBy: [{ occurredAt: 'desc' }, { recordedAt: 'desc' }] },
         notes: { orderBy: { createdAt: 'desc' } },
         actions: { orderBy: { dueAt: 'asc' } },
         interviews: { orderBy: { scheduledAt: 'asc' } },
@@ -102,12 +104,16 @@ export class CrmService {
         data: {
           ownerId,
           vacancyId: vacancy.id,
+          location: vacancy.location,
+          workMode: vacancy.workMode,
+          url: vacancy.url,
           vacancySnapshot: {
             title: vacancy.title,
             company: vacancy.company.name,
             description: vacancy.description,
             url: vacancy.url,
             source: vacancy.source,
+            workMode: vacancy.workMode,
             location: vacancy.location,
             eligibility: vacancy.eligibility,
           },
@@ -121,6 +127,46 @@ export class CrmService {
           },
         },
       });
+    });
+  }
+  async updateDetails(ownerId: string, id: string, body: unknown) {
+    const { revision, contacts, salary, ...details } = parse(applicationDetails, body);
+    return this.db.$transaction(async (tx) => {
+      const changed = await tx.application.updateMany({
+        where: { id, ownerId, revision },
+        data: {
+          ...details,
+          salaryAmount: salary?.amount ?? null,
+          salaryCurrency: salary?.currency ?? null,
+          salaryPeriod: salary?.period ?? null,
+          revision: { increment: 1 },
+        },
+      });
+      if (!changed.count)
+        throw new ConflictException('Application changed. Reload before retrying.');
+      const ids = contacts.flatMap((contact) => (contact.id ? [contact.id] : []));
+      if (new Set(ids).size !== ids.length)
+        throw new BadRequestException('Check the highlighted fields.');
+      const scope = { applicationId: id, application: { ownerId } };
+      await tx.contact.deleteMany({ where: { ...scope, id: { notIn: ids } } });
+      for (const { id: contactId, ...contact } of contacts) {
+        if (!contactId) await tx.contact.create({ data: { applicationId: id, ...contact } });
+        else if (
+          !(await tx.contact.updateMany({ where: { ...scope, id: contactId }, data: contact }))
+            .count
+        )
+          throw new BadRequestException('Check the highlighted fields.');
+      }
+      await tx.applicationEvent.create({
+        data: {
+          applicationId: id,
+          type: 'details_updated',
+          label: 'Application details updated',
+          metadata: { revision: revision + 1 },
+          actor: ownerId,
+        },
+      });
+      return { revision: revision + 1 };
     });
   }
   async transition(ownerId: string, id: string, body: unknown) {
@@ -146,6 +192,24 @@ export class CrmService {
         )
           throw new NotFoundException('Resume not found.');
       }
+      const occurredAt =
+        !row.submittedAt && submittedAt
+          ? submittedAt
+          : data.occurredAt
+            ? new Date(data.occurredAt)
+            : new Date();
+      if (data.occurredAt) {
+        const last = await tx.applicationEvent.findFirst({
+          where: { applicationId: id, application: { ownerId }, type: 'status_changed' },
+          orderBy: { occurredAt: 'desc' },
+        });
+        if (
+          occurredAt.getTime() > Date.now() + 60000 ||
+          (last && occurredAt < last.occurredAt) ||
+          (submittedAt && occurredAt < submittedAt)
+        )
+          throw new BadRequestException('Check the status date.');
+      }
       const changed = await tx.application.updateMany({
         where: { id, ownerId, revision: data.revision },
         data: {
@@ -165,29 +229,18 @@ export class CrmService {
           type: 'status_changed',
           label: `${row.status} → ${data.status}`,
           actor: ownerId,
-          occurredAt: !row.submittedAt && submittedAt ? submittedAt : new Date(),
+          occurredAt,
           metadata: { from: row.status, to: data.status, reopened: data.reopen },
         },
       });
-      return tx.application.findUniqueOrThrow({ where: { id } });
+      return tx.application.findUniqueOrThrow({ where: { id, ownerId } });
     });
   }
   async list(ownerId: string, query: Record<string, unknown>) {
     const filter = parse(
       z.object({
         q: z.string().max(200).default(''),
-        status: z
-          .enum([
-            '',
-            'draft',
-            'applied',
-            'in_progress',
-            'offer_received',
-            'accepted',
-            'rejected',
-            'withdrawn',
-          ])
-          .default(''),
+        status: z.enum(['', ...statuses]).default(''),
         page: z.coerce.number().int().min(1).default(1),
       }),
       query,
@@ -393,7 +446,7 @@ export class CrmService {
   async exportData(ownerId: string) {
     return this.db.$transaction(
       async (tx) => ({
-        schemaVersion: 6,
+        schemaVersion: 7,
         settings: await tx.setting.findMany({ where: { ownerId } }),
         operations: await tx.operationRun.findMany({
           where: { ownerId },
@@ -407,7 +460,7 @@ export class CrmService {
         vacancies: await tx.vacancy.findMany({ where: { ownerId } }),
         applications: await tx.application.findMany({
           where: { ownerId },
-          include: { events: true, notes: true, actions: true, interviews: true },
+          include: { contacts: true, events: true, notes: true, actions: true, interviews: true },
         }),
         resumes: await tx.resumeArtifact.findMany({
           where: { ownerId },

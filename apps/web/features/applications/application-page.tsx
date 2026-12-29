@@ -7,6 +7,7 @@ import { useLocale } from '../../components/locale';
 import { NotFound } from '../../components/not-found';
 import { PageTitle } from '../../components/page-header';
 import { Badge, ErrorNotice, Field, Form } from '../../components/ui';
+import { ApplicationDetails } from './application-details';
 import { MilestoneForm } from './milestone-form';
 import './applications.css';
 
@@ -76,6 +77,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
       </header>
       <div className="detail-grid">
         <div className="stack">
+          <ApplicationDetails application={a} />
           <MilestoneForm application={a} refresh={refresh} />
           <section className="panel">
             <h2>{t('Update application')}</h2>
@@ -86,6 +88,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 api(`applications/${id}/transition`, {
                   status: data.get('status'),
                   revision: a.revision,
+                  occurredAt: data.get('occurredAt') ? iso(data.get('occurredAt')) : undefined,
                   reopen: data.get('reopen') === 'on',
                   ...(!a.submittedAt && data.get('status') === 'applied'
                     ? {
@@ -134,7 +137,12 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                   </label>
                 </>
               )}
-              {['accepted', 'rejected', 'withdrawn'].includes(a.status) && (
+              {a.submittedAt && (
+                <Field label={t('Status date (defaults to now)')}>
+                  <input name="occurredAt" type="datetime-local" />
+                </Field>
+              )}
+              {['accepted', 'rejected', 'no_response', 'withdrawn'].includes(a.status) && (
                 <label className="check">
                   <input name="reopen" type="checkbox" />
                   {t('I confirm reopening this application')}
