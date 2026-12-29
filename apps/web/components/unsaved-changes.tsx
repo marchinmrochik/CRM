@@ -77,7 +77,7 @@ export function UnsavedChangesGuard() {
 /** Back and Forward change the address first, so a refused move is undone by moving back. */
 function watchHistory(confirmLeave: () => boolean) {
   const { navigation } = window as unknown as { navigation?: BrowserNavigation };
-  if (!navigation) return () => {};
+  if (!navigation) return watchLegacyHistory(confirmLeave);
   const read = () => ({ index: navigation.currentEntry?.index ?? 0, page: currentPage() });
   let shown = read();
   let returning = false;
@@ -103,5 +103,54 @@ function watchHistory(confirmLeave: () => boolean) {
   return () => {
     navigation.removeEventListener('currententrychange', change);
     removeEventListener('popstate', traverse);
+  };
+}
+
+// Store the position alongside Next's state for same-document history traversal.
+function watchLegacyHistory(confirmLeave: () => boolean) {
+  const push = history.pushState;
+  const replace = history.replaceState;
+  const marker = '__jobhuntPosition';
+  let index: number = history.state?.[marker] ?? 0;
+  let page = currentPage();
+  let returning = false;
+  const stamp = (data: unknown, position: number) => ({
+    ...(data && typeof data === 'object' ? data : {}),
+    [marker]: position,
+  });
+  replace.call(history, stamp(history.state, index), '');
+  const pushEntry: History['pushState'] = (data, title, url) => {
+    push.call(history, stamp(data, index + 1), title, url);
+    index++;
+    page = currentPage();
+  };
+  const replaceEntry: History['replaceState'] = (data, title, url) => {
+    replace.call(history, stamp(data, index), title, url);
+    page = currentPage();
+  };
+  history.pushState = pushEntry;
+  history.replaceState = replaceEntry;
+  const traverse = (event: PopStateEvent) => {
+    if (returning) {
+      returning = false;
+      event.stopImmediatePropagation();
+      return;
+    }
+    const next = currentPage();
+    const position = event.state?.[marker] ?? index - 1;
+    if (page !== next && !confirmLeave()) {
+      event.stopImmediatePropagation();
+      returning = true;
+      history.go(index - position || 1);
+      return;
+    }
+    index = position;
+    page = next;
+  };
+  addEventListener('popstate', traverse);
+  return () => {
+    removeEventListener('popstate', traverse);
+    if (history.pushState === pushEntry) history.pushState = push;
+    if (history.replaceState === replaceEntry) history.replaceState = replace;
   };
 }

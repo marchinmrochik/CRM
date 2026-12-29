@@ -5,10 +5,12 @@ import { api, type Company, type Vacancy } from '../../lib/api';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { Dialog, ErrorNotice, Field, Form } from '../../components/ui';
+import { useConfirmLeave } from '../../components/unsaved-changes';
 import { CompanyDialog } from './company-dialog';
 
 export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose: () => void }) {
   const { t, label } = useLocale();
+  const confirmLeave = useConfirmLeave();
   const refresh = useRefresh();
   const [addingCompany, setAddingCompany] = useState(false);
   const companies = useQuery({
@@ -18,7 +20,12 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
   const active = companies.data?.filter((company) => !company.archived);
   if (addingCompany) return <CompanyDialog onClose={() => setAddingCompany(false)} />;
   return (
-    <Dialog title={vacancy ? t('Edit vacancy') : t('Save vacancy')} onClose={onClose}>
+    <Dialog
+      title={vacancy ? t('Edit vacancy') : t('Save vacancy')}
+      onClose={() => {
+        if (confirmLeave()) onClose();
+      }}
+    >
       <ErrorNotice error={companies.error} />
       {companies.isPending && <p role="status">{t('Loading companies…')}</p>}
       {active && !active.length && (
@@ -31,6 +38,7 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
       )}
       {!!active?.length && (
         <Form
+          protectEdits
           onSubmit={(data) =>
             api(
               vacancy ? `vacancies/${vacancy.id}` : 'vacancies',

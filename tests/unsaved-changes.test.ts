@@ -145,3 +145,35 @@ describe('unsaved changes protection', () => {
     expect(answer).not.toHaveBeenCalled();
   });
 });
+
+it('restores cancelled history changes without the Navigation API and preserves router state', () => {
+  vi.stubGlobal('navigation', undefined);
+  const replace = history.replaceState.bind(history);
+  history.replaceState({ router: 'a' }, '', '/today');
+  render(page(true));
+  const older = history.state;
+  history.pushState({ router: 'b' }, '', '/resume/profile');
+  const editor = history.state;
+  history.pushState({ router: 'c' }, '', '/settings');
+  const newer = history.state;
+  expect(newer.router).toBe('c');
+  const move = (state: object) => {
+    replace(
+      state,
+      '',
+      state === older ? '/today' : state === newer ? '/settings' : '/resume/profile',
+    );
+    dispatchEvent(new PopStateEvent('popstate', { state }));
+  };
+  answer.mockReturnValue(true);
+  move(editor);
+  router.mockClear();
+  answer.mockReturnValue(false);
+  move(older);
+  expect(go).toHaveBeenLastCalledWith(1);
+  move(editor);
+  move(newer);
+  expect(go).toHaveBeenLastCalledWith(-1);
+  move(editor);
+  expect(router).not.toHaveBeenCalled();
+});

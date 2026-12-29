@@ -103,67 +103,77 @@ test('unknown addresses and records show a clear not-found page', async ({ page 
   await page.getByRole('link', { name: 'Go to Today' }).click();
   await expectPage(page, '/today', 'Today');
 });
-test('unsaved changes are kept unless the owner agrees to leave', async ({ page }) => {
-  let answer = false;
-  const questions: string[] = [];
-  page.on('dialog', async (dialog) => {
-    questions.push(dialog.type());
-    await (answer ? dialog.accept() : dialog.dismiss());
-  });
-  const phone = page.getByLabel('Phone');
-  const link = (name: string) => menu(page).getByRole('link', { name, exact: true });
-  const stays = async (type: string) => {
-    await expect.poll(() => questions.splice(0)).toEqual([type]);
-    await expect(page).toHaveURL('/resume/profile');
-    await expect(phone).toHaveValue('+000 unsaved');
-  };
-  await page.goto('/today');
-  await link('Resume').click();
-  await page.getByRole('link', { name: 'Profile', exact: true }).click();
-  await link('Settings').click();
-  await expectPage(page, '/settings', 'Settings');
-  await page.goBack();
-  await phone.fill('+000 unsaved');
+for (const fallback of [false, true]) {
+  test(
+    'unsaved changes are kept unless the owner agrees to leave ' +
+      (fallback ? 'without navigation API' : 'with navigation API'),
+    async ({ page }) => {
+      if (fallback)
+        await page.addInitScript(() => {
+          Object.defineProperty(window, 'navigation', { value: undefined, configurable: true });
+        });
+      let answer = false;
+      const questions: string[] = [];
+      page.on('dialog', async (dialog) => {
+        questions.push(dialog.type());
+        await (answer ? dialog.accept() : dialog.dismiss());
+      });
+      const phone = page.getByLabel('Phone');
+      const link = (name: string) => menu(page).getByRole('link', { name, exact: true });
+      const stays = async (type: string) => {
+        await expect.poll(() => questions.splice(0)).toEqual([type]);
+        await expect(page).toHaveURL('/resume/profile');
+        await expect(phone).toHaveValue('+000 unsaved');
+      };
+      await page.goto('/today');
+      await link('Resume').click();
+      await page.getByRole('link', { name: 'Profile', exact: true }).click();
+      await link('Settings').click();
+      await expectPage(page, '/settings', 'Settings');
+      await page.goBack();
+      await phone.fill('+000 unsaved');
 
-  await link('Today').click();
-  await stays('confirm');
-  await page.getByRole('link', { name: 'All resumes', exact: true }).click();
-  await stays('confirm');
-  await page.evaluate(() => history.back());
-  await stays('confirm');
-  await page.evaluate(() => history.forward());
-  await stays('confirm');
-  await page.evaluate(() => history.go(-2));
-  await stays('confirm');
-  await page.evaluate(() => location.reload());
-  await stays('beforeunload');
-  await page.close({ runBeforeUnload: true });
-  await stays('beforeunload');
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await stays('confirm');
+      await link('Today').click();
+      await stays('confirm');
+      await page.getByRole('link', { name: 'All resumes', exact: true }).click();
+      await stays('confirm');
+      await page.evaluate(() => history.back());
+      await stays('confirm');
+      await page.evaluate(() => history.forward());
+      await stays('confirm');
+      await page.evaluate(() => history.go(-2));
+      await stays('confirm');
+      await page.evaluate(() => location.reload());
+      await stays('beforeunload');
+      await page.close({ runBeforeUnload: true });
+      await stays('beforeunload');
+      await page.getByRole('button', { name: 'Sign out' }).click();
+      await stays('confirm');
 
-  answer = true;
-  await page.reload();
-  await expect(phone).not.toHaveValue('+000 unsaved');
-  expect(questions.splice(0)).toEqual(['beforeunload']);
-  await phone.fill('+000 unsaved');
-  answer = false;
-  await page.evaluate(() => history.back());
-  await stays('confirm');
-  answer = true;
-  await page.evaluate(() => history.back());
-  await expectPage(page, '/resume', 'Resume');
-  await expect.poll(() => questions.splice(0)).toEqual(['confirm']);
-  await page.goForward();
-  await expect(phone).not.toHaveValue('+000 unsaved');
-  await phone.fill('+000 unsaved');
-  await link('Preparation').click();
-  await expectPage(page, '/preparation', 'Preparation');
-  expect(questions.splice(0)).toEqual(['confirm']);
-  await page.goBack();
-  await expectPage(page, '/resume/profile', 'Profile', 'Resume');
-  expect(questions).toEqual([]);
-});
+      answer = true;
+      await page.reload();
+      await expect(phone).not.toHaveValue('+000 unsaved');
+      expect(questions.splice(0)).toEqual(['beforeunload']);
+      await phone.fill('+000 unsaved');
+      answer = false;
+      await page.evaluate(() => history.back());
+      await stays('confirm');
+      answer = true;
+      await page.evaluate(() => history.back());
+      await expectPage(page, '/resume', 'Resume');
+      await expect.poll(() => questions.splice(0)).toEqual(['confirm']);
+      await page.goForward();
+      await expect(phone).not.toHaveValue('+000 unsaved');
+      await phone.fill('+000 unsaved');
+      await link('Preparation').click();
+      await expectPage(page, '/preparation', 'Preparation');
+      expect(questions.splice(0)).toEqual(['confirm']);
+      await page.goBack();
+      await expectPage(page, '/resume/profile', 'Profile', 'Resume');
+      expect(questions).toEqual([]);
+    },
+  );
+}
 test('the menu works from the keyboard', async ({ page }) => {
   await page.goto('/today');
   await expectPage(page, '/today', 'Today');
@@ -204,3 +214,54 @@ test('all pages fit a phone and the menu stays within reach', async ({ page }) =
   await menu(page).getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('main').getByRole('button', { name: 'Sign out' })).toBeVisible();
 });
+
+for (const fallback of [false, true]) {
+  test(
+    'cancelled navigation keeps notes and vacancy edits ' +
+      (fallback ? 'without navigation API' : 'with navigation API'),
+    async ({ page }) => {
+      if (fallback)
+        await page.addInitScript(() =>
+          Object.defineProperty(window, 'navigation', { value: undefined, configurable: true }),
+        );
+      const title = 'History ' + randomUUID();
+      const { id } = await createApplication(page, title);
+      await page.goto('/applications');
+      await page.getByRole('link', { name: new RegExp(title) }).click();
+      const note = page.locator('textarea[name=content]');
+      await note.fill('Synthetic note');
+      const cancel = async (action: () => Promise<unknown>) => {
+        const question = page.waitForEvent('dialog', { timeout: 5000 });
+        const pending = action();
+        const dialog = await question;
+        expect(dialog.type()).toBe('confirm');
+        await dialog.dismiss();
+        await pending;
+      };
+      await cancel(() => page.evaluate(() => history.back()));
+      await expect(page).toHaveURL('/applications/' + id);
+      await expect(note).toHaveValue('Synthetic note');
+      await page.getByRole('button', { name: 'Add note', exact: true }).click();
+      await expect(note).toHaveValue('');
+      await page.goBack();
+      await expect(page).toHaveURL('/applications');
+      await page.getByRole('link', { name: 'Vacancies', exact: true }).click();
+      await page.getByRole('button', { name: 'Save vacancy', exact: true }).click();
+      const role = page.getByLabel('Role title');
+      await role.fill('Keep me');
+      if (fallback) await page.setViewportSize({ width: 390, height: 844 });
+      await expect(role).toBeInViewport();
+      await page.screenshot({
+        path: test.info().outputPath(fallback ? 'phone.png' : 'desktop.png'),
+      });
+      await cancel(() => page.keyboard.press('Escape'));
+      await expect(role).toHaveValue('Keep me');
+      await cancel(() => page.evaluate(() => history.back()));
+      await expect(page).toHaveURL('/applications/vacancies');
+      await expect(role).toHaveValue('Keep me');
+      page.once('dialog', (dialog) => dialog.accept());
+      await page.keyboard.press('Escape');
+      await expect(role).toBeHidden();
+    },
+  );
+}

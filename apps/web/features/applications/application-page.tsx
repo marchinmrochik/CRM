@@ -314,6 +314,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
               </div>
             ))}
             <Form
+              protectEdits
               submit={t('Add note')}
               onSubmit={(data) => api(`applications/${id}/notes`, { content: data.get('content') })}
               onDone={() => void refresh()}

@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { ApiError } from '../lib/api';
+import { useUnsavedChanges } from './unsaved-changes';
 import { useLocale } from './locale';
 
 export function Badge({ value }: { value: string }) {
@@ -91,7 +92,14 @@ export function Dialog({
     ref.current?.showModal();
   }, []);
   return (
-    <dialog ref={ref} onCancel={onClose} className="modal">
+    <dialog
+      ref={ref}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className="modal"
+    >
       <div className="modal-title">
         <h2>{title}</h2>
         <button className="icon-button" aria-label={t('Close dialog')} onClick={onClose}>
@@ -107,19 +115,25 @@ export function Form({
   onSubmit,
   submit = 'Save',
   onDone,
+  protectEdits = false,
   disabled = false,
 }: {
   children?: React.ReactNode;
   onSubmit: (data: FormData) => Promise<unknown>;
   submit?: string;
   onDone?: () => void;
+  protectEdits?: boolean;
   disabled?: boolean;
 }) {
   const { t } = useLocale();
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(protectEdits && dirty);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   return (
     <form
+      onChange={protectEdits ? () => setDirty(true) : undefined}
+      onReset={protectEdits ? () => setDirty(false) : undefined}
       onSubmit={async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
