@@ -7,6 +7,7 @@ import { BriefcaseBusiness, LogOut } from 'lucide-react';
 import { api, type Overview } from '../../lib/api';
 import { LanguagePicker, useLocale } from '../locale';
 import { appName } from '../page-header';
+import { QuickEntry } from '../../features/applications/quick-entry';
 import { ErrorNotice } from '../ui';
 import { activeLink, ariaCurrent, sections } from './navigation';
 import { Connecting, SignIn } from './sign-in';
@@ -85,6 +86,7 @@ function SignedIn({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
           )}
+          <QuickEntry />
           <LanguagePicker />
         </div>
         <main className="content" ref={main} tabIndex={-1}>

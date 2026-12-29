@@ -1,3 +1,4 @@
+import { quickInput, saveQuickEntry } from '../apps/api/src/quick-entry';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { Database } from '../apps/api/src/database';
@@ -216,4 +217,52 @@ it('keeps dated status changes and a correction without erasing the first event'
   ).toBe(when);
   expect(saved.status).toBe('interview');
   expect(saved.events.filter((e) => e.type === 'status_changed')).toHaveLength(4);
+});
+
+it('matches duplicate links and companies atomically, and rolls back invalid resumes', async () => {
+  const input = quickInput.parse({
+    company: 'Example Labs',
+    title: 'Platform Engineer',
+    description: 'Synthetic description',
+    url: 'https://example.com/jobs/45?utm_source=one&role=1',
+  });
+  await expect(
+    saveQuickEntry(db, owner, {
+      ...input,
+      submission: { submittedAt: new Date().toISOString(), resumeId: randomUUID() },
+    }),
+  ).rejects.toThrow('Resume not found');
+  expect(await db.company.count({ where: { ownerId: owner, name: input.company } })).toBe(0);
+  expect(await db.vacancy.count({ where: { ownerId: owner, title: input.title } })).toBe(0);
+  const parallel = await Promise.all([
+    saveQuickEntry(db, owner, input),
+    saveQuickEntry(db, owner, input),
+  ]);
+  expect(parallel.filter((r) => r.duplicate)).toHaveLength(1);
+  expect(
+    await saveQuickEntry(db, owner, {
+      ...input,
+      title: 'Another title',
+      company: 'Different',
+      url: 'https://example.com/jobs/45/?role=1&fbclid=ignored',
+    }),
+  ).toEqual({ duplicate: true });
+  const repeat = { ...input, company: 'example   labs', url: 'https://example.com/jobs/99' };
+  expect(await saveQuickEntry(db, owner, repeat)).toEqual({ duplicate: true });
+  const second = await saveQuickEntry(db, owner, {
+    ...repeat,
+    allowRepeat: true,
+    submission: { submittedAt: new Date().toISOString(), resumeId: null },
+  });
+  if (second.duplicate) throw Error('Override rejected');
+  const row = await crm.application(owner, second.id);
+  expect(row.status).toBe('applied');
+  expect(row.noResume).toBe(true);
+  expect(row.events.some((e) => e.type === 'status_changed')).toBe(true);
+  expect(row.vacancy.company.name).toBe(input.company);
+  expect(
+    await db.company.count({
+      where: { ownerId: owner, name: { contains: 'example', mode: 'insensitive' } },
+    }),
+  ).toBe(1);
 });

@@ -16,6 +16,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { quickInput, saveQuickEntry } from './quick-entry';
 import { CrmService, parse } from './crm.service';
 
 export const ownerId = 'local-owner';
@@ -90,6 +91,9 @@ export class CrmController {
   }
   @Get('applications') applications(@Query() query: Record<string, unknown>) {
     return this.crm.list(ownerId, query);
+  }
+  @Post('applications/quick') quickEntry(@Body() body: unknown) {
+    return saveQuickEntry(this.crm.db, ownerId, parse(quickInput, body));
   }
   @Post('applications') addApplication(@Body() body: unknown) {
     return this.crm.createApplication(ownerId, body);
