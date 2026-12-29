@@ -131,8 +131,13 @@ export interface Application {
   actions: Action[];
   interviews: Interview[];
 }
+export type ApplicationRow = Pick<
+  Application,
+  'id' | 'revision' | 'status' | 'submittedAt' | 'actions'
+> & { vacancy: { title: string; source: string; company: { name: string } } };
 export interface List {
-  items: Application[];
+  sources: string[];
+  items: ApplicationRow[];
   total: number;
   page: number;
   pageSize: number;

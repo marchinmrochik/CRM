@@ -1,6 +1,27 @@
 import type { Message } from './message';
 
 export const applications: Message[] = [
+  ['List view', 'Список', 'Список'],
+  ['Board view', 'Доска', 'Дошка'],
+  ['Sort by', 'Сортировка', 'Сортування'],
+  ['Newest first', 'Сначала новые', 'Спочатку нові'],
+  ['Oldest first', 'Сначала старые', 'Спочатку старі'],
+  ['Recently submitted', 'Недавно отправленные', 'Нещодавно надіслані'],
+  ['Reset filters', 'Сбросить фильтры', 'Скинути фільтри'],
+  [
+    'Drag a card or choose its next status from the menu. Confirm to move it.',
+    'Перетащите карточку или выберите статус в меню. Подтвердите перемещение.',
+    'Перетягніть картку або виберіть статус у меню. Підтвердьте переміщення.',
+  ],
+  ['Move {title}', 'Переместить «{title}»', 'Перемістити «{title}»'],
+  ['Move to…', 'Переместить в…', 'Перемістити в…'],
+  ['Confirm move', 'Подтвердить перемещение', 'Підтвердити переміщення'],
+  [
+    '{title} moved to {status}.',
+    '«{title}» перемещено в «{status}».',
+    '«{title}» переміщено в «{status}».',
+  ],
+
   ['Status correction', 'Исправление статуса', 'Виправлення статусу'],
   [
     'Correct the last status and exclude it from statistics',

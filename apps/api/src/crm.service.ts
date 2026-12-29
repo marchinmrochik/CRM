@@ -10,6 +10,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import type { Prisma } from './generated/prisma/client';
 import { Database } from './database';
 import { applicationDetails } from './application-details';
 import { statuses, companyInput, vacancyInput, transitionInput, transitionProblem } from './domain';
@@ -263,42 +264,91 @@ export class CrmService {
     });
   }
   async list(ownerId: string, query: Record<string, unknown>) {
+    const day = z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine((s) => Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s));
     const filter = parse(
-      z.object({
-        q: z.string().max(200).default(''),
-        status: z.enum(['', ...statuses]).default(''),
-        page: z.coerce.number().int().min(1).default(1),
-      }),
+      z
+        .object({
+          q: z.string().max(200).default(''),
+          status: z.enum(['', ...statuses]).default(''),
+          page: z.coerce.number().int().min(1).max(1000000).default(1),
+          view: z.enum(['list', 'board']).default('list'),
+          sort: z.enum(['newest', 'oldest', 'submitted', 'company']).default('newest'),
+          source: z.string().max(100).optional(),
+          resume: z.union([z.uuid(), z.literal('none')]).optional(),
+          from: day.optional(),
+          to: day.optional(),
+        })
+        .strict(),
       query,
     );
-    const where = {
+    if (filter.from && filter.to && filter.from > filter.to)
+      throw new BadRequestException('End date must not precede start date.');
+    const pageSize = filter.view === 'board' ? 500 : 20;
+    const where: Prisma.ApplicationWhereInput = {
       ownerId,
-      ...(filter.status ? { status: filter.status } : {}),
-      ...(filter.q
+      status: filter.status || undefined,
+      ...(filter.resume === 'none' ? { noResume: true } : { resumeId: filter.resume }),
+      ...(filter.from || filter.to
         ? {
-            vacancy: {
-              OR: [
-                { title: { contains: filter.q, mode: 'insensitive' as const } },
-                { company: { name: { contains: filter.q, mode: 'insensitive' as const } } },
-              ],
+            submittedAt: {
+              gte: filter.from ? new Date(filter.from) : undefined,
+              lt: filter.to ? new Date(Date.parse(filter.to) + 86400000) : undefined,
             },
           }
         : {}),
+      vacancy: {
+        ownerId,
+        source: filter.source,
+        ...(filter.q
+          ? {
+              OR: [
+                { title: { contains: filter.q, mode: 'insensitive' } },
+                { company: { name: { contains: filter.q, mode: 'insensitive' } } },
+              ],
+            }
+          : {}),
+      },
     };
-    const [items, total] = await this.db.$transaction([
-      this.db.application.findMany({
-        where,
-        include: {
-          vacancy: { include: { company: true } },
-          actions: { where: { completedAt: null }, orderBy: { dueAt: 'asc' }, take: 1 },
-        },
-        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-        skip: (filter.page - 1) * 20,
-        take: 20,
-      }),
-      this.db.application.count({ where }),
-    ]);
-    return { items, total, page: filter.page, pageSize: 20 };
+    const order: Prisma.ApplicationOrderByWithRelationInput =
+      filter.sort === 'submitted'
+        ? { submittedAt: { sort: 'desc', nulls: 'last' } }
+        : filter.sort === 'company'
+          ? { vacancy: { company: { name: 'asc' } } }
+          : { createdAt: filter.sort === 'oldest' ? 'asc' : 'desc' };
+    const [items, total, sources] = await this.db.$transaction(
+      [
+        this.db.application.findMany({
+          where,
+          select: {
+            id: true,
+            status: true,
+            revision: true,
+            submittedAt: true,
+            vacancy: { select: { title: true, source: true, company: { select: { name: true } } } },
+            actions: {
+              where: { completedAt: null },
+              orderBy: { dueAt: 'asc' },
+              take: 1,
+              select: { id: true, title: true, dueAt: true },
+            },
+          },
+          orderBy: [order, { id: 'asc' }],
+          skip: (filter.page - 1) * pageSize,
+          take: pageSize,
+        }),
+        this.db.application.count({ where }),
+        this.db.vacancy.groupBy({
+          by: ['source'],
+          where: { ownerId, applications: { some: { ownerId } } },
+          orderBy: { source: 'asc' },
+        }),
+      ],
+      { isolationLevel: 'RepeatableRead' },
+    );
+    return { items, total, page: filter.page, pageSize, sources: sources.map((v) => v.source) };
   }
   async addNote(ownerId: string, id: string, body: unknown) {
     await this.application(ownerId, id);

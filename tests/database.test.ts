@@ -370,3 +370,57 @@ it('prevents stale edits, cross-owner deletion and loss of shared submission evi
     await db.resumeArtifact.deleteMany({ where: { ownerId: owner, id: artifact.id } });
   }
 });
+
+it('filters, sorts and bounds 500 lightweight cards without returning descriptions', async () => {
+  const team = 'board-' + randomUUID();
+  const company = await crm.saveCompany(team, { name: 'Synthetic Board' });
+  try {
+    const v = await crm.saveVacancy(team, {
+      companyId: company.id,
+      title: 'Board Engineer',
+      source: 'Example',
+      description: 'x'.repeat(60000),
+    });
+    const day = Date.UTC(2026, 0, 1);
+    await db.application.createMany({
+      data: Array.from({ length: 500 }, (_, i) => ({
+        ownerId: team,
+        vacancyId: v.id,
+        vacancySnapshot: { title: 'Board Engineer' },
+        status: 'applied' as const,
+        submittedAt: new Date(day + i * 86400000),
+        noResume: true,
+      })),
+    });
+    const start = performance.now();
+    const board = await crm.list(team, { view: 'board', q: 'board', sort: 'submitted' });
+    expect(performance.now() - start).toBeLessThan(5000);
+    expect(board.items).toHaveLength(500);
+    expect(board.items[0].submittedAt?.getTime()).toBe(day + 499 * 86400000);
+    expect(board.items[0].vacancy).not.toHaveProperty('description');
+    expect(board.sources).toEqual(['Example']);
+    expect(JSON.stringify(board).length).toBeLessThan(250000);
+    expect(
+      (
+        await crm.list(team, {
+          source: 'Example',
+          from: '2026-01-01',
+          to: '2026-01-31',
+          resume: 'none',
+          sort: 'company',
+        })
+      ).total,
+    ).toBe(31);
+    expect((await crm.list(team, { source: 'Different' })).total).toBe(0);
+    expect((await crm.list(team, { resume: randomUUID() })).total).toBe(0);
+    expect((await crm.list(team, { page: 25, sort: 'oldest' })).items).toHaveLength(20);
+    await expect(crm.list(team, { from: '2026-01-02', to: '2026-01-01' })).rejects.toThrow(
+      'End date',
+    );
+    await expect(crm.list(team, { from: '2026-02-30' })).rejects.toThrow();
+  } finally {
+    await db.application.deleteMany({ where: { ownerId: team } });
+    await db.vacancy.deleteMany({ where: { ownerId: team } });
+    await db.company.deleteMany({ where: { ownerId: team } });
+  }
+});

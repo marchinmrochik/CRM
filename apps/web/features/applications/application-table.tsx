@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
-import type { Application } from '../../lib/api';
+import type { ApplicationRow } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Badge, Empty } from '../../components/ui';
 import './applications.css';
 
-export function ApplicationTable({ data }: { data: Application[] }) {
+export function ApplicationTable({ data }: { data: ApplicationRow[] }) {
   const { t, date, known } = useLocale();
   if (!data.length)
     return (
