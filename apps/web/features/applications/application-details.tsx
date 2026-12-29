@@ -12,6 +12,21 @@ export function ApplicationDetails({ application: a }: { application: Applicatio
   return (
     <section className="panel">
       <h2>{t('Application details')}</h2>
+      {a.vacancySnapshot.level && (
+        <p>
+          {t('Job level')}: {a.vacancySnapshot.level}
+        </p>
+      )}
+      {a.vacancySnapshot.stack && (
+        <p>
+          {t('Technology stack')}: {a.vacancySnapshot.stack}
+        </p>
+      )}
+      {a.vacancySnapshot.stopConditions && (
+        <p>
+          {t('Mandatory conditions')}: {a.vacancySnapshot.stopConditions}
+        </p>
+      )}
       <p>
         {a.location === 'Unknown' ? label('unknown') : a.location} ·{' '}
         {label(a.workMode ?? 'unknown')}
@@ -99,7 +114,7 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
         </Field>
         <Field label={t('Work mode')}>
           <select name="workMode" defaultValue={a.workMode ?? 'remote'}>
-            {['remote', 'office', 'hybrid'].map((mode) => (
+            {['unknown', 'remote', 'office', 'hybrid'].map((mode) => (
               <option value={mode} key={mode}>
                 {label(mode)}
               </option>

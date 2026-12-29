@@ -22,7 +22,7 @@ export const applicationDetails = z
   .object({
     revision: z.number().int().nonnegative(),
     location: z.string().trim().max(5000),
-    workMode: z.enum(['remote', 'hybrid', 'office']),
+    workMode: z.enum(['unknown', 'remote', 'hybrid', 'office']),
     url: link,
     salary: salaryInput.nullable(),
     contacts: z

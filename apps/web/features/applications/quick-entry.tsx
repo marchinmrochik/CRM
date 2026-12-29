@@ -9,21 +9,18 @@ import { useRefresh } from '../../components/actions';
 import { Dialog, ErrorNotice, Field } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
 
-const empty = {
-  title: '',
-  company: '',
-  description: '',
-  url: '',
-  applied: false,
-  date: '',
-  resume: '',
-};
+import {
+  initialDraft as empty,
+  manualEdit,
+  optionalFields,
+  VacancySuggestions,
+} from './vacancy-suggestions';
 const now = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 type Result = { duplicate: true } | { duplicate: false; id: string };
 
 export function QuickEntry() {
-  const { t } = useLocale();
+  const { t, label } = useLocale();
   const refresh = useRefresh();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(empty);
@@ -31,9 +28,9 @@ export function QuickEntry() {
   const [duplicate, setDuplicate] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
-  const dirty = Object.keys(empty).some(
-    (k) => draft[k as keyof typeof empty] !== empty[k as keyof typeof empty],
-  );
+  const dirty = Object.keys(empty)
+    .filter((key) => !['targetId', 'started', 'lastRun', 'suggested', 'manual'].includes(key))
+    .some((k) => draft[k as keyof typeof empty] !== empty[k as keyof typeof empty]);
   useUnsavedChanges(dirty);
   const resumes = useQuery({
     queryKey: ['resumes'],
@@ -41,10 +38,20 @@ export function QuickEntry() {
     enabled: open && draft.applied,
   });
   const change = (values: Partial<typeof empty>) => {
-    setDraft((old) => ({ ...old, ...values }));
+    const targetId =
+      values.description !== undefined && draft.started ? crypto.randomUUID() : draft.targetId;
+    setDraft((old) => manualEdit(old, values, targetId));
     setDuplicate(false);
     setError(null);
   };
+  const caption = (name: string, text: string) =>
+    t(text) + (draft.suggested.has(name) ? ' · ' + t('Suggested by AI') : '');
+  const input = (key: keyof typeof optionalFields) => ({
+    name: key,
+    value: draft[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      change({ [key]: e.target.value }),
+  });
   const save = async () => {
     if (busy) return;
     setBusy(true);
@@ -56,6 +63,14 @@ export function QuickEntry() {
         company,
         url,
         description,
+        location: draft.location.trim() || 'Unknown',
+        stack: draft.stack,
+        level: draft.level,
+        workMode: draft.workMode,
+        stopConditions: draft.stopConditions,
+        salary: draft.amount
+          ? { amount: draft.amount, currency: draft.currency, period: draft.period }
+          : null,
         allowRepeat: duplicate,
         submission: applied
           ? {
@@ -85,7 +100,10 @@ export function QuickEntry() {
         className="button primary quick-entry"
         aria-label={t('Quick add')}
         title={t('Quick add')}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (!draft.targetId) setDraft({ ...draft, targetId: crypto.randomUUID() });
+          setOpen(true);
+        }}
       >
         <Plus size={18} aria-hidden="true" />
         <span>{t('Quick add')}</span>
@@ -140,8 +158,9 @@ export function QuickEntry() {
                     onChange={(e) => change({ description: e.target.value })}
                   />
                 </Field>
+                <VacancySuggestions draft={draft} update={setDraft} />
                 <div className="form-row">
-                  <Field label={t('Role title')}>
+                  <Field label={caption('title', 'Role title')}>
                     <input
                       name="title"
                       required
@@ -150,7 +169,7 @@ export function QuickEntry() {
                       onChange={(e) => change({ title: e.target.value })}
                     />
                   </Field>
-                  <Field label={t('Company name')}>
+                  <Field label={caption('company', 'Company name')}>
                     <input
                       name="company"
                       required
@@ -160,6 +179,68 @@ export function QuickEntry() {
                     />
                   </Field>
                 </div>
+                <details
+                  open={
+                    !!draft.lastRun || Object.keys(optionalFields).some((k) => draft.manual.has(k))
+                  }
+                >
+                  <summary>{t('Vacancy details')}</summary>
+                  <div className="form-row">
+                    <Field label={caption('location', 'Location / region')}>
+                      <input {...input('location')} maxLength={5000} />
+                    </Field>
+                    <Field label={caption('workMode', 'Work mode')}>
+                      <select {...input('workMode')}>
+                        {['unknown', 'remote', 'hybrid', 'office'].map((key) => (
+                          <option key={key} value={key}>
+                            {label(key)}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  </div>
+                  <div className="form-row">
+                    <Field label={caption('level', 'Job level')}>
+                      <input {...input('level')} maxLength={200} />
+                    </Field>
+                    <Field label={caption('stack', 'Technology stack')}>
+                      <input {...input('stack')} maxLength={10000} />
+                    </Field>
+                  </div>
+                  <Field label={caption('stopConditions', 'Mandatory conditions')}>
+                    <textarea {...input('stopConditions')} maxLength={10000} rows={2} />
+                  </Field>
+                  <Field label={caption('amount', 'Salary amount')}>
+                    <input
+                      {...input('amount')}
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      max="999999999999.99"
+                      required={!!(draft.currency || draft.period)}
+                    />
+                  </Field>
+                  <div className="form-row">
+                    <Field label={caption('currency', 'Currency code')}>
+                      <input
+                        {...input('currency')}
+                        maxLength={3}
+                        pattern="[A-Za-z]{3}"
+                        required={!!draft.amount}
+                      />
+                    </Field>
+                    <Field label={caption('period', 'Pay period')}>
+                      <select {...input('period')} required={!!draft.amount}>
+                        <option value="">—</option>
+                        {['hour', 'day', 'week', 'month', 'year'].map((key) => (
+                          <option key={key} value={key}>
+                            {label(key)}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  </div>
+                </details>
                 <label className="check">
                   <input
                     type="checkbox"
@@ -214,7 +295,9 @@ export function QuickEntry() {
                       className="button"
                       onClick={() => {
                         if (confirm(t('Discard this draft?'))) {
-                          change(empty);
+                          setDraft(empty);
+                          setDuplicate(false);
+                          setError(null);
                           setOpen(false);
                         }
                       }}

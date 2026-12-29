@@ -77,7 +77,7 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
           <div className="form-row">
             <Field label={t('Work mode')}>
               <select name="workMode" defaultValue={vacancy?.workMode ?? 'remote'}>
-                {['remote', 'hybrid', 'office'].map((value) => (
+                {['unknown', 'remote', 'hybrid', 'office'].map((value) => (
                   <option key={value} value={value}>
                     {label(value)}
                   </option>

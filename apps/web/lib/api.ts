@@ -103,7 +103,15 @@ export interface Application {
   createdAt: string;
   submittedAt?: string;
   vacancy: Vacancy;
-  vacancySnapshot: { title: string; company: string; description: string; url?: string };
+  vacancySnapshot: {
+    stack?: string;
+    level?: string;
+    stopConditions?: string;
+    title: string;
+    company: string;
+    description: string;
+    url?: string;
+  };
   resume?: Resume;
   noResume: boolean;
   events: {

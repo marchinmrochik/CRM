@@ -1,3 +1,4 @@
+import { salaryInput } from './application-details';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import type { Database } from './database';
@@ -8,6 +9,11 @@ export const quickInput = vacancyInput
   .extend({
     company: companyInput.shape.name,
     url: z.url({ protocol: /^https?$/ }).max(2048),
+    stack: z.string().trim().max(10000).default(''),
+    level: z.string().trim().max(200).default(''),
+    stopConditions: z.string().trim().max(10000).default(''),
+    salary: salaryInput.nullable().default(null),
+    workMode: z.enum(['unknown', 'remote', 'office', 'hybrid']).default('unknown'),
     allowRepeat: z.boolean().default(false),
     submission: z
       .object({ submittedAt: z.iso.datetime(), resumeId: z.uuid().nullable() })
@@ -31,7 +37,8 @@ export function vacancyKey(value: string) {
 const normal = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typeof quickInput>) {
-  const { company, allowRepeat, submission, ...fields } = input;
+  const { company, allowRepeat, submission, salary, stack, level, stopConditions, ...fields } =
+    input;
   const submittedAt = submission ? new Date(submission.submittedAt) : null;
   if (submittedAt && submittedAt.getTime() > Date.now() + 60_000)
     throw new BadRequestException('Submission cannot be in the future.');
@@ -94,7 +101,16 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
       data: {
         ownerId,
         vacancyId: vacancy.id,
-        vacancySnapshot: { ...fields, company: existing?.name ?? company },
+        salaryAmount: salary?.amount,
+        salaryCurrency: salary?.currency,
+        salaryPeriod: salary?.period,
+        vacancySnapshot: {
+          ...fields,
+          stack,
+          level,
+          stopConditions,
+          company: existing?.name ?? company,
+        },
         url: fields.url,
         location: fields.location,
         workMode: fields.workMode,

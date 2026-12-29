@@ -34,6 +34,7 @@ export interface OperationsSummary {
 }
 export const operationTitles: Record<string, string> = {
   pdf_publish: 'PDF publication',
+  'vacancy.parse': 'Vacancy extraction',
   'resume.analyze': 'Resume analysis',
   diagnostic: 'Test task',
 };
