@@ -51,14 +51,9 @@ All services listen on `127.0.0.1` only.
 ## Checks
 
 ```powershell
-node scripts/check-secrets.mjs --all
-pnpm lint
-pnpm typecheck
-pnpm build
 docker compose --profile app build api web   # images for the test database and browser tests
-pnpm test:coverage
-pnpm test:e2e
-pnpm audit
+pnpm verify      # private data, lint, types, build, tests with coverage, vulnerabilities
+pnpm test:e2e    # browser scenarios
 ```
 
 Tests use disposable databases and synthetic data. See [tests](tests/README.md).
