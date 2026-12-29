@@ -33,6 +33,7 @@ export const transitionInput = z.object({
   submittedAt: z.iso.datetime().optional(),
   resumeId: z.uuid().optional(),
   noResume: z.boolean().default(false),
+  correct: z.boolean().default(false),
   reopen: z.boolean().default(false),
 });
 export function transitionProblem(

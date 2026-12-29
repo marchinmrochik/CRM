@@ -209,6 +209,16 @@ export class CrmService {
           : data.occurredAt
             ? new Date(data.occurredAt)
             : new Date();
+      let corrects: string | undefined;
+      if (data.correct) {
+        const latest = await tx.applicationEvent.findFirst({
+          where: { applicationId: id, application: { ownerId }, type: 'status_changed' },
+          orderBy: [{ recordedAt: 'desc' }, { occurredAt: 'desc' }, { id: 'desc' }],
+        });
+        if (!latest || !row.submittedAt || row.status === 'applied' || data.status === 'accepted')
+          throw new BadRequestException('This status cannot replace the previous one.');
+        corrects = latest.id;
+      }
       if (data.occurredAt) {
         const last = await tx.applicationEvent.findFirst({
           where: { applicationId: id, application: { ownerId }, type: 'status_changed' },
@@ -241,7 +251,12 @@ export class CrmService {
           label: `${row.status} → ${data.status}`,
           actor: ownerId,
           occurredAt,
-          metadata: { from: row.status, to: data.status, reopened: data.reopen },
+          metadata: {
+            from: row.status,
+            to: data.status,
+            reopened: data.reopen,
+            ...(corrects ? { corrects } : {}),
+          },
         },
       });
       return tx.application.findUniqueOrThrow({ where: { id, ownerId } });

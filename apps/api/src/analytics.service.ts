@@ -66,6 +66,7 @@ export class AnalyticsService {
               id: e.id,
               type: e.type,
               occurredAt: e.occurredAt.toISOString(),
+              recordedAt: e.recordedAt.toISOString(),
               metadata: metadata(e.metadata),
             })),
             interviews: a.interviews.map((i) => ({ id: i.id, type: i.type })),

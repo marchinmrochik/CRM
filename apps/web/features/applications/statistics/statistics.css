@@ -30,19 +30,28 @@
   color: var(--muted);
   text-align: left;
 }
-.analytics-bar {
-  display: block;
-  max-width: 140px;
-  height: 5px;
-  margin-bottom: 6px;
-  border-radius: 4px;
-  background: var(--line);
-  overflow: hidden;
+.analytics-workspace .stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
 }
-.analytics-bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
+.analytics-workspace .stat-card .text-button {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  text-align: left;
+}
+.analytics-workspace .stat-card strong {
+  font-size: clamp(21px, 2vw, 28px);
+  overflow-wrap: anywhere;
+}
+.analytics-workspace .item-row .text-button {
+  min-width: 36px;
+  min-height: 36px;
+  font-weight: 600;
 }
 .analytics-workspace .cards-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));

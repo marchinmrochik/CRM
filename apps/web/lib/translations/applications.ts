@@ -1,6 +1,36 @@
 import type { Message } from './message';
 
 export const applications: Message[] = [
+  ['Status correction', 'Исправление статуса', 'Виправлення статусу'],
+  [
+    'Correct the last status and exclude it from statistics',
+    'Исправить последний статус и исключить его из статистики',
+    'Виправити останній статус і виключити його зі статистики',
+  ],
+  [
+    'This status cannot replace the previous one.',
+    'Этот статус не может заменить предыдущий.',
+    'Цей статус не може замінити попередній.',
+  ],
+  ['Applications by week', 'Отклики по неделям', 'Відгуки за тижнями'],
+  [
+    'Weeks with submissions, starting Monday (UTC).',
+    'Недели с откликами, с понедельника (UTC).',
+    'Тижні з відгуками, з понеділка (UTC).',
+  ],
+  [
+    'Counts only below five submissions.',
+    'Если откликов меньше пяти, проценты скрыты.',
+    'Якщо відгуків менше п’яти, відсотки приховано.',
+  ],
+  ['Show more applications', 'Показать ещё отклики', 'Показати більше відгуків'],
+  ['No matching applications.', 'Подходящих откликов нет.', 'Відповідних відгуків немає.'],
+  [
+    'Status history counts each application once per stage. Rejections count as answers. Skipped interviews are not inferred. Select a number to see the applications.',
+    'Каждый отклик учитывается один раз на этапе. Отказ считается ответом. Пропущенные интервью не добавляются. Нажмите на число, чтобы увидеть отклики.',
+    'Кожен відгук враховується один раз на етапі. Відмова є відповіддю. Пропущені співбесіди не додаються. Натисніть число, щоб побачити відгуки.',
+  ],
+
   ['Check for a response', 'Проверить, пришёл ли ответ', 'Перевірити, чи надійшла відповідь'],
   ['Mark as no response', 'Отметить «Нет ответа»', 'Позначити «Немає відповіді»'],
   [

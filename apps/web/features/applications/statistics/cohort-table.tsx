@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import type { AnalyticsReport, Milestone } from '@jobhunt/analytics';
+import type { AnalyticsReport } from '@jobhunt/analytics';
 import { useLocale } from '../../../components/locale';
-import { milestoneTitles } from '../milestones';
+import { stageTitle } from './stage-titles';
 
 export function CohortTable({ report }: { report: AnalyticsReport }) {
   const { t, date, label } = useLocale();
@@ -46,7 +46,7 @@ export function CohortTable({ report }: { report: AnalyticsReport }) {
                 <td>{label(app.status)}</td>
                 <td>
                   {Object.keys(app.evidence.milestones)
-                    .map((k) => t(milestoneTitles[k as Milestone]))
+                    .map((k) => t(stageTitle[k as keyof typeof stageTitle]))
                     .join(' · ') || '—'}
                 </td>
                 <td>

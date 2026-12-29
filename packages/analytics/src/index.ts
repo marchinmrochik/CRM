@@ -10,6 +10,7 @@ export type EvidenceEvent = {
   id: string;
   type: string;
   occurredAt: string;
+  recordedAt?: string;
   metadata: Record<string, unknown>;
 };
 export type AnalyticsApplication = {
@@ -78,6 +79,60 @@ export function evidence(application: AnalyticsApplication, asOf: string): Evide
     ),
   };
 }
+const stagesFromStatus = ['recruiter_response', 'interview', 'offer'] as const;
+export function statusEvidence(application: AnalyticsApplication, asOf: string): Evidence {
+  const start = time(application.submittedAt!),
+    end = time(asOf);
+  const changes = application.events.filter(
+    (e) => e.type === 'status_changed' && (!e.recordedAt || time(e.recordedAt) <= end),
+  );
+  const replaced = new Set(
+    changes
+      .filter(
+        (e) =>
+          time(e.occurredAt) >= start &&
+          time(e.occurredAt) <= end &&
+          typeof e.metadata.corrects === 'string',
+      )
+      .map((e) => e.metadata.corrects),
+  );
+  const milestones: Evidence['milestones'] = {};
+  let invalid = 0,
+    reopened = false;
+  for (const event of changes) {
+    if (replaced.has(event.id)) continue;
+    const at = time(event.occurredAt);
+    if (!Number.isFinite(at) || at < start || at > end) {
+      invalid++;
+      continue;
+    }
+    const status = String(event.metadata.to);
+    if (event.metadata.reopened === true) reopened = true;
+    const record = (stage: Milestone) => {
+      if (!milestones[stage] || time(milestones[stage]!) > at) milestones[stage] = event.occurredAt;
+    };
+    if (
+      [
+        'responded',
+        'in_progress',
+        'interview',
+        'offer',
+        'offer_received',
+        'accepted',
+        'rejected',
+      ].includes(status)
+    )
+      record('recruiter_response');
+    if (status === 'interview') record('interview');
+    if (['offer', 'offer_received', 'accepted'].includes(status)) record('offer');
+  }
+  return { milestones, invalid, reopened };
+}
+function weekStart(iso: string) {
+  const date = new Date(iso);
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+  return date.toISOString().slice(0, 10);
+}
 const pct = (count: number, denominator: number) =>
   denominator ? Math.round((count / denominator) * 1000) / 10 : null;
 const median = (values: number[]) => {
@@ -87,9 +142,9 @@ const median = (values: number[]) => {
 };
 type Observed = AnalyticsApplication & { evidence: Evidence };
 function metrics(rows: Observed[], asOf: string) {
-  const stages = milestoneKinds.map((kind, index) => {
+  const stages = stagesFromStatus.map((kind, index) => {
     const count = rows.filter((r) => r.evidence.milestones[kind]).length;
-    const previous = index ? milestoneKinds[index - 1] : null;
+    const previous = index ? stagesFromStatus[index - 1] : null;
     const denominator = previous
       ? rows.filter((r) => r.evidence.milestones[previous]).length
       : rows.length;
@@ -105,11 +160,13 @@ function metrics(rows: Observed[], asOf: string) {
       missingEarlierEvidence: rows.filter(
         (r) =>
           !r.evidence.milestones[kind] &&
-          milestoneKinds.slice(index + 1).some((k) => r.evidence.milestones[k]),
+          stagesFromStatus.slice(index + 1).some((k) => r.evidence.milestones[k]),
       ).length,
     };
   });
-  const unresolved = rows.filter((r) => !['accepted', 'rejected', 'withdrawn'].includes(r.status));
+  const unresolved = rows.filter(
+    (r) => !['accepted', 'rejected', 'withdrawn', 'no_response'].includes(r.status),
+  );
   const delays = rows
     .flatMap((r) =>
       r.evidence.milestones.recruiter_response
@@ -119,6 +176,21 @@ function metrics(rows: Observed[], asOf: string) {
     .sort((a, b) => a - b);
   const age = (r: Observed) => (time(asOf) - time(r.submittedAt!)) / 86400000;
   return {
+    ids: {
+      all: rows.map((r) => r.id),
+      recruiter_response: rows
+        .filter((r) => r.evidence.milestones.recruiter_response)
+        .map((r) => r.id),
+      interview: rows.filter((r) => r.evidence.milestones.interview).map((r) => r.id),
+      offer: rows.filter((r) => r.evidence.milestones.offer).map((r) => r.id),
+      unresolved: unresolved.map((r) => r.id),
+      unanswered: rows.filter((r) => !r.evidence.milestones.recruiter_response).map((r) => r.id),
+      accepted: rows.filter((r) => r.status === 'accepted').map((r) => r.id),
+      rejected: rows.filter((r) => r.status === 'rejected').map((r) => r.id),
+      withdrawn: rows.filter((r) => r.status === 'withdrawn').map((r) => r.id),
+      no_response: rows.filter((r) => r.status === 'no_response').map((r) => r.id),
+      reopened: rows.filter((r) => r.evidence.reopened).map((r) => r.id),
+    },
     submitted: rows.length,
     stages,
     unresolved: unresolved.length,
@@ -160,10 +232,16 @@ export function buildReport(
         (!filters.source || r.source === filters.source) &&
         (!filters.resumeKey || r.resumeKey === filters.resumeKey),
     )
-    .map((r) => ({ ...r, evidence: evidence(r, asOf) }));
-  const group = (key: 'source' | 'resumeKey') =>
-    [...new Set(rows.map((r) => r[key]))].sort().map((value) => {
-      const members = rows.filter((r) => r[key] === value);
+    .map((r) => ({ ...r, evidence: statusEvidence(r, asOf) }));
+  const group = (key: 'source' | 'resumeKey') => {
+    const groups = new Map<string, Observed[]>();
+    for (const row of rows) {
+      const members = groups.get(row[key]) ?? [];
+      members.push(row);
+      groups.set(row[key], members);
+    }
+    return [...groups.keys()].sort().map((value) => {
+      const members = groups.get(value)!;
       return {
         key: value,
         label: key === 'source' ? value : members[0].resumeLabel,
@@ -171,8 +249,18 @@ export function buildReport(
         ...metrics(members, asOf),
       };
     });
+  };
+  const weeks = new Map<string, string[]>();
+  for (const row of rows) {
+    const key = weekStart(row.submittedAt!);
+    const ids = weeks.get(key) ?? [];
+    ids.push(row.id);
+    weeks.set(key, ids);
+  }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    weekly: [...weeks.keys()].sort().map((week) => ({ week, ids: weeks.get(week)! })),
+    members: rows.map(({ id, title, company }) => ({ id, title, company })),
     asOf,
     filters,
     ...metrics(rows, asOf),
@@ -192,7 +280,10 @@ export function buildReport(
       .map(({ events: _events, interviews: _interviews, ...row }) => {
         void _events;
         void _interviews;
-        return row;
+        return {
+          ...row,
+          legacyEvidence: evidence({ ...row, events: _events, interviews: _interviews }, asOf),
+        };
       }),
     detailLimit: 50,
   };

@@ -1,7 +1,8 @@
 'use client';
 import type { AnalyticsReport } from '@jobhunt/analytics';
 import { useLocale } from '../../../components/locale';
-import { formatDuration, formatPercent } from './format';
+import { Metric, StageMetrics } from './metric';
+import { formatDuration } from './format';
 
 export function ComparisonTable({
   groups,
@@ -56,19 +57,22 @@ export function ComparisonTable({
                     <small className="analytics-caution">{t('Small sample')}</small>
                   )}
                 </th>
-                <td>{group.submitted}</td>
-                {['recruiter_response', 'interview', 'offer'].map((k) => {
-                  const stage = group.stages.find((s) => s.kind === k)!;
-                  return (
-                    <td key={k}>
-                      {stage.count}/{group.submitted} · {formatPercent(stage.percent)}
-                    </td>
-                  );
-                })}
-                <td>{group.unresolved}</td>
                 <td>
-                  {formatDuration(t, group.responseTime.medianHours)}{' '}
-                  <small>n={group.responseTime.sample}</small>
+                  <Metric title={t('Submitted')} ids={group.ids.all} />
+                </td>
+                <StageMetrics group={group} />
+                <td>
+                  <Metric title={t('Unresolved')} ids={group.ids.unresolved} />
+                </td>
+                <td>
+                  {group.responseTime.sample ? (
+                    <Metric title={t('Median response')} ids={group.ids.recruiter_response}>
+                      {formatDuration(t, group.responseTime.medianHours)} · n=
+                      {group.responseTime.sample}
+                    </Metric>
+                  ) : (
+                    '—'
+                  )}
                 </td>
               </tr>
             ))}

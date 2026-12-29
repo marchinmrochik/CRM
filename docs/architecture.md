@@ -35,6 +35,14 @@ Companies and vacancies have independent revisions. Notes, actions, interviews a
 
 Deleting an application removes its dependent history, notes, actions, contacts and interviews by foreign key cascade. The runtime role cannot remove individual events. Deleting individual activities preserves their historical events. A referenced company or vacancy cannot be deleted. Resume artifacts and versions live independently and are never removed by application deletion. Editable application fields are separate from the original vacancy snapshot.
 
+## Application statistics
+
+The submission cohort includes submitted applications through the report time. Filters use inclusive UTC days, captured vacancy sources and the actual submitted resume artifact. Weeks start on Monday UTC. Only weeks with submissions appear.
+
+Each application contributes at most once per stage. Responded, interview, offer, accepted and rejected are answers. Legacy in_progress and offer_received map to responded and offer. Interview requires its own status. Offer or accepted counts as an offer. No response, withdrawn and applied do not imply an answer. Current unresolved counts exclude accepted, rejected, withdrawn and no response. Reopening keeps prior observations. A correction supersedes the last status event for statistics and leaves both events in history. The submission itself stays intact.
+
+A rate divides the stage count by all submissions in the selected group. An empty denominator has no rate. The interface shows only counts below five submissions. Median response time uses elapsed hours to the earliest valid answer after or at submission, averaged across the middle pair for even samples and displayed in days. Unanswered applications do not enter the median. Legacy manual observations are separate from status metrics. Detail previews show at most 50 rows. The full membership lists support inspection beyond that limit.
+
 ## Web application
 
 1. Every section and every opened record has its own address. Files in `apps/web/app` only connect an address to a page from `apps/web/features/<section>`.

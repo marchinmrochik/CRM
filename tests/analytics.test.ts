@@ -17,9 +17,9 @@ const app = (patch: Partial<AnalyticsApplication> = {}): AnalyticsApplication =>
 });
 const event = (id: string, kind: string, occurredAt: string, type = 'milestone_recorded') => ({
   id,
-  type,
+  type: type === 'milestone_recorded' ? 'status_changed' : type,
   occurredAt,
-  metadata: { kind },
+  metadata: { to: kind === 'recruiter_response' ? 'responded' : kind },
 });
 describe('submission cohort analytics', () => {
   it('excludes drafts, future submissions and counts each stage once with its earliest evidence', () => {
@@ -38,7 +38,7 @@ describe('submission cohort analytics', () => {
     expect(report.stages[0].count).toBe(1);
     expect(report.responseTime).toEqual({ sample: 1, medianHours: 24, p90Hours: 24 });
   });
-  it('does not infer earlier stages and uses intersections for conditional conversion', () => {
+  it('counts a direct offer as an answer without inventing an interview', () => {
     const rows = [
       app({ id: 'skip', events: [event('a', 'offer', '2026-09-05T00:00:00.000Z')] }),
       app({
@@ -48,13 +48,14 @@ describe('submission cohort analytics', () => {
     ];
     const report = buildReport(rows, {}, asOf);
     expect(report.stages[0]).toMatchObject({
-      count: 1,
+      count: 2,
       denominator: 2,
-      percent: 50,
-      missingEarlierEvidence: 1,
+      percent: 100,
+      missingEarlierEvidence: 0,
     });
-    expect(report.stages[4].transition).toEqual({ count: 0, denominator: 0, percent: null });
-    expect(report.noRecordedResponse).toBe(1);
+    expect(report.stages[2].transition).toEqual({ count: 0, denominator: 0, percent: null });
+    expect(report.noRecordedResponse).toBe(0);
+    expect(report.stages[1].missingEarlierEvidence).toBe(1);
   });
   it('preserves historical offers after rejection and reopening while current outcomes remain unresolved', () => {
     const application = app({
@@ -74,7 +75,7 @@ describe('submission cohort analytics', () => {
       ],
     });
     const report = buildReport([application], {}, asOf);
-    expect(report.stages[4].count).toBe(1);
+    expect(report.stages[2].count).toBe(1);
     expect(report.unresolved).toBe(1);
     expect(report.reopened).toBe(1);
     expect(report.rejected).toBe(0);
@@ -86,9 +87,9 @@ describe('submission cohort analytics', () => {
         event('response', 'recruiter_response', '2026-09-02T00:00:00.000Z'),
         {
           id: 'void',
-          type: 'milestone_voided',
+          type: 'status_changed',
           occurredAt: '2026-09-03T00:00:00.000Z',
-          metadata: { eventId: 'response' },
+          metadata: { corrects: 'response', to: 'applied' },
         },
         event('early', 'interview', '2026-08-01T00:00:00.000Z'),
         event('late', 'offer', '2026-11-01T00:00:00.000Z'),
@@ -172,4 +173,72 @@ describe('submission cohort analytics', () => {
     expect(report.submitted).toBe(65);
     expect(report.applications).toHaveLength(50);
   });
+});
+
+it('reports hand-counted status cohorts with corrections, weekly membership, sources and versions', () => {
+  const at = (day: number) => new Date(Date.UTC(2026, 8, day)).toISOString();
+  const change = (to: string, day: number) => event(to, to, at(day));
+  const rows = [
+    app({ id: 'a', status: 'rejected', events: [change('rejected', 2)] }),
+    app({ id: 'b', status: 'offer', events: [change('offer', 4)] }),
+    app({ id: 'c', status: 'interview', events: [change('interview', 6), change('responded', 3)] }),
+    app({ id: 'd', status: 'no_response', events: [change('no_response', 24)] }),
+    app({
+      id: 'e',
+      status: 'accepted',
+      source: 'Other',
+      resumeKey: 'other',
+      submittedAt: at(7),
+      events: [change('accepted', 11)],
+    }),
+    app({
+      id: 'f',
+      status: 'withdrawn',
+      submittedAt: at(7),
+      events: [
+        change('interview', 9),
+        { ...change('withdrawn', 11), metadata: { to: 'withdrawn', corrects: 'interview' } },
+      ],
+    }),
+  ];
+  const r = buildReport(rows, {}, asOf);
+  expect(r.stages.map((s) => [s.count, s.percent])).toEqual([
+    [4, 66.7],
+    [1, 16.7],
+    [2, 33.3],
+  ]);
+  expect(r.responseTime).toEqual({ sample: 4, medianHours: 60, p90Hours: 96 });
+  expect(r.ids.recruiter_response).toEqual(['a', 'b', 'c', 'e']);
+  expect(r.ids.interview).toEqual(['c']);
+  expect(r.ids.offer).toEqual(['b', 'e']);
+  expect(r.ids.unresolved).toEqual(['b', 'c']);
+  expect(r.weekly).toEqual([
+    { week: '2026-08-31', ids: ['a', 'b', 'c', 'd'] },
+    { week: '2026-09-07', ids: ['e', 'f'] },
+  ]);
+  expect(r.sources.map((s) => s.submitted)).toEqual([5, 1]);
+  expect(r.sources[1].smallSample).toBe(true);
+  expect(r.resumes.find((g) => g.key === 'other')!.ids.offer).toEqual(['e']);
+  expect(
+    buildReport([app({ events: [{ ...change('interview', 4), recordedAt: at(55) }] })], {}, asOf)
+      .responseTime.sample,
+  ).toBe(0);
+});
+it('keeps corrected legacy evidence in the preview without affecting status metrics', () => {
+  const legacy = {
+    id: 'old',
+    type: 'milestone_recorded',
+    occurredAt: '2026-09-02T00:00:00Z',
+    metadata: { kind: 'recruiter_response' },
+  };
+  const r = buildReport([app({ events: [legacy] })], {}, asOf);
+  expect(r.stages[0].count).toBe(0);
+  expect(r.applications[0].legacyEvidence.milestones.recruiter_response).toBe(legacy.occurredAt);
+  const corrected = app({
+    events: [
+      legacy,
+      { ...legacy, id: 'void', type: 'milestone_voided', metadata: { eventId: 'old' } },
+    ],
+  });
+  expect(evidence(corrected, asOf).milestones).toEqual({});
 });

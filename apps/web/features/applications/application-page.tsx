@@ -10,7 +10,6 @@ import { NotFound } from '../../components/not-found';
 import { PageTitle } from '../../components/page-header';
 import { Badge, ErrorNotice, Field, Form } from '../../components/ui';
 import { ApplicationDetails } from './application-details';
-import { MilestoneForm } from './milestone-form';
 import './applications.css';
 
 export function ApplicationPage({ id }: { id: string }) {
@@ -81,7 +80,6 @@ function ApplicationDetail({ application: a }: { application: Application }) {
         <div className="stack">
           {a.status === 'applied' && <Reminders id={id} />} <ApplicationDetails application={a} />
           <DeleteRecord kind="applications" record={a} />
-          <MilestoneForm application={a} refresh={refresh} />
           <section className="panel">
             <h2>{t('Update application')}</h2>
             <Form
@@ -93,6 +91,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                   revision: a.revision,
                   occurredAt: data.get('occurredAt') ? iso(data.get('occurredAt')) : undefined,
                   reopen: data.get('reopen') === 'on',
+                  correct: data.get('correct') === 'on',
                   ...(!a.submittedAt && data.get('status') === 'applied'
                     ? {
                         submittedAt: iso(data.get('submittedAt')),
@@ -144,6 +143,12 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 <Field label={t('Status date (defaults to now)')}>
                   <input name="occurredAt" type="datetime-local" />
                 </Field>
+              )}
+              {a.submittedAt && a.status !== 'applied' && (
+                <label className="check">
+                  <input name="correct" type="checkbox" />
+                  {t('Correct the last status and exclude it from statistics')}
+                </label>
               )}
               {['accepted', 'rejected', 'no_response', 'withdrawn'].includes(a.status) && (
                 <label className="check">
@@ -315,6 +320,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
               {a.events.map((event) => (
                 <li key={event.id}>
                   <strong>{translateEvent(event)}</strong>
+                  {!!event.metadata?.corrects && <small>{t('Status correction')}</small>}
                   {event.type === 'milestone_voided' && (
                     <p>{String(event.metadata.reason ?? '')}</p>
                   )}

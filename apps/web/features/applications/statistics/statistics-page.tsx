@@ -6,6 +6,7 @@ import { api } from '../../../lib/api';
 import { useLocale } from '../../../components/locale';
 import { PageHeader } from '../../../components/page-header';
 import { ErrorNotice } from '../../../components/ui';
+import { Members } from './metric';
 import { CohortTable } from './cohort-table';
 import { ComparisonTable } from './comparison-table';
 import { StatisticsFilters } from './statistics-filters';
@@ -48,19 +49,21 @@ export function StatisticsPage() {
               report.data && !report.isFetching ? `/api/v1/analytics/export?${params}` : undefined
             }
           />
-          <StatisticsReport report={displayed} />
-          <ComparisonTable
-            groups={displayed.sources}
-            title="Source comparison"
-            kind="source"
-            onSelect={(source) => setFilters({ ...filters, source })}
-          />
-          <ComparisonTable
-            groups={displayed.resumes}
-            title="Resume comparison"
-            kind="resumeKey"
-            onSelect={(resumeKey) => setFilters({ ...filters, resumeKey })}
-          />
+          <Members.Provider value={displayed.members}>
+            <StatisticsReport report={displayed} />
+            <ComparisonTable
+              groups={displayed.sources}
+              title="Source comparison"
+              kind="source"
+              onSelect={(source) => setFilters({ ...filters, source })}
+            />
+            <ComparisonTable
+              groups={displayed.resumes}
+              title="Resume comparison"
+              kind="resumeKey"
+              onSelect={(resumeKey) => setFilters({ ...filters, resumeKey })}
+            />
+          </Members.Provider>
           <CohortTable report={displayed} />
         </div>
       )}

@@ -70,13 +70,15 @@ it('records and corrects evidence under optimistic revisions and owner boundarie
     }),
   ).rejects.toThrow('after submission');
   const first = await analytics.report(owner, {});
-  expect(first.stages[0].count).toBe(1);
+  expect(first.stages[0].count).toBe(0);
+  expect(first.applications[0].legacyEvidence.milestones.recruiter_response).toBe(at);
   expect(first.sources[0].label).toBe('Captured provider');
   expect(first.resumes[0].key).toBe('no-resume');
   expect(first.applications[0].title).toBe('React role');
   await analytics.void(owner, id, record.id, { revision: 2, reason: 'Mistaken date' });
   const corrected = await analytics.report(owner, {});
   expect(corrected.stages[0].count).toBe(0);
+  expect(corrected.applications[0].legacyEvidence.milestones).toEqual({});
   const exported = await crm.exportData(owner);
   expect(
     exported.applications[0].events.filter((e) => e.type.startsWith('milestone_')),
@@ -85,7 +87,16 @@ it('records and corrects evidence under optimistic revisions and owner boundarie
     analytics.void(owner, id, record.id, { revision: 3, reason: 'Repeat' }),
   ).rejects.toThrow('already corrected');
   await analytics.record(owner, id, { revision: 3, kind: 'recruiter_response', occurredAt: at });
-  expect((await analytics.report(owner, {})).stages[0].count).toBe(1);
+  expect(
+    (await analytics.report(owner, {})).applications[0].legacyEvidence.milestones
+      .recruiter_response,
+  ).toBe(at);
+  await crm.transition(owner, id, { revision: 4, status: 'interview', occurredAt: at });
+  expect((await analytics.report(owner, {})).ids.interview).toEqual([id]);
+  await crm.transition(owner, id, { revision: 5, status: 'rejected', correct: true });
+  const final = await analytics.report(owner, {});
+  expect(final.ids.interview).toEqual([]);
+  expect(final.ids.recruiter_response).toEqual([id]);
   expect((await analytics.report('other-owner', {})).submitted).toBe(0);
 });
 it('validates real UTC days and ranges and exposes preserved operation failures', async () => {

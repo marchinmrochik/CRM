@@ -38,42 +38,14 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
     },
   });
   await page.goto(`/applications/${app.id}`);
-  const milestones = page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: 'Observed milestones', exact: true }) })
-    .first();
-  await milestones
-    .getByLabel('Evidence note (optional)')
-    .fill('Synthetic recruiter reply for portfolio review.');
-  await milestones.getByRole('button', { name: 'Record milestone' }).click();
-  await expect(milestones.locator('.note')).toHaveCount(1);
-  await milestones.getByLabel('Milestone', { exact: true }).selectOption('human_interaction');
-  await milestones.getByRole('button', { name: 'Record milestone' }).click();
-  await expect(milestones.locator('.note')).toHaveCount(2);
-  await milestones.getByLabel('Milestone', { exact: true }).selectOption('interview');
-  await milestones.getByRole('button', { name: 'Record milestone' }).click();
-  await expect(milestones.locator('.note')).toHaveCount(3);
-  const response = milestones.locator('.note').filter({ hasText: 'Recruiter response' });
-  await response.getByRole('button', { name: 'Correct milestone' }).click();
-  await page
-    .getByRole('dialog')
-    .getByLabel('Correction reason')
-    .fill('Synthetic correction: response happened earlier.');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await response.getByRole('button', { name: 'Correct milestone' }).click();
-  await page
-    .getByRole('dialog')
-    .getByLabel('Correction reason')
-    .fill('Synthetic correction: response happened earlier.');
-  await page.getByRole('button', { name: 'Confirm correction' }).click();
-  await expect(milestones.locator('.note')).toHaveCount(2);
-  await milestones.getByLabel('Milestone', { exact: true }).selectOption('recruiter_response');
-  const actual = new Date(Date.now() - 3 * 86400000);
-  actual.setMinutes(actual.getMinutes() - actual.getTimezoneOffset());
-  await milestones.getByLabel('Actually occurred at').fill(actual.toISOString().slice(0, 16));
-  await milestones.getByRole('button', { name: 'Record milestone' }).click();
-  await expect(milestones.locator('.note')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Observed milestones' })).toHaveCount(0);
+  await page.getByLabel('New status').selectOption('interview');
+  await page.getByRole('button', { name: 'Update status' }).click();
+  await expect(page.getByText('Applied → Interview')).toBeVisible();
+  await page.getByLabel('New status').selectOption('rejected');
+  await page.getByLabel('Correct the last status and exclude it from statistics').check();
+  await page.getByRole('button', { name: 'Update status' }).click();
+  await expect(page.getByText('Status correction', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Statistics', exact: true }).click();
   await page.getByLabel('Captured source').selectOption(source);
   const submitted = page.locator('.stat-card').filter({ hasText: /^Submitted/ });
@@ -85,6 +57,20 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   expect(exported.stages).toEqual(live.stages);
   expect(exported.submitted).toBe(1);
   expect(exported.responseTime.sample).toBe(1);
+  expect(exported.ids.interview).toEqual([]);
+  expect(exported.ids.recruiter_response).toEqual([app.id]);
+  await page.getByRole('button', { name: 'Responses · 1' }).first().click();
+  await expect(
+    page.getByRole('dialog').getByRole('link', { name: /Synthetic Analytics React Engineer/ }),
+  ).toHaveAttribute('href', '/applications/' + app.id);
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: 'test-results/stats-desktop.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole('heading', { name: 'Observed conversion' })
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: 'test-results/stats-phone.png' });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel('Submitted from (UTC)').fill('2026-10-05');
   await page.getByLabel('Submitted through (UTC)').fill('2026-10-01');
   await expect(page.locator('.error[role="alert"]')).toContainText('End date');
