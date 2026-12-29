@@ -82,6 +82,64 @@ describe('PostgreSQL integrity', () => {
     expect((await crm.list('another-owner', {})).total).toBe(0);
     await expect(crm.list(owner, { page: 0 })).rejects.toThrow();
   });
+  it('records notes and follow-ups with history and completes a follow-up once', async () => {
+    const note = await crm.addNote(owner, applicationId, { content: '  Recruiter called  ' });
+    expect(note.content).toBe('Recruiter called');
+    const action = await crm.addAction(owner, applicationId, {
+      title: 'Send portfolio',
+      dueAt: '2026-11-05T10:00:00.000Z',
+    });
+    expect((await crm.list(owner, {})).items[0].actions[0].id).toBe(action.id);
+    await crm.completeAction(owner, applicationId, action.id);
+    await expect(crm.completeAction(owner, applicationId, action.id)).rejects.toThrow(
+      'already completed',
+    );
+    expect((await crm.list(owner, {})).items[0].actions).toHaveLength(0);
+    await expect(crm.addNote(owner, applicationId, { content: ' ' })).rejects.toThrow();
+    for (const write of [
+      () => crm.addNote('another-owner', applicationId, { content: 'Foreign note' }),
+      () =>
+        crm.addAction('another-owner', applicationId, {
+          title: 'Foreign action',
+          dueAt: '2026-11-05T10:00:00.000Z',
+        }),
+      () => crm.completeAction('another-owner', applicationId, action.id),
+    ])
+      await expect(write()).rejects.toThrow('Application not found');
+    const row = await crm.application(owner, applicationId);
+    expect(row.notes).toHaveLength(1);
+    expect(row.actions).toHaveLength(1);
+    const types = row.events.map((event) => event.type);
+    for (const type of ['note_added', 'action_added', 'action_completed'])
+      expect(types.filter((value) => value === type)).toHaveLength(1);
+  });
+  it('schedules an interview in a valid timezone and records its outcome once', async () => {
+    const input = {
+      type: 'technical',
+      scheduledAt: '2026-11-06T10:00:00.000Z',
+      timezone: 'Europe/Kyiv',
+    };
+    await expect(
+      crm.addInterview(owner, applicationId, { ...input, timezone: 'Mars/Olympus' }),
+    ).rejects.toThrow();
+    const interview = await crm.addInterview(owner, applicationId, input);
+    const outcome = { status: 'completed', outcome: 'Next round' };
+    await expect(
+      crm.updateInterview('another-owner', applicationId, interview.id, outcome),
+    ).rejects.toThrow('Application not found');
+    await crm.updateInterview(owner, applicationId, interview.id, outcome);
+    await expect(crm.updateInterview(owner, applicationId, interview.id, outcome)).rejects.toThrow(
+      'already resolved',
+    );
+    const row = await crm.application(owner, applicationId);
+    expect(row.interviews).toHaveLength(1);
+    expect(row.interviews[0]).toMatchObject(outcome);
+    const types = row.events.map((event) => event.type);
+    expect(types.filter((type) => type.startsWith('interview_')).sort()).toEqual([
+      'interview_completed',
+      'interview_scheduled',
+    ]);
+  });
   it('rejects invalid PDFs before creating artifacts', async () => {
     await expect(
       crm.upload(owner, {

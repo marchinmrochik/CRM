@@ -62,9 +62,6 @@ for (const key of [
   'resumeDrafts',
   'resumeVersions',
   'operations',
-  'discoverySources',
-  'discoveryListings',
-  'savedSearches',
 ]) {
   if (JSON.stringify(before[key]) !== JSON.stringify(after[key]))
     throw new Error(`Persisted ${key} changed across restart.`);

@@ -4,7 +4,6 @@ const integration = [
   'tests/database.test.ts',
   'tests/resume-database.test.ts',
   'tests/operations.test.ts',
-  'tests/discovery.test.ts',
   'tests/analytics-database.test.ts',
 ];
 export default defineConfig({
@@ -46,12 +45,6 @@ export default defineConfig({
         functions: 64,
         'apps/api/src/domain.ts': { lines: 100, branches: 100, functions: 100, statements: 100 },
         'apps/api/src/ai.provider.ts': { lines: 95, branches: 75, functions: 90, statements: 95 },
-        'apps/api/src/discovery.connectors.ts': {
-          lines: 90,
-          branches: 75,
-          functions: 85,
-          statements: 85,
-        },
         'packages/analytics/src/index.ts': {
           lines: 100,
           branches: 90,

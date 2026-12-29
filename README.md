@@ -35,6 +35,8 @@ Everyday commands:
 ./scripts/app.ps1 stop
 ```
 
+`./scripts/db.ps1 reset` erases the local app database and creates an empty one. It lists what will be erased and asks for typed confirmation. PDF files in `storage/resumes` stay on disk but no longer appear in the app. Make a [backup](docs/backup-restore.md) first if the data matters.
+
 ## Ports
 
 All services listen on `127.0.0.1` only.

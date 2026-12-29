@@ -67,6 +67,14 @@ afterAll(async () => {
   await db.$disconnect();
 });
 describe('Durable PostgreSQL operation ledger', () => {
+  it('rejects unknown statuses and attempt budgets outside the allowed range', async () => {
+    const run = { ownerId: owner, kind: 'diagnostic', input: {} };
+    for (const invalid of [{ status: 'unknown' }, { maxAttempts: 31 }, { attemptCount: -1 }])
+      await expect(
+        db.operationRun.create({ data: { ...run, ...invalid, requestKey: randomUUID() } }),
+      ).rejects.toThrow();
+    expect(await db.operationRun.count({ where: { ownerId: owner } })).toBe(0);
+  });
   it('deduplicates publication requests, scopes owners and claims one attempt under concurrent delivery', async () => {
     const [a, b] = await Promise.all([
       ops.publish(owner, draftId, { revision: 0, approved: true }),

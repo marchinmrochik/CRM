@@ -198,7 +198,7 @@ export function AnalyticsPanel({
             </select>
           </Field>
         </div>
-        <div className="discovery-actions">
+        <div className="analytics-actions">
           <button className="button" onClick={() => onFilters({})}>
             {t('Reset cohort')}
           </button>
@@ -399,7 +399,7 @@ export function AnalyticsPanel({
           <p className="muted">
             {t('Operations use run creation dates, independently of the application cohort.')}
           </p>
-          <div className="discovery-actions">
+          <div className="analytics-actions">
             {report.operations.states.map((s) => (
               <span key={s.status}>
                 {t(s.status)}: {s.count}

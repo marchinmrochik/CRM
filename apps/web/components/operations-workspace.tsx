@@ -20,10 +20,6 @@ export interface Run {
   errorReason: string | null;
   retryable: boolean;
   output?: {
-    imported?: number;
-    added?: number;
-    changed?: number;
-    unchanged?: number;
     versionId?: string;
     requirements?: Requirement[];
     suggestions?: { id: string; factId: string; before: string; after: string; reason: string }[];
@@ -55,7 +51,6 @@ const titles: Record<string, string> = {
   pdf_publish: 'PDF publication',
   ai_analysis: 'Resume analysis',
   diagnostic: 'Worker diagnostic',
-  source_import: 'Source import',
 };
 export function RunDetail({ id, onVersion }: { id: string; onVersion?: (id: string) => void }) {
   const { t, date } = useLocale();
@@ -99,16 +94,6 @@ export function RunDetail({ id, onVersion }: { id: string; onVersion?: (id: stri
             >
               {t('View published version')}
             </button>
-          )}
-          {run.output?.imported !== undefined && (
-            <p>
-              {t('Imported: {total} · New: {added} · Updated: {changed} · Unchanged: {unchanged}', {
-                total: run.output.imported,
-                added: run.output.added ?? 0,
-                changed: run.output.changed ?? 0,
-                unchanged: run.output.unchanged ?? 0,
-              })}
-            </p>
           )}
           <h4>{t('Attempt history')}</h4>
           {!run.attempts?.length && (

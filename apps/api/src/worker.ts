@@ -10,15 +10,13 @@ import { Database } from './database';
 import { CrmService } from './crm.service';
 import { ResumeService } from './resume.service';
 import { OperationsService } from './operations.service';
-import { DiscoveryService } from './discovery.service';
 import { settings } from './config';
 import { aiStatus, OperationError } from './ai.provider';
 
 const workerId = randomUUID(),
   db = new Database(),
   resumes = new ResumeService(db, new CrmService(db)),
-  operations = new OperationsService(db, resumes),
-  discovery = new DiscoveryService(db);
+  operations = new OperationsService(db, resumes);
 const connection = {
   password: settings.REDIS_PASSWORD,
   host: settings.REDIS_HOST,
@@ -119,8 +117,6 @@ const worker = new Worker(
         await operations.finish(run.id, attempt.id, {
           message: 'Synthetic worker diagnostic completed.',
         });
-      } else if (run.kind === 'source_import') {
-        await discovery.execute(run.id, attempt.id);
       } else if (run.kind === 'pdf_publish') {
         const input = run.input as { draftId: string; revision: number; approved: true };
         const draft = await resumes.draft(run.ownerId, input.draftId);
@@ -189,7 +185,6 @@ async function tick() {
   ticking = true;
   try {
     await operations.recover();
-    await discovery.schedule();
     queueHealthy = (await redis.ping()) === 'PONG';
     const pending = await db.operationRun.findMany({
       where: { status: { in: ['queued', 'retrying'] }, nextAttemptAt: { lte: new Date() } },

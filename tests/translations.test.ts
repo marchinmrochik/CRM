@@ -11,8 +11,8 @@ describe('localization preserves evidence and user text', () => {
   it.each(['en', 'ru', 'uk'] as Locale[])(
     'interpolates %s numbers and leaves unavailable values visible',
     (locale) => {
-      expect(translate(locale, 'Unseen jobs: {count}', { count: 0 })).toContain('0');
-      expect(translate(locale, 'Unseen jobs: {count}')).toContain('{count}');
+      expect(translate(locale, 'Draft applications: {count}', { count: 0 })).toContain('0');
+      expect(translate(locale, 'Draft applications: {count}')).toContain('{count}');
       expect(translate(locale, 'Custom personal note')).toBe('Custom personal note');
       expect(formatDate(locale)).toBe('—');
       expect(formatDate(locale, '2026-11-01T12:00:00Z')).toMatch(/2026/);

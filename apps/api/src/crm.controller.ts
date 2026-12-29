@@ -36,7 +36,7 @@ export class CrmController {
         select: { vacancy: { select: { title: true, company: { select: { name: true } } } } },
       },
     };
-    const [actions, interviews, unseen, drafts] = await this.crm.db.$transaction([
+    const [actions, interviews, drafts] = await this.crm.db.$transaction([
       this.crm.db.nextAction.findMany({
         where: { application: { ownerId }, completedAt: null, dueAt: { lte: until } },
         include,
@@ -49,12 +49,9 @@ export class CrmController {
         orderBy: { scheduledAt: 'asc' },
         take: 20,
       }),
-      this.crm.db.discoveryListing.count({
-        where: { ownerId, seenAt: null, disposition: { not: 'dismissed' } },
-      }),
       this.crm.db.application.count({ where: { ownerId, status: 'draft' } }),
     ]);
-    return { actions, interviews, unseen, drafts };
+    return { actions, interviews, drafts };
   }
   @Post('companies') addCompany(@Body() body: unknown) {
     return this.crm.saveCompany(ownerId, body);
@@ -181,100 +178,6 @@ export class CrmController {
       this.crm.db.application.count({ where: { ownerId, submittedAt: { not: null } } }),
     ]);
     return { groups, vacancies, actions, submitted };
-  }
-  @Get('sources') sources() {
-    return [
-      {
-        name: 'DOU',
-        url: 'https://jobs.dou.ua/',
-        category: 'Ukrainian tech',
-        connection: 'Directory only',
-      },
-      {
-        name: 'Djinni',
-        url: 'https://djinni.co/jobs/',
-        category: 'Ukrainian tech',
-        connection: 'Directory only',
-      },
-      {
-        name: 'LinkedIn',
-        url: 'https://www.linkedin.com/jobs/',
-        category: 'Global',
-        connection: 'Directory only',
-      },
-      {
-        name: 'Adzuna',
-        url: 'https://www.adzuna.com/',
-        category: 'Europe and USA',
-        connection: 'API key required · not connected',
-      },
-      {
-        name: 'Jooble',
-        url: 'https://jooble.org/',
-        category: 'Global',
-        connection: 'API key required · not connected',
-      },
-      {
-        name: 'Reed',
-        url: 'https://www.reed.co.uk/',
-        category: 'United Kingdom',
-        connection: 'API key required · not connected',
-      },
-      {
-        name: 'The Muse',
-        url: 'https://www.themuse.com/search/jobs',
-        category: 'USA',
-        connection: 'Registration required · not connected',
-      },
-      {
-        name: 'Careerjet',
-        url: 'https://www.careerjet.com/',
-        category: 'Global',
-        connection: 'API key required · not connected',
-      },
-      {
-        name: 'EURES',
-        url: 'https://eures.europa.eu/index_en',
-        category: 'Europe',
-        connection: 'Directory only',
-      },
-      {
-        name: 'Indeed',
-        url: 'https://www.indeed.com/',
-        category: 'Global',
-        connection: 'Directory only',
-      },
-      {
-        name: 'Glassdoor',
-        url: 'https://www.glassdoor.com/Job/',
-        category: 'Global',
-        connection: 'Directory only',
-      },
-      {
-        name: 'France Travail',
-        url: 'https://www.francetravail.fr/',
-        category: 'France',
-        connection: 'Registration required · not connected',
-      },
-      {
-        name: 'USAJOBS',
-        url: 'https://www.usajobs.gov/',
-        category: 'USA',
-        connection: 'API key required · not connected',
-      },
-      {
-        name: 'We Work Remotely',
-        url: 'https://weworkremotely.com/',
-        category: 'Remote',
-        connection: 'Directory only',
-      },
-      {
-        name: 'Wellfound',
-        url: 'https://wellfound.com/jobs',
-        category: 'Startups',
-        connection: 'Directory only',
-      },
-    ];
   }
   @Get('export/json') async json(@Res() res: Response) {
     res

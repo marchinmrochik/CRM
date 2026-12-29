@@ -95,10 +95,9 @@ describe('shared UI behavior', () => {
 describe('Today dashboard', () => {
   function mount() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const open = vi.fn(),
-      search = vi.fn();
-    render(h(QueryClientProvider, { client, children: h(TodayWorkspace, { open, search }) }));
-    return { open, search, client };
+    const open = vi.fn();
+    render(h(QueryClientProvider, { client, children: h(TodayWorkspace, { open }) }));
+    return { open };
   }
   it('shows pending state and handles empty schedules', async () => {
     let resolve!: (value: unknown) => void;
@@ -108,12 +107,10 @@ describe('Today dashboard', () => {
           resolve = r;
         }) as ReturnType<typeof api>,
     );
-    const { search } = mount();
+    mount();
     expect(screen.getByRole('status').textContent).toContain('Updating');
-    await act(async () => resolve({ actions: [], interviews: [], unseen: 0, drafts: 0 }));
+    await act(async () => resolve({ actions: [], interviews: [], drafts: 0 }));
     expect(await screen.findAllByText('Nothing needs attention here')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: 'Find your next role' }));
-    expect(search).toHaveBeenCalledTimes(1);
   });
   it('opens the linked application and renders actual counts', async () => {
     vi.mocked(api).mockResolvedValue({
@@ -127,13 +124,11 @@ describe('Today dashboard', () => {
         },
       ],
       interviews: [],
-      unseen: 7,
       drafts: 2,
     });
     const { open } = mount();
     fireEvent.click(await screen.findByRole('button', { name: /Follow up/ }));
     expect(open).toHaveBeenCalledWith('app');
-    expect(screen.getByText(/Unseen jobs: 7/)).toBeTruthy();
     expect(screen.getByText(/Draft applications: 2/)).toBeTruthy();
   });
   it('exposes failed requests instead of silently claiming success', async () => {

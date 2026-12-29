@@ -24,27 +24,24 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 
 ## Behavior matrix
 
-| Area            | Automated checks                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CRM             | Transition matrix, input bounds, ownership, snapshots, revisions, notes, follow-ups, interviews and browser submission journey                                     |
-| Resumes         | Approved facts, evidence mapping, diffs, PDF bounds/text extraction, immutable versions, lineage, publication and actual submitted artifacts                       |
-| AI              | Contract/refusal/network/HTTP/body errors, privacy filtering, invalid references, suggestion approval and no automatic publication                                 |
-| Discovery       | Provider normalization, unsafe URLs/HTML, quotas/pagination, repeated imports, snapshots, decisions, promotion, filters/sort, saved searches and reload/navigation |
-| Operations      | Claims, leases, retries, stale-attempt fencing, actual worker automatic/manual recovery and visible failure history                                                |
-| Analytics       | Known-answer milestones/timing/denominators, attribution, corrections, owner boundaries and report/export parity                                                   |
-| Today           | Query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response                                           |
-| Shared UI       | Labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width               |
-| Localization    | EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording                                                           |
-| Leak prevention | Private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values                                                    |
-| Security/export | Private feature access, logout, CSRF/origin headers, invalid filters/uploads, safe health output, CSV formula neutralization and quote escaping                    |
+| Area            | Automated checks                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CRM             | Transition matrix, input bounds, ownership, snapshots, revisions, notes, follow-ups, interviews and browser submission journey                       |
+| Resumes         | Approved facts, evidence mapping, diffs, PDF bounds/text extraction, immutable versions, lineage, publication and actual submitted artifacts         |
+| AI              | Contract/refusal/network/HTTP/body errors, privacy filtering, invalid references, suggestion approval and no automatic publication                   |
+| Operations      | Claims, leases, retries, stale-attempt fencing, actual worker automatic/manual recovery and visible failure history                                  |
+| Analytics       | Known-answer milestones/timing/denominators, attribution, corrections, owner boundaries and report/export parity                                     |
+| Today           | Query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response                             |
+| Shared UI       | Labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width |
+| Localization    | EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording                                             |
+| Leak prevention | Private paths, key formats, `.env` values, personal terms, staged content, long lines and output without values                                      |
+| Security/export | Private feature access, logout, CSRF/origin headers, invalid filters/uploads, safe health output, CSV formula neutralization and quote escaping      |
 
 ## Coverage reports and limits
 
-`pnpm test:coverage` generates ignored `coverage/index.html` and `coverage/coverage-summary.json`. CI uploads the report. Overall thresholds and stricter lifecycle/AI/connector/transport/analytics thresholds fail the command on regressions.
+`pnpm test:coverage` generates ignored `coverage/index.html` and `coverage/coverage-summary.json`. CI uploads the report. Overall thresholds and stricter lifecycle/AI/transport/analytics thresholds fail the command on regressions.
 
 The V8 report includes all API source files, web library modules, shared UI/locale/Today components and the analytics package. Generated Prisma files and declarations are excluded. Full feature screens are exercised by Playwright rather than included in the component-unit percentage. API bootstrap and worker processes run in separate containers during E2E; that execution is not merged into Vitest percentages. Zero unit coverage for an entry point does not mean no E2E test; a passing E2E scenario does not prove every branch was executed.
-
-Live feed checks are opt-in and respect quotas.
 
 ## Failure handling and privacy
 

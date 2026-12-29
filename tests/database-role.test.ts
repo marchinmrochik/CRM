@@ -22,10 +22,11 @@ it('denies administrative and immutable-table writes while permitting required a
   const {
     rows: [grants],
   } = await pool.query(
-    `SELECT has_table_privilege('jobhunt_runtime_00000000','"ResumeVersion"','UPDATE') AS version_update,has_table_privilege('jobhunt_runtime_00000000','"ApplicationEvent"','DELETE') AS event_delete,has_table_privilege('jobhunt_runtime_00000000','"_prisma_migrations"','INSERT') AS migration_write,has_table_privilege('jobhunt_runtime_00000000','"OperationRun"','UPDATE') AS operation_update`,
+    `SELECT has_table_privilege('jobhunt_runtime_00000000','"ResumeVersion"','UPDATE') AS version_update,has_table_privilege('jobhunt_runtime_00000000','"ResumeArtifact"','DELETE') AS artifact_delete,has_table_privilege('jobhunt_runtime_00000000','"ApplicationEvent"','DELETE') AS event_delete,has_table_privilege('jobhunt_runtime_00000000','"_prisma_migrations"','INSERT') AS migration_write,has_table_privilege('jobhunt_runtime_00000000','"OperationRun"','UPDATE') AS operation_update`,
   );
   expect(grants).toEqual({
     version_update: false,
+    artifact_delete: false,
     event_delete: false,
     migration_write: false,
     operation_update: true,

@@ -3,7 +3,6 @@ import { settings } from './config';
 import { contentSchema, profileSchema, requirementsSchema, evidenceProblem } from './resume.domain';
 
 export class OperationError extends Error {
-  retryAfterMs?: number;
   constructor(
     public readonly code: string,
     message: string,

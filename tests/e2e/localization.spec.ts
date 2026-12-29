@@ -28,8 +28,8 @@ test('Russian and Ukrainian interfaces preserve language and candidate data', as
   await page.getByTestId('language-switch').selectOption('uk');
   await expect(page.getByRole('heading', { name: 'Історія подій' })).toBeVisible();
   await expect(page.locator('.detail-heading')).toContainText(company!);
-  await page.getByRole('button', { name: 'Джерела', exact: true }).click();
-  await expect(page.getByText('Український IT-ринок').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Аналітика', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Порівняння джерел' })).toBeVisible();
   await page.getByRole('button', { name: 'Стан системи', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Діагностика інфраструктури' })).toBeVisible();
   await page.reload();

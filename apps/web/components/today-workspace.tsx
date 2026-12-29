@@ -11,33 +11,20 @@ type Item = {
   dueAt?: string;
   application: { vacancy: { title: string; company: { name: string } } };
 };
-export function TodayWorkspace({
-  open,
-  search,
-}: {
-  open: (id: string) => void;
-  search: () => void;
-}) {
+export function TodayWorkspace({ open }: { open: (id: string) => void }) {
   const { t, date } = useLocale();
   const query = useQuery({
     queryKey: ['today'],
-    queryFn: () =>
-      api<{ actions: Item[]; interviews: Item[]; unseen: number; drafts: number }>('today'),
+    queryFn: () => api<{ actions: Item[]; interviews: Item[]; drafts: number }>('today'),
     refetchInterval: 60000,
   });
   return (
     <section className="panel today-panel">
       <div className="section-title">
         <h2>{t('Your focus today')}</h2>
-        <button className="button primary" onClick={search}>
-          {t('Find your next role')}
-        </button>
       </div>
       <ErrorNotice error={query.error} />
-      <p>
-        {t('Unseen jobs: {count}', { count: String(query.data?.unseen ?? 0) })} ·{' '}
-        {t('Draft applications: {count}', { count: String(query.data?.drafts ?? 0) })}
-      </p>
+      <p>{t('Draft applications: {count}', { count: String(query.data?.drafts ?? 0) })}</p>
       {query.isPending ? (
         <p role="status">{t('Updating results…')}</p>
       ) : (

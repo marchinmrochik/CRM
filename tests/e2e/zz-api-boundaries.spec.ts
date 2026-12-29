@@ -31,9 +31,6 @@ const protectedReads = [
   'applications',
   'profile',
   'resumes',
-  'discovery/sources',
-  'discovery/listings',
-  'discovery/searches',
   'analytics',
   'analytics/export',
   'operations',
@@ -63,16 +60,8 @@ test('every private feature rejects anonymous reads and revokes access on logout
 test('invalid filters and mutations fail without writing domain records', async ({ request }) => {
   await login(request);
   const before = await (await request.get('/api/v1/companies')).json();
-  for (const query of [
-    'page=-1',
-    'page=100001',
-    'connector=unknown',
-    'sort=unknown',
-    'postedWithin=365',
-    'keywords=' + 'x'.repeat(151),
-    'unexpected=true',
-  ])
-    expect((await request.get('/api/v1/discovery/listings?' + query)).status(), query).toBe(400);
+  for (const query of ['page=-1', 'page=1.5', 'status=unknown', 'q=' + 'x'.repeat(201)])
+    expect((await request.get('/api/v1/applications?' + query)).status(), query).toBe(400);
   for (const payload of [
     { name: '' },
     { name: 'x'.repeat(201) },
@@ -85,11 +74,6 @@ test('invalid filters and mutations fail without writing domain records', async 
   expect((await request.get('/api/v1/analytics?from=2026-11-03&to=2026-11-01')).status()).toBe(400);
   expect(
     (
-      await request.post('/api/v1/discovery/sources/unknown/import', { headers, data: {} })
-    ).status(),
-  ).toBe(400);
-  expect(
-    (
       await request.post('/api/v1/companies', {
         headers: { Origin: headers.Origin },
         data: { name: 'Missing client header' },
@@ -97,21 +81,22 @@ test('invalid filters and mutations fail without writing domain records', async 
     ).status(),
   ).toBe(403);
 });
-test('search URL restores filters and selected state through browser navigation', async ({
+test('application URL restores filters and unknown sections open the overview', async ({
   page,
 }) => {
   await login(page.request);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Job search', exact: true }).click();
-  await page.getByLabel('Keywords (all words)').fill('nonexistent-role-fixture');
-  await page.getByLabel('Sort results').selectOption('imported');
-  await expect(page).toHaveURL(/job_sort=imported/);
-  await page.getByRole('button', { name: 'Sources', exact: true }).click();
-  await page.getByRole('button', { name: 'Job search', exact: true }).click();
-  await expect(page.getByLabel('Keywords (all words)')).toHaveValue('nonexistent-role-fixture');
-  await expect(page.getByLabel('Sort results')).toHaveValue('imported');
+  await page.getByRole('button', { name: 'Applications', exact: true }).click();
+  await page.getByLabel('Search applications').fill('nonexistent-role-fixture');
+  await page.getByLabel('Filter status').selectOption('applied');
+  await expect(page).toHaveURL(/q=nonexistent-role-fixture&status=applied/);
+  await page.getByRole('button', { name: 'Companies', exact: true }).click();
+  await page.goBack();
+  await expect(page.getByLabel('Search applications')).toHaveValue('nonexistent-role-fixture');
+  await expect(page.getByLabel('Filter status')).toHaveValue('applied');
   await page.reload();
-  await expect(page.getByLabel('Keywords (all words)')).toHaveValue('nonexistent-role-fixture');
-  await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
-  await expect(page.getByLabel('Keywords (all words)')).toHaveValue('');
+  await expect(page.getByLabel('Search applications')).toHaveValue('nonexistent-role-fixture');
+  await expect(page.getByLabel('Filter status')).toHaveValue('applied');
+  await page.goto('/?view=unknown');
+  await expect(page.getByRole('heading', { name: 'Your focus today' })).toBeVisible();
 });

@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   Building2,
   FileText,
-  Radio,
   Activity,
   Search,
   Plus,
@@ -23,7 +22,6 @@ import {
   List,
   Overview,
   Health,
-  Source,
   Resume,
   statuses,
 } from '../lib/api';
@@ -32,7 +30,6 @@ import { ApplicationDetail } from './application-detail';
 import { LocaleProvider, LanguagePicker, useLocale } from './locale';
 import { ProfileWorkspace, ResumeStudio } from './resume-workspace';
 import { OperationsWorkspace } from './operations-workspace';
-import { DiscoverySources, DiscoveryWorkspace } from './discovery-workspace';
 import { AnalyticsWorkspace } from './analytics-workspace';
 import { TodayWorkspace } from './today-workspace';
 
@@ -43,8 +40,6 @@ const navigation = [
   { id: 'companies', label: 'Companies', icon: Building2 },
   { id: 'resumes', label: 'Resumes', icon: FileText },
   { id: 'profile', label: 'Profile', icon: Building2 },
-  { id: 'sources', label: 'Sources', icon: Radio },
-  { id: 'discovery', label: 'Job search', icon: Search },
   { id: 'analytics', label: 'Analytics', icon: Activity },
   { id: 'system', label: 'System activity', icon: Activity },
 ];
@@ -55,8 +50,6 @@ const subtitles: Record<string, string> = {
   companies: 'The people and teams behind your next role.',
   resumes: 'Keep a record of exactly what you sent.',
   profile: 'Your confirmed experience is the source of every resume.',
-  sources: 'Broaden your search, one source at a time.',
-  discovery: 'Find and review your next remote opportunity.',
   analytics: 'Measure recorded outcomes, with the evidence behind every number.',
   system: 'Know what is running and what needs attention.',
 };
@@ -105,7 +98,8 @@ function Workspace() {
   useEffect(() => {
     const sync = () => {
       const p = new URLSearchParams(location.search);
-      setView(p.get('view') ?? 'overview');
+      const requested = p.get('view');
+      setView(navigation.some((item) => item.id === requested) ? requested! : 'overview');
       setSelected(p.get('application'));
       setQ(p.get('q') ?? '');
       setStatus(p.get('status') ?? '');
@@ -124,13 +118,7 @@ function Workspace() {
     setPage(1);
     const params = new URLSearchParams({ view: next });
     if (application) params.set('application', application);
-    history.pushState(
-      {},
-      '',
-      next === 'discovery'
-        ? (sessionStorage.getItem('jobhunt.last-search') ?? `?${params}`)
-        : `?${params}`,
-    );
+    history.pushState({}, '', `?${params}`);
   }
   function filter(nextQ: string, nextStatus: string, nextPage = 1) {
     setQ(nextQ);
@@ -168,11 +156,6 @@ function Workspace() {
   const resumes = useQuery({
     queryKey: ['resumes'],
     queryFn: () => api<Resume[]>('resumes'),
-    enabled,
-  });
-  const sources = useQuery({
-    queryKey: ['sources'],
-    queryFn: () => api<Source[]>('sources'),
     enabled,
   });
   const health = useQuery({
@@ -345,10 +328,7 @@ function Workspace() {
           <ErrorNotice error={notice} />
           {view === 'overview' && (
             <>
-              <TodayWorkspace
-                open={(id) => navigate('applications', id)}
-                search={() => navigate('discovery')}
-              />
+              <TodayWorkspace open={(id) => navigate('applications', id)} />
               <ErrorNotice error={overview.error} />
               <div className="stats-grid">
                 {[
@@ -699,49 +679,6 @@ function Workspace() {
                   ))}
                 </div>
               </ResumeStudio>
-            </>
-          )}
-          {view === 'discovery' && (
-            <DiscoveryWorkspace
-              onPromoted={(id, action) => {
-                if (action === 'application')
-                  void act(async () => {
-                    const saved = await api<Vacancy[]>('vacancies');
-                    const vacancy = saved.find((v) => v.id === id);
-                    if (!vacancy) throw new Error(t('Action failed.'));
-                    await begin(vacancy);
-                  });
-                else if (action === 'resume') {
-                  history.pushState({}, '', `?view=resumes&vacancy=${id}&create=true`);
-                  setView('resumes');
-                } else navigate('vacancies');
-              }}
-            />
-          )}
-          {view === 'sources' && (
-            <>
-              <DiscoverySources />
-              <h2>{t('More job boards')}</h2>
-              <ErrorNotice error={sources.error} />
-              <div className="cards-grid">
-                {sources.data?.map((source) => (
-                  <section className="panel" key={source.name}>
-                    <Radio size={22} className="accent" />
-                    <h3>{source.name}</h3>
-                    <p>{t(source.category)}</p>
-                    <small className="muted">{t(source.connection)}</small>
-                    <a
-                      className="button source-link"
-                      href={source.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t('Open job board')}
-                      <ArrowUpRight size={16} />
-                    </a>
-                  </section>
-                ))}
-              </div>
             </>
           )}
           {view === 'analytics' && (

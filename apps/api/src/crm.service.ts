@@ -393,13 +393,7 @@ export class CrmService {
   async exportData(ownerId: string) {
     return this.db.$transaction(
       async (tx) => ({
-        schemaVersion: 4,
-        discoverySources: await tx.discoverySource.findMany({ where: { ownerId } }),
-        discoveryListings: await tx.discoveryListing.findMany({
-          where: { ownerId },
-          include: { snapshots: true },
-        }),
-        savedSearches: await tx.savedSearch.findMany({ where: { ownerId } }),
+        schemaVersion: 5,
         operations: await tx.operationRun.findMany({
           where: { ownerId },
           include: { attempts: { orderBy: { number: 'asc' } } },

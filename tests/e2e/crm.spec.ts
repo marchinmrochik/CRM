@@ -35,6 +35,12 @@ test('manual CRM journey persists submission evidence and interview history', as
   await vacancyCard.getByRole('button', { name: 'Prepare application' }).click();
   await expect(page.getByRole('heading', { name: 'Activity timeline' })).toBeVisible();
   const applicationUrl = page.url();
+  await page.getByRole('button', { name: 'Create tailored resume', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByLabel('Target vacancy')).not.toHaveValue('');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Back to application', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Activity timeline' })).toBeVisible();
   await page.getByRole('button', { name: 'Resumes', exact: true }).click();
   await page.getByLabel('Resume PDF').setInputFiles({
     name: resumeName,
@@ -85,13 +91,13 @@ test('manual CRM journey persists submission evidence and interview history', as
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: 'test-results/phase1-mobile.png', fullPage: true });
-  await page.route('**/api/v1/discovery/listings**', (route) =>
+  await page.route('**/api/v1/analytics**', (route) =>
     route.fulfill({
       status: 401,
       contentType: 'application/json',
       body: JSON.stringify({ message: 'Sign in to your private workspace.' }),
     }),
   );
-  await page.getByRole('button', { name: 'Job search', exact: true }).click();
+  await page.getByRole('button', { name: 'Analytics', exact: true }).click();
   await expect(page.getByLabel('Owner password')).toBeVisible();
 });

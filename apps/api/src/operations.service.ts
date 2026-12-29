@@ -236,9 +236,7 @@ export class OperationsService {
           errorCode: error.code,
           errorReason: error.message,
           retryable: error.retryable,
-          nextAttemptAt: new Date(
-            Date.now() + Math.max(retryDelay(run.attemptCount), error.retryAfterMs ?? 0),
-          ),
+          nextAttemptAt: new Date(Date.now() + retryDelay(run.attemptCount)),
           nextTrigger: expiredOnly ? 'recovery' : 'automatic_retry',
           nextRequestedBy: 'system',
           completedAt: retry ? null : new Date(),

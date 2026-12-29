@@ -125,12 +125,6 @@ export interface Health {
   worker: string;
   ai: string;
 }
-export interface Source {
-  name: string;
-  url: string;
-  category: string;
-  connection: string;
-}
 export const statuses = [
   'draft',
   'applied',
