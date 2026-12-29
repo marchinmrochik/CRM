@@ -1,0 +1,7 @@
+import type { AiTaskId } from '../tasks';
+import { resumeAnalysisFixture } from './resume-analysis';
+
+/** One valid prepared answer per task, built from the data that the provider receives. */
+export const fixtures: Record<AiTaskId, (data: Record<string, unknown>) => unknown> = {
+  'resume.analyze': resumeAnalysisFixture,
+};

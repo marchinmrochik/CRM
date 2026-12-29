@@ -50,6 +50,38 @@ it('requires API secrets without printing them', async () => {
   vi.stubEnv('OWNER_PASSWORD', undefined);
   await expect(import('../apps/api/src/config')).rejects.toThrow('OWNER_PASSWORD');
 });
+it('allows the test AI provider only in a test run', async () => {
+  vi.stubEnv('CI', 'true');
+  vi.stubEnv('GITHUB_ACTIONS', '');
+  vi.stubEnv('RUNNER_ENVIRONMENT', '');
+  vi.stubEnv('AI_PROVIDER', 'fake');
+  await expect(import('../apps/api/src/config')).rejects.toThrow('AI_PROVIDER');
+  vi.stubEnv('GITHUB_ACTIONS', 'true');
+  vi.stubEnv('RUNNER_ENVIRONMENT', 'self-hosted');
+  vi.resetModules();
+  await expect(import('../apps/api/src/config')).rejects.toThrow('AI_PROVIDER');
+  vi.stubEnv('RUNNER_ENVIRONMENT', 'github-hosted');
+  vi.resetModules();
+  expect((await import('../apps/api/src/config')).testRun).toBe(true);
+  vi.stubEnv('GITHUB_ACTIONS', '');
+  vi.stubEnv('POSTGRES_DB', 'jobhunt_e2e');
+  vi.resetModules();
+  expect((await import('../apps/api/src/config')).testRun).toBe(true);
+});
+it('refuses to route a task to the test AI provider in the personal workspace', async () => {
+  vi.stubEnv('CI', 'true');
+  vi.stubEnv('GITHUB_ACTIONS', '');
+  vi.stubEnv('AI_PROVIDER', 'disabled');
+  const value = { all: { provider: 'fake' } };
+  const personal = await import('../apps/api/src/ai/routing');
+  expect(personal.aiRoutingSchema.safeParse(value).success).toBe(false);
+  const { providers } = await import('../apps/api/src/ai/providers');
+  expect(Object.keys(providers)).not.toContain('fake');
+  vi.stubEnv('POSTGRES_DB', 'jobhunt_e2e');
+  vi.resetModules();
+  const test = await import('../apps/api/src/ai/routing');
+  expect(test.aiRoutingSchema.safeParse(value).success).toBe(true);
+});
 it('selects runtime credentials for normal execution but retains a separate migration connection', async () => {
   vi.stubEnv('RUNTIME_DATABASE_USER', 'runtime');
   vi.stubEnv('RUNTIME_DATABASE_PASSWORD', 'test-only-runtime-password');

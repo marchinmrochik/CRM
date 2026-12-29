@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   translate,
   statusLabel,
@@ -43,6 +44,21 @@ describe('localization preserves evidence and user text', () => {
       expect(keys(uk), en).toEqual(keys(en));
     }
   });
+  it.each(['operations', 'resume-analysis', 'resume', 'settings', 'ai/ai'])(
+    'translates every refusal of the %s service',
+    (name) => {
+      const known = new Set(messages.map(([en]) => en));
+      const source = readFileSync(
+        new URL(`../apps/api/src/${name}.service.ts`, import.meta.url),
+        'utf8',
+      );
+      const refusals = [
+        ...source.matchAll(/(?:Exception|OperationError)\(\s*(?:'[A-Z_]+',\s*)?'([^']+)'/g),
+      ].map((match) => match[1]);
+      expect(refusals).not.toHaveLength(0);
+      for (const text of refusals) expect(known).toContain(text);
+    },
+  );
   it('translates core application statuses and keeps unknown events intact', () => {
     expect(statusLabel('ru', 'applied')).toBe('Отправлен');
     expect(statusLabel('uk', 'applied')).toBe('Надіслано');

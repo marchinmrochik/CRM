@@ -4,6 +4,7 @@ const integration = [
   'tests/database.test.ts',
   'tests/resume-database.test.ts',
   'tests/operations.test.ts',
+  'tests/ai-service.test.ts',
   'tests/analytics-database.test.ts',
 ];
 export default defineConfig({
@@ -36,6 +37,7 @@ export default defineConfig({
         'apps/web/components/ui.tsx',
         'apps/web/components/locale.tsx',
         'apps/web/components/today-workspace.tsx',
+        'apps/web/components/ai-task.tsx',
       ],
       exclude: ['**/generated/**', '**/*.d.ts'],
       thresholds: {
@@ -44,7 +46,7 @@ export default defineConfig({
         branches: 68,
         functions: 64,
         'apps/api/src/domain.ts': { lines: 100, branches: 100, functions: 100, statements: 100 },
-        'apps/api/src/ai.provider.ts': { lines: 95, branches: 75, functions: 90, statements: 95 },
+        'apps/api/src/ai/**/*.ts': { lines: 95, branches: 75, functions: 90, statements: 95 },
         'packages/analytics/src/index.ts': {
           lines: 100,
           branches: 90,

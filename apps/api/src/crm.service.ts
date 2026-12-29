@@ -393,7 +393,8 @@ export class CrmService {
   async exportData(ownerId: string) {
     return this.db.$transaction(
       async (tx) => ({
-        schemaVersion: 5,
+        schemaVersion: 6,
+        settings: await tx.setting.findMany({ where: { ownerId } }),
         operations: await tx.operationRun.findMany({
           where: { ownerId },
           include: { attempts: { orderBy: { number: 'asc' } } },

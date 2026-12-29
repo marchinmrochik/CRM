@@ -1,0 +1,267 @@
+import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest';
+import { randomUUID } from 'node:crypto';
+import { AiService, type RetryChoice } from '../apps/api/src/ai/ai.service';
+import { AiError, type AiFailureCode } from '../apps/api/src/ai/errors';
+import { providers, workerAi } from '../apps/api/src/ai/providers';
+import { routeFor } from '../apps/api/src/ai/routing';
+import { runAiTask } from '../apps/api/src/ai/runner';
+import { resumeAnalysis } from '../apps/api/src/ai/tasks/resume-analysis';
+import { CrmService } from '../apps/api/src/crm.service';
+import { Database } from '../apps/api/src/database';
+import type { Prisma } from '../apps/api/src/generated/prisma/client';
+import { OperationsService } from '../apps/api/src/operations.service';
+import { ResumeAnalysisService } from '../apps/api/src/resume-analysis.service';
+import { ResumeService } from '../apps/api/src/resume.service';
+import { settingKey, SettingsService } from '../apps/api/src/settings.service';
+
+const db = new Database(),
+  crm = new CrmService(db),
+  resumes = new ResumeService(db, crm),
+  operations = new OperationsService(db, resumes),
+  settings = new SettingsService(db),
+  ai = new AiService(operations, settings),
+  analysis = new ResumeAnalysisService(db, resumes, ai);
+const owner = `ai-test-${randomUUID()}`,
+  workerId = randomUUID();
+let draftId: string;
+
+async function route(value: unknown) {
+  const { version } = await settings.get(owner, 'ai.routing');
+  await settings.update(owner, 'ai.routing', { version, value });
+}
+const analyze = () => analysis.analyze(owner, draftId, { revision: 0, consent: true });
+/** What the worker does with one attempt. */
+async function work(id: string) {
+  const run = await operations.get(owner, id);
+  const claim = await operations.claim(id, run.generation, workerId);
+  const { value } = await settings.get(owner, 'ai.routing');
+  try {
+    const { output, details } = await runAiTask(resumeAnalysis, run.input, {
+      route: routeFor(value, 'resume.analyze', 'none'),
+      fallbackRule: value.fallbackRule,
+      chosenFallback: (run.details as RetryChoice).fallback,
+      contacts: {},
+      providers,
+      signal: new AbortController().signal,
+    });
+    await operations.finish(
+      id,
+      claim!.attempt.id,
+      output,
+      details as unknown as Prisma.InputJsonValue,
+    );
+  } catch (error) {
+    await operations.fail(id, claim!.attempt.id, error as AiError);
+  }
+  return ai.get(owner, id);
+}
+beforeAll(async () => {
+  const company = await crm.saveCompany(owner, { name: 'Synthetic AI Company' });
+  // The longest accepted vacancy, in a two-byte alphabet.
+  const description = `Потрібен React.\n${'Опис вакансії. '.repeat(5000)}`.slice(0, 59990);
+  const vacancy = await crm.saveVacancy(owner, {
+    companyId: company.id,
+    title: 'React Engineer',
+    description: description.padEnd(60000, '.'),
+  });
+  expect(vacancy.description).toHaveLength(60000);
+  await resumes.saveProfile(owner, {
+    revision: 0,
+    content: {
+      name: 'Synthetic Candidate',
+      headline: '',
+      email: 'synthetic@example.com',
+      phone: '',
+      location: '',
+      website: '',
+      facts: [{ id: randomUUID(), kind: 'skill', title: 'Skills', text: 'React.', approved: true }],
+    },
+  });
+  draftId = (await resumes.create(owner, { vacancyId: vacancy.id, name: 'Synthetic draft' })).id;
+});
+beforeEach(async () => {
+  await db.operationRun.deleteMany({ where: { ownerId: owner } });
+  await db.workerHeartbeat.upsert({
+    where: { id: workerId },
+    create: {
+      id: workerId,
+      aiStatus: 'configured',
+      ai: workerAi() as unknown as Prisma.InputJsonValue,
+    },
+    update: { heartbeatAt: new Date() },
+  });
+  await route({ all: { provider: 'fake' } });
+});
+afterAll(async () => {
+  await db.workerHeartbeat.deleteMany({ where: { id: workerId } });
+  await db.setting.deleteMany({ where: { ownerId: { startsWith: owner } } });
+  await db.operationRun.deleteMany({ where: { ownerId: owner } });
+  await db.resumeDraft.deleteMany({ where: { ownerId: owner } });
+  await db.candidateProfile.deleteMany({ where: { ownerId: owner } });
+  await db.vacancy.deleteMany({ where: { ownerId: owner } });
+  await db.company.deleteMany({ where: { ownerId: owner } });
+  await db.$disconnect();
+});
+
+describe('owner settings', () => {
+  const other = `${owner}-settings`;
+  it('returns defaults, saves validated values and belongs to one owner', async () => {
+    const defaults = { fallbackRule: 'ask', all: null, tasks: {} };
+    expect(await settings.get(other, 'ai.routing')).toEqual({
+      value: defaults,
+      version: 0,
+      valid: true,
+    });
+    const saved = await settings.update(other, 'ai.routing', {
+      version: 0,
+      value: { all: { provider: 'none' } },
+    });
+    expect(saved).toEqual({
+      version: 1,
+      valid: true,
+      value: { ...defaults, all: { provider: 'none', model: '', fallback: null } },
+    });
+    expect(await settings.get(other, 'ai.routing')).toEqual(saved);
+    expect((await settings.get(`${other}-2`, 'ai.routing')).version).toBe(0);
+    await expect(
+      settings.update(other, 'ai.routing', { version: 1, value: { fallbackRule: 'never' } }),
+    ).rejects.toThrow('highlighted');
+    expect(await settings.get(other, 'ai.routing')).toEqual(saved);
+    expect((await crm.exportData(other)).settings).toHaveLength(1);
+  });
+  it('lets only one of two simultaneous changes win', async () => {
+    const name = `${other}-race`;
+    for (const version of [0, 1]) {
+      const results = await Promise.allSettled(
+        ['ask', 'automatic'].map((fallbackRule) =>
+          settings.update(name, 'ai.routing', { version, value: { fallbackRule } }),
+        ),
+      );
+      expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect((await settings.get(name, 'ai.routing')).version).toBe(version + 1);
+    }
+  });
+  it('says that a value no longer fits, keeps its valid parts and rejects unknown keys', async () => {
+    const name = `${other}-old`;
+    const value = { all: { provider: 'none' }, tasks: { 'old.task': { provider: 'openai-api' } } };
+    await db.setting.create({ data: { ownerId: name, key: 'ai.routing', value } });
+    expect(await settings.get(name, 'ai.routing')).toMatchObject({
+      version: 1,
+      valid: false,
+      value: { all: { provider: 'none' }, tasks: {} },
+    });
+    await settings.update(name, 'ai.routing', { version: 1, value: {} });
+    expect((await settings.get(name, 'ai.routing')).valid).toBe(true);
+    expect(() => settingKey('unknown')).toThrow('not found');
+    expect(() => settingKey('constructor')).toThrow('not found');
+  });
+});
+describe('AI runs', () => {
+  it('analyses a vacancy of 60,000 characters and says what was left out', async () => {
+    const started = await analyze();
+    expect(started).toMatchObject({ task: 'resume.analyze', status: 'queued', result: null });
+    expect(JSON.stringify(started)).not.toContain('synthetic@example.com');
+    const done = await work(started.id);
+    expect(done).toMatchObject({ status: 'succeeded', provider: 'fake', message: null });
+    expect(done.shortened!.originalChars).toBe(60000);
+    expect(done.shortened!.sentChars).toBeLessThanOrEqual(20000);
+    expect(resumeAnalysis.output.parse(done.result).requirements[0].quote).toBe('Потрібен React.');
+    expect((await resumes.draft(owner, draftId)).revision).toBe(0);
+  });
+  it('shares a run until it fails or is cancelled, then starts a new one', async () => {
+    const first = await analyze();
+    expect((await analyze()).id).toBe(first.id);
+    expect((await ai.cancel(owner, first.id)).status).toBe('cancelled');
+    const second = await analyze();
+    expect(second.id).not.toBe(first.id);
+    await work(second.id);
+    expect((await analyze()).id).toBe(second.id);
+    expect(await db.operationRun.count({ where: { ownerId: owner } })).toBe(2);
+  });
+  it('keeps runs and other operations of different owners apart', async () => {
+    const { id } = await analyze();
+    for (const call of [
+      () => ai.get('other-owner', id),
+      () => ai.cancel('other-owner', id),
+      () => ai.retry('other-owner', id, { fallback: null }),
+    ])
+      await expect(call()).rejects.toThrow('not found');
+    const other = await operations.diagnostic(owner, { scenario: 'healthy' });
+    await expect(ai.get(owner, other.id)).rejects.toThrow('not found');
+    await expect(ai.cancel(owner, other.id)).rejects.toThrow('not found');
+  });
+  it('stores only a safe failure and offers the fallback when the rule is to ask', async () => {
+    const primary = { provider: 'openai-api', model: 'synthetic-model' };
+    await route({ all: { ...primary, fallback: { provider: 'fake' } } });
+    const { id } = await analyze();
+    const failed = await work(id);
+    const code: AiFailureCode = 'AI_NOT_CONFIGURED';
+    expect(failed).toMatchObject({ status: 'failed', errorCode: code, canRetry: true });
+    expect(failed.message).toBe(new AiError(code).message);
+    expect(failed.fallback).toBe('fake');
+    expect((await ai.retry(owner, id, { fallback: 'fake' })).status).toBe('retrying');
+    expect(await work(id)).toMatchObject({ status: 'succeeded', provider: 'fake' });
+  });
+  it('refuses a retry with a provider that is not the offered fallback', async () => {
+    const primary = { provider: 'openai-api', model: 'synthetic-model' };
+    await route({ all: { ...primary, fallback: { provider: 'fake' } } });
+    const { id } = await analyze();
+    expect((await work(id)).fallback).toBe('fake');
+    await expect(ai.retry(owner, id, { fallback: 'openai-api' })).rejects.toMatchObject({
+      status: 409,
+    });
+    await route({ all: primary });
+    await expect(ai.retry(owner, id, { fallback: 'fake' })).rejects.toMatchObject({ status: 409 });
+    expect(await ai.get(owner, id)).toMatchObject({ status: 'failed', fallback: null });
+  });
+  it('sends nothing when the fallback changes after the click', async () => {
+    const primary = { provider: 'openai-api', model: 'synthetic-model' };
+    await route({ all: { ...primary, fallback: { provider: 'fake' } } });
+    const { id } = await analyze();
+    await work(id);
+    await ai.retry(owner, id, { fallback: 'fake' });
+    await route({ all: primary });
+    expect(await work(id)).toMatchObject({ errorCode: 'AI_FALLBACK_CHANGED', canRetry: true });
+    // A plain retry, also from System activity, forgets the earlier choice.
+    await operations.retry(owner, id);
+    expect((await operations.get(owner, id)).details).toEqual({});
+    expect(await work(id)).toMatchObject({ errorCode: 'AI_NOT_CONFIGURED' });
+  });
+  it('keeps the same key of different tasks apart', async () => {
+    const other = await operations.create(owner, 'other.task', null, `${draftId}-0`, {});
+    const own = await analyze();
+    expect(own.id).not.toBe(other.id);
+    expect((await operations.get(owner, own.id)).requestKey).toBe(`resume.analyze:${draftId}-0`);
+  });
+  it('does not offer a fallback that cannot help', async () => {
+    await route({
+      all: { provider: 'fake', model: 'limit', fallback: { provider: 'openai-api' } },
+    });
+    expect(await work((await analyze()).id)).toMatchObject({
+      errorCode: 'AI_LIMIT',
+      canRetry: true,
+      fallback: null,
+    });
+  });
+  it.each([
+    [{ all: { provider: 'none' } }, 'off', 'AI is off'],
+    [{}, 'off', 'AI is off'],
+    [{ all: { provider: 'openai-api' } }, 'not_configured', 'not set up'],
+  ])('refuses to start with the route %j', async (value, state, message) => {
+    await route(value);
+    expect((await ai.tasks(owner))['resume.analyze'].state).toBe(state);
+    await expect(analyze()).rejects.toThrow(message);
+    expect(await db.operationRun.count({ where: { ownerId: owner } })).toBe(0);
+  });
+  it('refuses to start without a running worker', async () => {
+    await db.workerHeartbeat.updateMany({ data: { heartbeatAt: new Date(0) } });
+    expect((await ai.tasks(owner))['resume.analyze']).toEqual({
+      state: 'worker_unavailable',
+      provider: null,
+    });
+    await expect(analyze()).rejects.toThrow('Background work is stopped');
+  });
+  it('rejects input that does not fit the task', async () => {
+    await expect(ai.start(owner, 'resume.analyze', { draftId })).rejects.toThrow('highlighted');
+  });
+});

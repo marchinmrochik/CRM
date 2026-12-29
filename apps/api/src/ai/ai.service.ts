@@ -1,0 +1,148 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { parse } from '../crm.service';
+import type { OperationRun, Prisma } from '../generated/prisma/client';
+import { isAlive, OperationsService } from '../operations.service';
+import { SettingsService } from '../settings.service';
+import { aiFailures, allowsFallback } from './errors';
+import { providerIds, type ProviderId } from './provider';
+import { routeFor, taskState, usable, type WorkerAi } from './routing';
+import type { AiRunDetails } from './runner';
+import { aiTasks, isAiTask, type AiTaskId } from './tasks';
+
+export type AiAvailability = ReturnType<typeof taskState> | 'worker_unavailable';
+/** Stored with a run while the owner's choice of the fallback provider is in force. */
+export interface RetryChoice {
+  fallback?: ProviderId;
+}
+/** What the web app sees of an AI run. The input stays in PostgreSQL. */
+export interface AiRunView {
+  id: string;
+  task: string;
+  targetId: string | null;
+  status: string;
+  result: unknown;
+  provider: ProviderId | null;
+  shortened: AiRunDetails['shortened'];
+  errorCode: string | null;
+  message: string | null;
+  canRetry: boolean;
+  /** Set when the owner may repeat a failed run with the fallback provider. */
+  fallback: ProviderId | null;
+}
+const unavailable: Record<Exclude<AiAvailability, 'ready'>, { code: string; message: string }> = {
+  off: { code: 'AI_OFF', message: aiFailures.AI_OFF.message },
+  not_configured: { code: 'AI_NOT_CONFIGURED', message: aiFailures.AI_NOT_CONFIGURED.message },
+  worker_unavailable: {
+    code: 'WORKER_UNAVAILABLE',
+    message: 'Background work is stopped, so AI cannot start. Restart the app or continue by hand.',
+  },
+};
+/** Starts AI tasks and reads their results. Results are never applied here. */
+@Injectable()
+export class AiService {
+  constructor(
+    @Inject(OperationsService) private readonly operations: OperationsService,
+    @Inject(SettingsService) private readonly settings: SettingsService,
+  ) {}
+  private async routing(ownerId: string) {
+    const [{ value }, worker] = await Promise.all([
+      this.settings.get(ownerId, 'ai.routing'),
+      this.operations.lastWorker(),
+    ]);
+    const ai = isAlive(worker) ? (worker.ai as unknown as WorkerAi) : null;
+    return {
+      ai,
+      rule: value.fallbackRule,
+      route: (task: AiTaskId) => routeFor(value, task, ai?.defaultProvider ?? 'none'),
+    };
+  }
+  async tasks(ownerId: string) {
+    const { ai, route } = await this.routing(ownerId);
+    return Object.fromEntries(
+      (Object.keys(aiTasks) as AiTaskId[]).map((task) => [
+        task,
+        {
+          state: ai ? taskState(route(task), ai) : ('worker_unavailable' as const),
+          provider: ai ? route(task).provider : null,
+        },
+      ]),
+    );
+  }
+  /**
+   * Runs of a task with the same key are shared until they fail or are cancelled. Without a key every call
+   * starts a new run.
+   */
+  async start(
+    ownerId: string,
+    task: AiTaskId,
+    input: unknown,
+    { targetId = null, key = randomUUID() }: { targetId?: string | null; key?: string } = {},
+  ): Promise<AiRunView> {
+    const { state } = (await this.tasks(ownerId))[task];
+    if (state !== 'ready') throw new BadRequestException(unavailable[state]);
+    const data = parse<unknown>(aiTasks[task].input, input) as Prisma.InputJsonValue;
+    const run = await this.operations.create(ownerId, task, targetId, `${task}:${key}`, data, true);
+    return this.view(ownerId, run);
+  }
+  async get(ownerId: string, id: string) {
+    return this.view(ownerId, await this.find(ownerId, id));
+  }
+  async retry(ownerId: string, id: string, body: unknown) {
+    const { fallback } = parse(
+      z.object({ fallback: z.enum(providerIds).nullable() }).strict(),
+      body,
+    );
+    const run = await this.find(ownerId, id);
+    if (fallback && fallback !== (await this.offeredFallback(ownerId, run)))
+      throw new ConflictException({
+        code: 'AI_FALLBACK_CHANGED',
+        message: aiFailures.AI_FALLBACK_CHANGED.message,
+      });
+    const choice = (fallback ? { fallback } : {}) satisfies RetryChoice;
+    return this.view(ownerId, await this.operations.retry(ownerId, id, choice));
+  }
+  async cancel(ownerId: string, id: string) {
+    await this.find(ownerId, id);
+    return this.view(ownerId, await this.operations.cancel(ownerId, id));
+  }
+  private async find(ownerId: string, id: string) {
+    const run = await this.operations.get(ownerId, id);
+    if (!isAiTask(run.kind)) throw new NotFoundException('Operation not found.');
+    return run;
+  }
+  private async offeredFallback(ownerId: string, run: OperationRun): Promise<ProviderId | null> {
+    const chosen = (run.details as RetryChoice).fallback;
+    if (run.status !== 'failed' || !run.retryable || !allowsFallback(run.errorCode) || chosen)
+      return null;
+    const { ai, rule, route } = await this.routing(ownerId);
+    const next = route(run.kind as AiTaskId).fallback;
+    return rule === 'ask' && next && usable(ai?.providers[next.provider], next.model)
+      ? next.provider
+      : null;
+  }
+  private async view(ownerId: string, run: OperationRun): Promise<AiRunView> {
+    const details = run.details as Partial<AiRunDetails>;
+    const failed = run.status === 'failed';
+    return {
+      id: run.id,
+      task: run.kind,
+      targetId: run.targetId,
+      status: run.status,
+      result: run.output,
+      provider: details.provider ?? null,
+      shortened: details.shortened ?? null,
+      errorCode: failed ? run.errorCode : null,
+      message: failed ? run.errorReason : null,
+      canRetry: failed && run.retryable && run.maxAttempts < 30,
+      fallback: await this.offeredFallback(ownerId, run),
+    };
+  }
+}

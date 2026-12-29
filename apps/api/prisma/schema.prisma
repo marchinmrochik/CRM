@@ -190,6 +190,7 @@ model OperationRun {
   input Json
   output Json?
   decisions Json @default("{}")
+  details Json @default("{}")
   generation Int @default(0)
   attemptCount Int @default(0)
   maxAttempts Int @default(3)
@@ -235,4 +236,14 @@ model WorkerHeartbeat {
   heartbeatAt DateTime @default(now())
   queueHealthy Boolean @default(false)
   aiStatus String
+  ai Json @default("{\"defaultProvider\": \"none\", \"providers\": {}}")
+}
+
+model Setting {
+  ownerId String
+  key String
+  value Json
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  @@id([ownerId, key])
 }

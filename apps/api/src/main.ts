@@ -16,6 +16,11 @@ import { ResumeController } from './resume.controller';
 import { ResumeService } from './resume.service';
 import { OperationsService } from './operations.service';
 import { OperationsController } from './operations.controller';
+import { AiController } from './ai/ai.controller';
+import { AiService } from './ai/ai.service';
+import { ResumeAnalysisService } from './resume-analysis.service';
+import { SettingsController } from './settings.controller';
+import { SettingsService } from './settings.service';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
 import { Database } from './database';
@@ -52,8 +57,24 @@ class SafeErrors implements ExceptionFilter {
   }
 }
 @Module({
-  controllers: [CrmController, ResumeController, OperationsController, AnalyticsController],
-  providers: [Database, CrmService, ResumeService, OperationsService, AnalyticsService],
+  controllers: [
+    CrmController,
+    ResumeController,
+    OperationsController,
+    AnalyticsController,
+    SettingsController,
+    AiController,
+  ],
+  providers: [
+    Database,
+    CrmService,
+    ResumeService,
+    OperationsService,
+    AnalyticsService,
+    SettingsService,
+    AiService,
+    ResumeAnalysisService,
+  ],
 })
 class AppModule {}
 

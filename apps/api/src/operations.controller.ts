@@ -19,16 +19,4 @@ export class OperationsController {
   @Post('operations/check') check(@Body() body: unknown) {
     return this.operations.diagnostic(ownerId, body);
   }
-  @Post('resume-drafts/:id/analyze') analyze(@Param('id') id: string, @Body() body: unknown) {
-    return this.operations.analyze(ownerId, id, body);
-  }
-  @Post('operations/:id/suggestions') decide(@Param('id') id: string, @Body() body: unknown) {
-    return this.operations.decide(ownerId, id, body);
-  }
-  @Post('operations/:id/requirements') requirements(
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    return this.operations.adoptRequirements(ownerId, id, body);
-  }
 }

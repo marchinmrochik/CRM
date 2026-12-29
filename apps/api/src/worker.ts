@@ -9,14 +9,29 @@ import { resolve } from 'node:path';
 import { Database } from './database';
 import { CrmService } from './crm.service';
 import { ResumeService } from './resume.service';
-import { OperationsService } from './operations.service';
+import { OperationsService, workerInterrupted } from './operations.service';
 import { settings } from './config';
-import { aiStatus, OperationError } from './ai.provider';
+import { ownerId } from './crm.controller';
+import { OperationError } from './operation-error';
+import { SettingsService } from './settings.service';
+import { childEnvironment } from './ai/child-environment';
+import { defaultProvider, providers, workerAi } from './ai/providers';
+import { overallState, routeFor } from './ai/routing';
+import type { RetryChoice } from './ai/ai.service';
+import { AiError } from './ai/errors';
+import type { Contacts } from './ai/redaction';
+import { runAiTask } from './ai/runner';
+import { aiTasks, isAiTask, type AiTaskId } from './ai/tasks';
+import type { AiTask } from './ai/task';
+import type { OperationRun, Prisma } from './generated/prisma/client';
 
 const workerId = randomUUID(),
   db = new Database(),
   resumes = new ResumeService(db, new CrmService(db)),
-  operations = new OperationsService(db, resumes);
+  operations = new OperationsService(db, resumes),
+  appSettings = new SettingsService(db);
+/** Jobs in progress; aborted when the owner cancels a run or the worker stops. */
+const active = new Set<AbortController>();
 const connection = {
   password: settings.REDIS_PASSWORD,
   host: settings.REDIS_HOST,
@@ -30,7 +45,8 @@ const redis = new Redis({ ...connection, maxRetriesPerRequest: 1, enableOfflineQ
 redis.on('error', () => {
   queueHealthy = false;
 });
-let queueHealthy = false,
+let aiStatus = 'disabled',
+  queueHealthy = false,
   stopping = false,
   ticking = false,
   lastTick = 0;
@@ -39,41 +55,28 @@ const log = (event: string) =>
 queue.on('error', () => {
   queueHealthy = false;
 });
-function isolated(kind: string, input: unknown): Promise<{ pdf?: string; analysis?: unknown }> {
+function renderPdf(input: { profile: unknown; content: unknown }): Promise<Buffer> {
   return new Promise((resolveResult, reject) => {
     const child = fork(resolve(__dirname, 'task-child.js'), [], {
       stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
       execArgv: [],
-      env: process.env,
+      env: childEnvironment(),
     });
-    const timer = setTimeout(
-      () => {
-        child.kill('SIGKILL');
-        reject(
-          new OperationError(
-            'TASK_TIMEOUT',
-            'Isolated operation exceeded its execution deadline.',
-            true,
-          ),
-        );
-      },
-      kind === 'pdf_publish' ? 12000 : 50000,
-    );
-    child.once(
-      'message',
-      (message: {
-        ok: boolean;
-        pdf?: string;
-        analysis?: unknown;
-        code: string;
-        reason: string;
-        retryable: boolean;
-      }) => {
-        clearTimeout(timer);
-        if (message.ok) resolveResult(message);
-        else reject(new OperationError(message.code, message.reason, message.retryable));
-      },
-    );
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(
+        new OperationError(
+          'TASK_TIMEOUT',
+          'Isolated operation exceeded its execution deadline.',
+          true,
+        ),
+      );
+    }, 12000);
+    child.once('message', (message: { pdf?: string }) => {
+      clearTimeout(timer);
+      if (message.pdf) resolveResult(Buffer.from(message.pdf, 'base64'));
+      else reject(new OperationError('INVALID_INPUT', 'Document input failed validation.'));
+    });
     child.once('error', () => {
       clearTimeout(timer);
       reject(new OperationError('PROCESS_FAILED', 'Isolated task process could not start.', true));
@@ -84,8 +87,42 @@ function isolated(kind: string, input: unknown): Promise<{ pdf?: string; analysi
         new OperationError('PROCESS_FAILED', 'Isolated task process exited unexpectedly.', true),
       );
     });
-    child.send({ kind, input });
+    child.send(input);
   });
+}
+async function runAi(
+  run: OperationRun & { kind: AiTaskId },
+  attemptId: string,
+  signal: AbortSignal,
+) {
+  if (run.kind === 'resume.analyze')
+    await resumes.assertCurrent(
+      run.ownerId,
+      run.input as { draftId: string; revision: number; profileRevision: number },
+    );
+  const [{ value: routing }, profile] = await Promise.all([
+    appSettings.get(run.ownerId, 'ai.routing'),
+    resumes.profile(run.ownerId),
+  ]);
+  const { output, details } = await runAiTask(aiTasks[run.kind] as AiTask, run.input, {
+    route: routeFor(routing, run.kind, defaultProvider),
+    fallbackRule: routing.fallbackRule,
+    chosenFallback: (run.details as RetryChoice).fallback,
+    contacts: (profile?.content ?? {}) as Contacts,
+    providers,
+    signal,
+  });
+  try {
+    await operations.finish(
+      run.id,
+      attemptId,
+      output as Prisma.InputJsonValue,
+      details as unknown as Prisma.InputJsonValue,
+    );
+  } catch {
+    // The request is spent. Only the owner may decide to spend another one.
+    throw new AiError('AI_FAILED');
+  }
 }
 const worker = new Worker(
   'jobhunt-operations',
@@ -93,8 +130,15 @@ const worker = new Worker(
     const claim = await operations.claim(job.data.runId, job.data.generation, workerId);
     if (!claim) return;
     const { run, attempt } = claim;
+    const controller = new AbortController();
+    active.add(controller);
     const timer = setInterval(() => {
-      void operations.heartbeat(run.id, attempt.id).catch(() => log('attempt_heartbeat_failed'));
+      operations.heartbeat(run.id, attempt.id).then(
+        (current) => {
+          if (!current) controller.abort();
+        },
+        () => log('attempt_heartbeat_failed'),
+      );
     }, 5000);
     try {
       if (run.kind === 'diagnostic') {
@@ -125,7 +169,7 @@ const worker = new Worker(
             'STALE_INPUT',
             'Draft changed while the export was queued. Review and publish again.',
           );
-        const result = await isolated(run.kind, {
+        const buffer = await renderPdf({
           profile: draft.profileSnapshot,
           content: draft.content,
         });
@@ -136,26 +180,16 @@ const worker = new Worker(
           {
             runId: run.id,
             attemptId: attempt.id,
-            buffer: Buffer.from(result.pdf!, 'base64'),
+            buffer,
           },
         );
-      } else if (run.kind === 'ai_analysis') {
-        const input = run.input as { draftId: string; revision: number; profileRevision: number };
-        const [draft, profile] = await Promise.all([
-          resumes.draft(run.ownerId, input.draftId),
-          resumes.profile(run.ownerId),
-        ]);
-        if (draft.revision !== input.revision || profile?.revision !== input.profileRevision)
-          throw new OperationError(
-            'STALE_INPUT',
-            'Profile or draft changed before analysis. Review the current draft.',
-          );
-        const result = await isolated(run.kind, run.input);
-        await operations.finish(run.id, attempt.id, result.analysis as never);
+      } else if (isAiTask(run.kind)) {
+        await runAi({ ...run, kind: run.kind }, attempt.id, controller.signal);
       } else throw new OperationError('UNKNOWN_TASK', 'Unknown operation kind.');
     } catch (error) {
-      const safe =
-        error instanceof OperationError
+      const safe = controller.signal.aborted
+        ? workerInterrupted()
+        : error instanceof OperationError
           ? error
           : error instanceof HttpException && error.getStatus() === 400
             ? new OperationError(
@@ -175,6 +209,7 @@ const worker = new Worker(
       await operations.fail(run.id, attempt.id, safe);
     } finally {
       clearInterval(timer);
+      active.delete(controller);
     }
   },
   { connection, concurrency: 2, lockDuration: 30000, stalledInterval: 10000, maxStalledCount: 2 },
@@ -210,10 +245,13 @@ async function tick() {
     log('dispatch_degraded');
   } finally {
     try {
+      const ai = workerAi();
+      aiStatus = overallState((await appSettings.get(ownerId, 'ai.routing')).value, ai);
+      const state = { queueHealthy, aiStatus, ai: ai as unknown as Prisma.InputJsonValue };
       await db.workerHeartbeat.upsert({
         where: { id: workerId },
-        create: { id: workerId, queueHealthy, aiStatus: aiStatus() },
-        update: { heartbeatAt: new Date(), queueHealthy, aiStatus: aiStatus() },
+        create: { id: workerId, ...state },
+        update: { heartbeatAt: new Date(), ...state },
       });
       lastTick = Date.now();
     } catch {
@@ -226,7 +264,7 @@ const interval = setInterval(() => void tick(), 2000);
 const server = createServer((_req, res) => {
   const ready = queueHealthy && lastTick > Date.now() - 20000;
   res.writeHead(ready ? 200 : 503, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ status: ready ? 'healthy' : 'degraded', workerId, ai: aiStatus() }));
+  res.end(JSON.stringify({ status: ready ? 'healthy' : 'degraded', workerId, ai: aiStatus }));
 });
 server.listen(settings.WORKER_HEALTH_PORT, process.env.WORKER_BIND_HOST ?? '127.0.0.1');
 void tick();
@@ -236,6 +274,7 @@ async function stop() {
   stopping = true;
   clearInterval(interval);
   server.close();
+  for (const controller of active) controller.abort();
   await worker.close();
   await queue.close();
   redis.disconnect();

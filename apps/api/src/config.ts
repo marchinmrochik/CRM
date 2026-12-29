@@ -3,6 +3,11 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 
 config({ path: resolve(__dirname, '../../../.env'), quiet: true });
+// Only the disposable test database and a machine hosted by GitHub count as a test run. CI alone is
+// not enough: any tool can set it on the owner's computer.
+const isTestRun = (database: string) =>
+  database === 'jobhunt_e2e' ||
+  (process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted');
 const schema = z
   .object({
     APP_ROLE: z.enum(['api', 'worker', 'migrate']).default('api'),
@@ -32,7 +37,7 @@ const schema = z
     ),
     REDIS_PORT: z.coerce.number().int().default(46379),
     WORKER_HEALTH_PORT: z.coerce.number().int().default(43172),
-    AI_PROVIDER: z.enum(['disabled', 'openai']).default('disabled'),
+    AI_PROVIDER: z.enum(['disabled', 'openai', 'fake']).default('disabled'),
     OPENAI_MODEL: z.string().max(100).default(''),
     OPENAI_API_KEY: z.string().optional(),
   })
@@ -41,6 +46,12 @@ const schema = z
       for (const field of ['SESSION_SECRET', 'OWNER_PASSWORD'] as const)
         if (!value[field])
           ctx.addIssue({ code: 'custom', path: [field], message: 'Required for API role' });
+    if (value.AI_PROVIDER === 'fake' && !isTestRun(value.POSTGRES_DB))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AI_PROVIDER'],
+        message: 'The test provider works only in a test run',
+      });
     if (Boolean(value.RUNTIME_DATABASE_USER) !== Boolean(value.RUNTIME_DATABASE_PASSWORD))
       ctx.addIssue({
         code: 'custom',
@@ -71,6 +82,7 @@ if (!result.success)
     `Invalid configuration: ${result.error.issues.map((i) => i.path.join('.')).join(', ')}`,
   );
 export const settings = result.data;
+export const testRun = isTestRun(settings.POSTGRES_DB);
 for (const port of [
   settings.POSTGRES_PORT,
   settings.API_PORT,

@@ -6,18 +6,22 @@ import { Database } from '../apps/api/src/database';
 import { CrmService } from '../apps/api/src/crm.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { OperationsService } from '../apps/api/src/operations.service';
+import { SettingsService } from '../apps/api/src/settings.service';
+import { ResumeAnalysisService } from '../apps/api/src/resume-analysis.service';
+import { OperationError } from '../apps/api/src/operation-error';
+import { AiService } from '../apps/api/src/ai/ai.service';
 import {
   analysisInputSchema,
-  OperationError,
-  validateAnalysis,
-  OpenAiProvider,
-} from '../apps/api/src/ai.provider';
+  analysisSchema,
+  resumeAnalysis,
+} from '../apps/api/src/ai/tasks/resume-analysis';
 import { profileSchema } from '../apps/api/src/resume.domain';
 import { renderResume } from '../apps/api/src/resume.pdf';
 import { storagePath } from '../apps/api/src/config';
 const db = new Database(),
   resumes = new ResumeService(db, new CrmService(db)),
-  ops = new OperationsService(db, resumes);
+  ops = new OperationsService(db, resumes),
+  analysis = new ResumeAnalysisService(db, resumes, new AiService(ops, new SettingsService(db)));
 const owner = `operations-test-${randomUUID()}`,
   factId = randomUUID();
 let draftId: string;
@@ -162,6 +166,31 @@ describe('Durable PostgreSQL operation ledger', () => {
     expect((await ops.get(owner, run.id)).status).toBe('failed');
     await expect(ops.retry(owner, run.id)).rejects.toThrow('eligible');
   });
+  it('leaves a failure that costs a request to the owner instead of repeating it', async () => {
+    const run = await ops.diagnostic(owner, { scenario: 'permanent' }),
+      claim = await ops.claim(run.id, 0, 'worker');
+    await ops.fail(run.id, claim!.attempt.id, new OperationError('LIMIT', 'Limit.', true, false));
+    expect(await ops.get(owner, run.id)).toMatchObject({ status: 'failed', retryable: true });
+    expect((await ops.retry(owner, run.id)).status).toBe('retrying');
+  });
+  it('cancels waiting and running work and ignores its late result', async () => {
+    const waiting = await ops.diagnostic(owner, { scenario: 'slow' });
+    await expect(ops.cancel('other-owner', waiting.id)).rejects.toThrow('not found');
+    await ops.cancel(owner, waiting.id);
+    expect(await ops.claim(waiting.id, 1, 'worker')).toBeNull();
+    const running = await ops.diagnostic(owner, { scenario: 'slow' }),
+      claim = await ops.claim(running.id, 0, 'worker');
+    await ops.cancel(owner, running.id);
+    expect(await ops.heartbeat(running.id, claim!.attempt.id)).toBe(false);
+    expect(await ops.finish(running.id, claim!.attempt.id, { late: true })).toBe(false);
+    expect(
+      await ops.fail(running.id, claim!.attempt.id, new OperationError('LATE', 'Late.', true)),
+    ).toBe(false);
+    const cancelled = await ops.get(owner, running.id);
+    expect(cancelled).toMatchObject({ status: 'cancelled', output: null, retryable: false });
+    expect(cancelled.attempts[0].status).toBe('cancelled');
+    await expect(ops.cancel(owner, running.id)).rejects.toThrow('already finished');
+  });
   it('requires explicit decisions and protects changed draft/profile evidence', async () => {
     const draft = await resumes.draft(owner, draftId);
     const input = analysisInputSchema.parse({
@@ -174,8 +203,8 @@ describe('Durable PostgreSQL operation ledger', () => {
     });
     const suggestionId = randomUUID(),
       requirementId = randomUUID();
-    const output = validateAnalysis(
-      {
+    const output = resumeAnalysis.check!(
+      analysisSchema.parse({
         requirements: [
           {
             id: requirementId,
@@ -194,20 +223,20 @@ describe('Durable PostgreSQL operation ledger', () => {
             reason: 'Clear wording.',
           },
         ],
-      },
+      }),
       input,
     );
-    const run = await ops.create(owner, 'ai_analysis', draftId, randomUUID(), input),
+    const run = await ops.create(owner, 'resume.analyze', draftId, randomUUID(), input),
       claim = await ops.claim(run.id, 0, 'fixture-provider');
     await ops.finish(run.id, claim!.attempt.id, output);
     await expect(
-      ops.decide('other-owner', run.id, {
+      analysis.decide('other-owner', run.id, {
         revision: draft.revision,
         suggestionId,
         decision: 'accepted',
       }),
     ).rejects.toThrow('not found');
-    await ops.decide(owner, run.id, {
+    await analysis.decide(owner, run.id, {
       revision: draft.revision,
       suggestionId,
       decision: 'accepted',
@@ -217,15 +246,19 @@ describe('Durable PostgreSQL operation ledger', () => {
       'Developed interfaces using React.',
     );
     await expect(
-      ops.decide(owner, run.id, { revision: changed.revision, suggestionId, decision: 'accepted' }),
+      analysis.decide(owner, run.id, {
+        revision: changed.revision,
+        suggestionId,
+        decision: 'accepted',
+      }),
     ).rejects.toThrow('already');
-    await ops.adoptRequirements(owner, run.id, { revision: changed.revision, reviewed: true });
+    await analysis.adoptRequirements(owner, run.id, { revision: changed.revision, reviewed: true });
     changed = await resumes.draft(owner, draftId);
     expect(changed.requirements).toHaveLength(1);
     expect((await db.resumeVersion.findFirst({ where: { draftId } }))!.content).toEqual(
       input.content,
     );
-    const stale = await ops.create(owner, 'ai_analysis', draftId, randomUUID(), {
+    const stale = await ops.create(owner, 'resume.analyze', draftId, randomUUID(), {
         ...input,
         revision: changed.revision,
       }),
@@ -239,121 +272,11 @@ describe('Durable PostgreSQL operation ledger', () => {
     await ops.finish(stale.id, staleClaim!.attempt.id, newSuggestion);
     await resumes.saveProfile(owner, { revision: 1, content: profile });
     await expect(
-      ops.decide(owner, stale.id, {
+      analysis.decide(owner, stale.id, {
         revision: changed.revision,
         suggestionId: newSuggestion.suggestions[0].id,
         decision: 'accepted',
       }),
     ).rejects.toThrow('Profile changed');
-  });
-});
-
-describe('Provider-independent AI boundary', () => {
-  const input = analysisInputSchema.parse({
-    draftId: randomUUID(),
-    revision: 0,
-    profileRevision: 1,
-    profile,
-    content: {
-      headline: '',
-      blocks: [
-        {
-          factId,
-          kind: 'experience',
-          title: 'Engineer',
-          context: '',
-          text: 'Built React interfaces.',
-        },
-      ],
-    },
-    vacancy: { description: 'React required.' },
-  });
-  it('rejects invented evidence and mismatched quotations', () => {
-    expect(() =>
-      validateAnalysis(
-        {
-          requirements: [
-            {
-              id: randomUUID(),
-              quote: 'Kubernetes',
-              kind: 'mandatory',
-              state: 'supported',
-              factIds: [randomUUID()],
-            },
-          ],
-          suggestions: [],
-        },
-        input,
-      ),
-    ).toThrow('validation');
-    expect(() =>
-      validateAnalysis(
-        {
-          requirements: [],
-          suggestions: [
-            {
-              id: randomUUID(),
-              factId,
-              before: 'Invented source',
-              after: 'Made up results',
-              reason: 'Bad',
-            },
-          ],
-        },
-        input,
-      ),
-    ).toThrow('source');
-  });
-  it('classifies rate limits without retaining secret provider response bodies', async () => {
-    const provider = new OpenAiProvider(
-      'test-only-key',
-      'test-model',
-      async () => new Response('private provider detail', { status: 429 }),
-    );
-    await expect(provider.analyze(input, new AbortController().signal)).rejects.toMatchObject({
-      code: 'PROVIDER_RATE_LIMIT',
-      retryable: true,
-    });
-  });
-  it('uses structured Responses output, omits contacts and marks storage disabled', async () => {
-    let body: Record<string, unknown> = {};
-    const provider = new OpenAiProvider('synthetic', 'test-model', async (_url, options) => {
-      body = JSON.parse(String(options?.body));
-      return Response.json({
-        status: 'completed',
-        output: [
-          {
-            content: [
-              { type: 'output_text', text: JSON.stringify({ requirements: [], suggestions: [] }) },
-            ],
-          },
-        ],
-      });
-    });
-    expect(await provider.analyze(input, new AbortController().signal)).toEqual({
-      requirements: [],
-      suggestions: [],
-    });
-    expect(body.store).toBe(false);
-    expect(body.input).not.toContain('Synthetic Candidate');
-    expect(body.text).toMatchObject({ format: { type: 'json_schema', strict: true } });
-  });
-  it('rejects refusals and malformed output as permanent errors', async () => {
-    const provider = new OpenAiProvider('synthetic', 'test-model', async () =>
-      Response.json({ status: 'completed', output: [{ content: [{ type: 'refusal' }] }] }),
-    );
-    await expect(provider.analyze(input, new AbortController().signal)).rejects.toMatchObject({
-      code: 'PROVIDER_REFUSAL',
-      retryable: false,
-    });
-    const broken = new OpenAiProvider(
-      'synthetic',
-      'test-model',
-      async () => new Response('not-json'),
-    );
-    await expect(broken.analyze(input, new AbortController().signal)).rejects.toMatchObject({
-      code: 'INVALID_OUTPUT',
-      retryable: false,
-    });
   });
 });

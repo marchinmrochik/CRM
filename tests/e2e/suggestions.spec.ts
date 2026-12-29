@@ -1,7 +1,11 @@
 import { test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
 import { Database } from '../../apps/api/src/database';
-import { validateAnalysis, analysisInputSchema } from '../../apps/api/src/ai.provider';
+import {
+  analysisInputSchema,
+  analysisSchema,
+  resumeAnalysis,
+} from '../../apps/api/src/ai/tasks/resume-analysis';
 test('validated test-only analysis requires individual approval and never publishes automatically', async ({
   page,
 }) => {
@@ -49,8 +53,8 @@ test('validated test-only analysis requires individual approval and never publis
   const requirementId = randomUUID(),
     suggestionId = randomUUID(),
     rejectedId = randomUUID();
-  const output = validateAnalysis(
-    {
+  const output = resumeAnalysis.check!(
+    analysisSchema.parse({
       requirements: [
         {
           id: requirementId,
@@ -76,17 +80,17 @@ test('validated test-only analysis requires individual approval and never publis
           reason: 'Synthetic test-only skill ordering.',
         },
       ],
-    },
+    }),
     input,
   );
-  // Only this browser test writes a completed fixture; no mock provider exists in production configuration.
+  // This test writes the completed run itself, because it needs two suggestions to decide on.
   const db = new Database();
   let runId: string;
   try {
     const run = await db.operationRun.create({
       data: {
         ownerId: 'local-owner',
-        kind: 'ai_analysis',
+        kind: resumeAnalysis.id,
         targetId: draft.id,
         requestKey: randomUUID(),
         status: 'succeeded',

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type { Draft, Requirement } from '../lib/resume';
+import { AiTaskStatus, useAiTask } from './ai-task';
 import { ErrorNotice, Form, Dialog } from './ui';
 import { useLocale } from './locale';
 
@@ -49,7 +50,7 @@ interface OperationsHealth {
 }
 const titles: Record<string, string> = {
   pdf_publish: 'PDF publication',
-  ai_analysis: 'Resume analysis',
+  'resume.analyze': 'Resume analysis',
   diagnostic: 'Worker diagnostic',
 };
 export function RunDetail({ id, onVersion }: { id: string; onVersion?: (id: string) => void }) {
@@ -254,18 +255,14 @@ export function DraftOperations({
   const client = useQueryClient();
   const [consent, setConsent] = useState(false),
     [selected, setSelected] = useState<string | null>(null);
-  const health = useQuery({
-    queryKey: ['operations-health'],
-    queryFn: () => api<OperationsHealth>('operations/health'),
-    refetchInterval: 5000,
-  });
   const runs = useQuery({
     queryKey: ['operations', draft.id],
     queryFn: () => api<Run[]>(`operations?targetId=${draft.id}`),
     refetchInterval: 2000,
   });
   const relevant = runs.data ?? [];
-  const id = publishId ?? selected ?? relevant.find((r) => r.kind === 'ai_analysis')?.id ?? null;
+  const ai = useAiTask('resume.analyze', relevant.find((r) => r.kind === 'resume.analyze')?.id);
+  const id = publishId ?? selected ?? ai.runId;
   const run = useQuery({
     queryKey: ['operation', id],
     queryFn: () => api<Run>(`operations/${id}`),
@@ -297,37 +294,41 @@ export function DraftOperations({
   return (
     <section className="panel stack">
       <h3>{t('Background tasks and AI suggestions')}</h3>
-      <p className="muted">
-        {health.data?.ai === 'configured'
-          ? t('AI suggests changes. You decide what enters the draft.')
-          : t('AI is disabled. Manual tailoring and PDF export remain available.')}
-      </p>
-      {health.data?.ai === 'configured' && (
-        <Form
-          submit={t('Analyze saved draft')}
-          disabled={disabled}
-          onSubmit={async () => {
-            const r = await api<Run>(`resume-drafts/${draft.id}/analyze`, {
-              revision: draft.revision,
-              consent: true,
-            });
-            setSelected(r.id);
-            await client.invalidateQueries({ queryKey: ['operations'] });
-          }}
-        >
-          <label className="check">
-            <input
-              type="checkbox"
-              required
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-            />
-            {t(
-              'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
-            )}
-          </label>
-        </Form>
+      {ai.state === 'ready' && (
+        <>
+          <p className="muted">{t('AI suggests changes. You decide what enters the draft.')}</p>
+          <Form
+            submit={t('Analyze saved draft')}
+            disabled={disabled}
+            onSubmit={async () => {
+              const r = await ai.start(`resume-drafts/${draft.id}/analyze`, {
+                revision: draft.revision,
+                consent: true,
+              });
+              setSelected(r.id);
+              await client.invalidateQueries({ queryKey: ['operations'] });
+            }}
+          >
+            <label className="check">
+              <input
+                type="checkbox"
+                required
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+              />
+              {t(
+                'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
+              )}
+            </label>
+          </Form>
+        </>
       )}
+      <AiTaskStatus
+        ai={ai}
+        manual={t(
+          'You can add requirements and edit the wording above yourself, then review and publish the PDF.',
+        )}
+      />
       {disabled && (
         <p className="muted">{t('Save changes before running or accepting analysis.')}</p>
       )}
@@ -336,14 +337,17 @@ export function DraftOperations({
           type="button"
           className="operation-row"
           key={r.id}
-          onClick={() => setSelected(r.id)}
+          onClick={() => {
+            setSelected(r.id);
+            if (r.kind === 'resume.analyze') ai.open(r.id);
+          }}
         >
           <span>{t(titles[r.kind])}</span>
           <span className={`badge operation-${r.status}`}>{t(r.status)}</span>
         </button>
       ))}
-      {id && <RunDetail id={id} onVersion={onVersion} />}
-      {run.data?.kind === 'ai_analysis' && run.data.status === 'succeeded' && (
+      {id && id !== ai.runId && <RunDetail id={id} onVersion={onVersion} />}
+      {run.data?.kind === 'resume.analyze' && run.data.status === 'succeeded' && (
         <>
           <h4>{t('Extracted requirements')}</h4>
           {run.data.output?.requirements?.map((r) => (

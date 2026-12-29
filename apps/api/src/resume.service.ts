@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { Database } from './database';
 import { CrmService, parse } from './crm.service';
 import { storagePath } from './config';
+import { OperationError } from './operation-error';
 import {
   profileSchema,
   contentSchema,
@@ -67,6 +68,21 @@ export class ResumeService {
       ...row,
       diff: resumeDiff(parse(contentSchema, row.baseline), parse(contentSchema, row.content)),
     };
+  }
+  /** Work prepared for a draft or profile that changed meanwhile is not worth doing. */
+  async assertCurrent(
+    ownerId: string,
+    input: { draftId: string; revision: number; profileRevision: number },
+  ) {
+    const [draft, profile] = await Promise.all([
+      this.draft(ownerId, input.draftId),
+      this.profile(ownerId),
+    ]);
+    if (draft.revision !== input.revision || profile?.revision !== input.profileRevision)
+      throw new OperationError(
+        'STALE_INPUT',
+        'Profile or draft changed before analysis. Review the current draft.',
+      );
   }
   async list(ownerId: string) {
     return this.db.resumeDraft.findMany({

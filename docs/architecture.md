@@ -6,6 +6,7 @@
 | ------------------------ | --------------------------------------------------------------------- |
 | `apps/web`               | Next.js interface. Presentation, navigation and forms only            |
 | `apps/api/src`           | NestJS API: sign-in, validation, business rules, storage              |
+| `apps/api/src/ai`        | AI tasks, providers, routing and test fixtures                        |
 | `apps/api/src/worker.ts` | Separate process for background work: PDF creation, AI calls, retries |
 | `apps/api/prisma`        | Schema and migrations                                                 |
 | `packages/analytics`     | Pure metric calculations shared by API and web                        |
@@ -21,8 +22,9 @@
 5. A submitted application keeps the vacancy text and the exact PDF that were sent.
 6. Work that can be slow or fail runs in the worker as an operation with attempts, a time limit and a safe error code. PostgreSQL is the source of truth; Redis only transports work.
 7. Only the worker calls AI. See [AI rules](ai.md).
-8. Listeners bind to `127.0.0.1`. Host ports are fixed in the [README](../README.md#ports); 3000, 5000, 8000 and default database ports are not used.
-9. The application uses a restricted database role. Migrations use a separate administrative connection.
-10. Logs contain identifiers and error codes, never personal text or credentials.
-11. Prisma models are not returned as a public contract by new endpoints.
-12. Interface text exists in English, Russian and Ukrainian.
+8. Owner settings are rows of `Setting`, one per key. The schema of a key lives in `settings.service.ts` and provides the defaults. Changes carry a version. Credentials are not settings; they stay in `.env`.
+9. Listeners bind to `127.0.0.1`. Host ports are fixed in the [README](../README.md#ports); 3000, 5000, 8000 and default database ports are not used.
+10. The application uses a restricted database role. Migrations use a separate administrative connection.
+11. Logs contain identifiers and error codes, never personal text or credentials.
+12. Prisma models are not returned as a public contract by new endpoints.
+13. Interface text exists in English, Russian and Ukrainian.
