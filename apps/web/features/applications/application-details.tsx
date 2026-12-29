@@ -12,19 +12,19 @@ export function ApplicationDetails({ application: a }: { application: Applicatio
   return (
     <section className="panel">
       <h2>{t('Application details')}</h2>
-      {a.vacancySnapshot.level && (
+      {a.level && (
         <p>
-          {t('Job level')}: {a.vacancySnapshot.level}
+          {t('Job level')}: {a.level}
         </p>
       )}
-      {a.vacancySnapshot.stack && (
+      {a.stack && (
         <p>
-          {t('Technology stack')}: {a.vacancySnapshot.stack}
+          {t('Technology stack')}: {a.stack}
         </p>
       )}
-      {a.vacancySnapshot.stopConditions && (
+      {a.stopConditions && (
         <p>
-          {t('Mandatory conditions')}: {a.vacancySnapshot.stopConditions}
+          {t('Mandatory conditions')}: {a.stopConditions}
         </p>
       )}
       <p>
@@ -84,6 +84,9 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
             'applications/' + a.id + '/details',
             {
               revision: a.revision,
+              level: data.get('level'),
+              stack: data.get('stack'),
+              stopConditions: data.get('stopConditions'),
               location: data.get('location'),
               workMode: data.get('workMode'),
               url: data.get('url') || null,
@@ -123,6 +126,17 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
         </Field>
         <Field label={t('Vacancy link')}>
           <input type="url" name="url" maxLength={2048} defaultValue={a.url ?? ''} />
+        </Field>
+        <div className="form-row">
+          <Field label={t('Job level')}>
+            <input name="level" maxLength={200} defaultValue={a.level ?? ''} />
+          </Field>
+          <Field label={t('Technology stack')}>
+            <input name="stack" maxLength={10000} defaultValue={a.stack ?? ''} />
+          </Field>
+        </div>
+        <Field label={t('Mandatory conditions')}>
+          <textarea name="stopConditions" maxLength={10000} defaultValue={a.stopConditions ?? ''} />
         </Field>
         <Field label={t('Salary amount')}>
           <input

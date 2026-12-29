@@ -1,3 +1,4 @@
+import { version, ensureChange, touch, interviewTime } from './record-changes';
 import {
   BadRequestException,
   ConflictException,
@@ -69,18 +70,28 @@ export class CrmService {
     const data = parse(companyInput, body);
     if (id) {
       await this.company(ownerId, id);
-      return this.db.company.update({ where: { id }, data });
+      const [row] = await this.db.company.updateManyAndReturn({
+        where: { id, ownerId, ...parse(version, body) },
+        data: { ...data, revision: { increment: 1 } },
+      });
+      ensureChange(row ? 1 : 0);
+      return row;
     }
     return this.db.company.create({ data: { ...data, ownerId } });
   }
   async saveVacancy(ownerId: string, body: unknown, id?: string) {
     const data = parse(vacancyInput, body);
     const company = await this.company(ownerId, data.companyId);
-    if (company.archived)
+    if (company.archived && (!id || (await this.vacancy(ownerId, id)).companyId !== company.id))
       throw new BadRequestException('Cannot add a vacancy to an archived company.');
     if (id) {
       await this.vacancy(ownerId, id);
-      return this.db.vacancy.update({ where: { id }, data });
+      const [row] = await this.db.vacancy.updateManyAndReturn({
+        where: { id, ownerId, ...parse(version, body) },
+        data: { ...data, revision: { increment: 1 } },
+      });
+      ensureChange(row ? 1 : 0);
+      return row;
     }
     return this.db.vacancy.create({ data: { ...data, ownerId } });
   }
@@ -278,6 +289,7 @@ export class CrmService {
     await this.application(ownerId, id);
     const data = parse(z.object({ content: z.string().trim().min(1).max(10000) }), body);
     return this.db.$transaction(async (tx) => {
+      await touch(tx, ownerId, id);
       const note = await tx.note.create({ data: { applicationId: id, ...data } });
       await tx.applicationEvent.create({
         data: {
@@ -298,6 +310,7 @@ export class CrmService {
       body,
     );
     return this.db.$transaction(async (tx) => {
+      await touch(tx, ownerId, id);
       const action = await tx.nextAction.create({
         data: { applicationId: id, title: data.title, dueAt: new Date(data.dueAt) },
       });
@@ -313,11 +326,12 @@ export class CrmService {
       return action;
     });
   }
-  async completeAction(ownerId: string, appId: string, id: string) {
+  async completeAction(ownerId: string, appId: string, id: string, body: unknown) {
     await this.application(ownerId, appId);
     return this.db.$transaction(async (tx) => {
+      await touch(tx, ownerId, appId, parse(version, body).revision);
       const changed = await tx.nextAction.updateMany({
-        where: { id, applicationId: appId, completedAt: null },
+        where: { id, applicationId: appId, application: { ownerId }, completedAt: null },
         data: { completedAt: new Date() },
       });
       if (!changed.count) throw new ConflictException('Action missing or already completed.');
@@ -335,25 +349,9 @@ export class CrmService {
   }
   async addInterview(ownerId: string, id: string, body: unknown) {
     await this.application(ownerId, id);
-    const data = parse(
-      z.object({
-        type: z.enum(['recruiter', 'technical', 'final', 'other']),
-        scheduledAt: z.iso.datetime(),
-        timezone: z
-          .string()
-          .max(100)
-          .refine((value) => {
-            try {
-              new Intl.DateTimeFormat('en', { timeZone: value });
-              return true;
-            } catch {
-              return false;
-            }
-          }, 'Invalid timezone'),
-      }),
-      body,
-    );
+    const data = parse(interviewTime, body);
     return this.db.$transaction(async (tx) => {
+      await touch(tx, ownerId, id);
       const interview = await tx.interview.create({
         data: { applicationId: id, ...data, scheduledAt: new Date(data.scheduledAt) },
       });
@@ -379,8 +377,9 @@ export class CrmService {
       body,
     );
     return this.db.$transaction(async (tx) => {
+      await touch(tx, ownerId, appId, parse(version, body).revision);
       const changed = await tx.interview.updateMany({
-        where: { id, applicationId: appId, status: 'scheduled' },
+        where: { id, applicationId: appId, application: { ownerId }, status: 'scheduled' },
         data,
       });
       if (!changed.count) throw new ConflictException('Interview missing or already resolved.');
@@ -446,7 +445,7 @@ export class CrmService {
   async exportData(ownerId: string) {
     return this.db.$transaction(
       async (tx) => ({
-        schemaVersion: 7,
+        schemaVersion: 8,
         settings: await tx.setting.findMany({ where: { ownerId } }),
         operations: await tx.operationRun.findMany({
           where: { ownerId },

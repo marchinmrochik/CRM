@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowUpRight, Plus } from 'lucide-react';
+import { DeleteRecord } from './record-controls';
 import { api, type Application, type Vacancy } from '../../lib/api';
 import { useAction } from '../../components/actions';
 import { useLocale } from '../../components/locale';
@@ -70,6 +71,7 @@ export function VacanciesPage() {
                 onChange={(event) =>
                   void run(() =>
                     api(`vacancies/${vacancy.id}/disposition`, {
+                      revision: vacancy.revision,
                       disposition: event.target.value,
                     }),
                   )
@@ -84,6 +86,7 @@ export function VacanciesPage() {
               <button className="button" onClick={() => setEditing(vacancy)}>
                 {t('Edit')}
               </button>
+              <DeleteRecord kind="vacancies" record={vacancy} />
               <button className="button primary" onClick={() => void run(() => prepare(vacancy))}>
                 {t('Prepare application')}
                 <ArrowUpRight size={15} />

@@ -43,12 +43,14 @@ export async function api<T>(path: string, body?: unknown, method = 'POST'): Pro
 }
 
 export interface Company {
+  revision: number;
   id: string;
   name: string;
   website?: string;
   archived: boolean;
 }
 export interface Vacancy {
+  revision: number;
   id: string;
   title: string;
   description: string;
@@ -93,6 +95,9 @@ export interface Application {
   location?: string;
   workMode?: string;
   url?: string;
+  level?: string | null;
+  stack?: string | null;
+  stopConditions?: string | null;
   salaryAmount?: string;
   salaryCurrency?: string;
   salaryPeriod?: string;

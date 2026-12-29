@@ -1,4 +1,12 @@
 import {
+  activity,
+  changeActivity,
+  version,
+  deletion,
+  deleteRecord,
+  ensureChange,
+} from './record-changes';
+import {
   Body,
   Controller,
   Get,
@@ -60,9 +68,19 @@ export class CrmController {
   @Patch('companies/:id') editCompany(@Param('id') id: string, @Body() body: unknown) {
     return this.crm.saveCompany(ownerId, body, id);
   }
-  @Post('companies/:id/archive') async archiveCompany(@Param('id') id: string) {
+  @Post('companies/:id/archive') async archiveCompany(
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     await this.crm.company(ownerId, id);
-    return this.crm.db.company.update({ where: { id }, data: { archived: true } });
+    return ensureChange(
+      (
+        await this.crm.db.company.updateMany({
+          where: { id, ownerId, ...parse(version, body) },
+          data: { archived: true, revision: { increment: 1 } },
+        })
+      ).count,
+    );
   }
   @Get('vacancies') vacancies() {
     return this.crm.db.vacancy.findMany({
@@ -87,7 +105,34 @@ export class CrmController {
       z.object({ disposition: z.enum(['inbox', 'shortlisted', 'dismissed', 'archived']) }),
       body,
     );
-    return this.crm.db.vacancy.update({ where: { id }, data });
+    return ensureChange(
+      (
+        await this.crm.db.vacancy.updateMany({
+          where: { id, ownerId, ...parse(version, body) },
+          data: { ...data, revision: { increment: 1 } },
+        })
+      ).count,
+    );
+  }
+  @Post(':kind/:id/delete') remove(
+    @Param('kind') kind: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return deleteRecord(
+      this.crm.db,
+      ownerId,
+      parse(z.enum(['companies', 'vacancies', 'applications']), kind),
+      id,
+      parse(deletion, body).revision,
+    );
+  }
+  @Patch('applications/:id/activity/:itemId') change(
+    @Param('id') id: string,
+    @Param('itemId') itemId: string,
+    @Body() body: unknown,
+  ) {
+    return changeActivity(this.crm.db, ownerId, id, itemId, parse(activity, body));
   }
   @Get('applications') applications(@Query() query: Record<string, unknown>) {
     return this.crm.list(ownerId, query);
@@ -116,8 +161,9 @@ export class CrmController {
   @Post('applications/:id/actions/:actionId/complete') complete(
     @Param('id') id: string,
     @Param('actionId') actionId: string,
+    @Body() body: unknown,
   ) {
-    return this.crm.completeAction(ownerId, id, actionId);
+    return this.crm.completeAction(ownerId, id, actionId, body);
   }
   @Post('applications/:id/interviews') interview(@Param('id') id: string, @Body() body: unknown) {
     return this.crm.addInterview(ownerId, id, body);
@@ -213,6 +259,9 @@ export class CrmController {
         'currency',
         'period',
         'contacts',
+        'level',
+        'stack',
+        'stop_conditions',
       ],
       ...data.applications.map((a) => {
         const vacancy = data.vacancies.find((v) => v.id === a.vacancyId);
@@ -230,6 +279,9 @@ export class CrmController {
           a.salaryCurrency,
           a.salaryPeriod,
           JSON.stringify(a.contacts.map(({ name, channel, link }) => ({ name, channel, link }))),
+          a.level,
+          a.stack,
+          a.stopConditions,
         ];
       }),
     ];

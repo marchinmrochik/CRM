@@ -29,6 +29,7 @@ beforeAll(async () => {
     owner,
     {
       companyId: company.id,
+      revision: vacancy.revision,
       title: 'Changed title',
       description: 'Changed requirements',
       source: 'Changed provider',

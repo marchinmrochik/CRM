@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
+import { DeleteRecord, ActivityControls } from './record-controls';
 import { api, ApiError, iso, statuses, type Application, type Resume } from '../../lib/api';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
@@ -78,6 +79,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
       <div className="detail-grid">
         <div className="stack">
           <ApplicationDetails application={a} />
+          <DeleteRecord kind="applications" record={a} />
           <MilestoneForm application={a} refresh={refresh} />
           <section className="panel">
             <h2>{t('Update application')}</h2>
@@ -179,6 +181,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
               <div className="item-row" key={action.id}>
                 <div>
                   <strong>{action.title}</strong>
+                  <ActivityControls application={a} entry={{ kind: 'action', item: action }} />
                   <small
                     className={
                       !action.completedAt && new Date(action.dueAt) < new Date() ? 'overdue' : ''
@@ -191,7 +194,11 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 {!action.completedAt && (
                   <Form
                     submit={t('Complete')}
-                    onSubmit={() => api(`applications/${id}/actions/${action.id}/complete`, {})}
+                    onSubmit={() =>
+                      api(`applications/${id}/actions/${action.id}/complete`, {
+                        revision: a.revision,
+                      })
+                    }
                     onDone={() => void refresh()}
                   >
                     <span />
@@ -234,13 +241,18 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                   {date(interview.scheduledAt)} · {interview.timezone}
                 </p>
                 {interview.outcome && <p>{interview.outcome}</p>}
+                <ActivityControls application={a} entry={{ kind: 'interview', item: interview }} />
                 {interview.status === 'scheduled' && (
                   <Form
                     submit={t('Save outcome')}
                     onSubmit={(data) =>
                       api(
                         `applications/${id}/interviews/${interview.id}`,
-                        { status: data.get('status'), outcome: data.get('outcome') },
+                        {
+                          revision: a.revision,
+                          status: data.get('status'),
+                          outcome: data.get('outcome'),
+                        },
                         'PATCH',
                       )
                     }
@@ -319,6 +331,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
               <div key={note.id} className="note">
                 <p>{note.content}</p>
                 <small>{date(note.createdAt)}</small>
+                <ActivityControls application={a} entry={{ kind: 'note', item: note }} />
               </div>
             ))}
             <Form

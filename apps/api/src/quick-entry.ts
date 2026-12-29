@@ -101,6 +101,9 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
       data: {
         ownerId,
         vacancyId: vacancy.id,
+        level,
+        stack,
+        stopConditions,
         salaryAmount: salary?.amount,
         salaryCurrency: salary?.currency,
         salaryPeriod: salary?.period,

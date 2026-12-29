@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
+import { DeleteRecord } from './record-controls';
 import { api, type Company } from '../../lib/api';
 import { useAction } from '../../components/actions';
 import { useLocale } from '../../components/locale';
@@ -47,8 +48,14 @@ export function CompaniesPage() {
                 t('No website saved')
               )}
             </p>
+            <DeleteRecord kind="companies" record={company} />
             {company.archived ? (
-              <Badge value="archived" />
+              <>
+                <Badge value="archived" />
+                <button className="button" onClick={() => setEditing(company)}>
+                  {t('Edit')}
+                </button>
+              </>
             ) : (
               <div className="button-row">
                 <button className="button" onClick={() => setEditing(company)}>
@@ -58,7 +65,9 @@ export function CompaniesPage() {
                   className="text-button"
                   onClick={() =>
                     confirm(t('Archive this company? Existing history will be preserved.')) &&
-                    void run(() => api(`companies/${company.id}/archive`, {}))
+                    void run(() =>
+                      api(`companies/${company.id}/archive`, { revision: company.revision }),
+                    )
                   }
                 >
                   {t('Archive')}

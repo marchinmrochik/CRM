@@ -21,6 +21,9 @@ export const salaryInput = z
 export const applicationDetails = z
   .object({
     revision: z.number().int().nonnegative(),
+    level: z.string().trim().max(200).optional(),
+    stack: z.string().trim().max(10000).optional(),
+    stopConditions: z.string().trim().max(10000).optional(),
     location: z.string().trim().max(5000),
     workMode: z.enum(['unknown', 'remote', 'hybrid', 'office']),
     url: link,

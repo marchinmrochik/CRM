@@ -149,10 +149,12 @@ describe('Structured resume integrity in PostgreSQL', () => {
       submittedAt: new Date().toISOString(),
       resumeId: artifactId,
     });
+    const original = await crm.vacancy(owner, vacancyId);
     await crm.saveVacancy(
       owner,
       {
-        companyId: a.vacancySnapshot && (await crm.vacancy(owner, vacancyId)).companyId,
+        companyId: original.companyId,
+        revision: original.revision,
         title: 'Changed role',
         description: 'Changed description',
       },
@@ -204,7 +206,7 @@ describe('Structured resume integrity in PostgreSQL', () => {
       'Approve at least one',
     );
     const exported = await crm.exportData(owner);
-    expect(exported.schemaVersion).toBe(7);
+    expect(exported.schemaVersion).toBe(8);
     expect(exported.resumeVersions).toHaveLength(1);
     expect(exported.profile).not.toBeNull();
   });

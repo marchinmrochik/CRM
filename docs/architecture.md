@@ -29,6 +29,12 @@
 12. Prisma models are not returned as a public contract by new endpoints.
 13. Interface text exists in English, Russian and Ukrainian.
 
+## Record changes
+
+Companies and vacancies have independent revisions. Notes, actions, interviews and contacts share their application revision. Adding a related record increments the revision. Updating or removing one requires a matching revision. The related change and its event commit together.
+
+Deleting an application removes its dependent history, notes, actions, contacts and interviews by foreign key cascade. The runtime role cannot remove individual events. Deleting individual activities preserves their historical events. A referenced company or vacancy cannot be deleted. Resume artifacts and versions live independently and are never removed by application deletion. Editable application fields are separate from the original vacancy snapshot.
+
 ## Web application
 
 1. Every section and every opened record has its own address. Files in `apps/web/app` only connect an address to a page from `apps/web/features/<section>`.

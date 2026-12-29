@@ -17,7 +17,9 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
     queryKey: ['companies'],
     queryFn: () => api<Company[]>('companies'),
   });
-  const active = companies.data?.filter((company) => !company.archived);
+  const active = companies.data?.filter(
+    (company) => !company.archived || company.id === vacancy?.companyId,
+  );
   if (addingCompany) return <CompanyDialog onClose={() => setAddingCompany(false)} />;
   return (
     <Dialog
@@ -42,7 +44,7 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
           onSubmit={(data) =>
             api(
               vacancy ? `vacancies/${vacancy.id}` : 'vacancies',
-              Object.fromEntries(data),
+              { ...Object.fromEntries(data), revision: vacancy?.revision },
               vacancy ? 'PATCH' : 'POST',
             )
           }

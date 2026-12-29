@@ -1,4 +1,5 @@
 'use client';
+import { useConfirmLeave } from '../../components/unsaved-changes';
 import { api, type Company } from '../../lib/api';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
@@ -6,14 +7,21 @@ import { Dialog, Field, Form } from '../../components/ui';
 
 export function CompanyDialog({ company, onClose }: { company?: Company; onClose: () => void }) {
   const { t } = useLocale();
+  const ask = useConfirmLeave();
   const refresh = useRefresh();
   return (
-    <Dialog title={company ? t('Edit company') : t('Add company')} onClose={onClose}>
+    <Dialog
+      title={company ? t('Edit company') : t('Add company')}
+      onClose={() => {
+        if (ask()) onClose();
+      }}
+    >
       <Form
+        protectEdits
         onSubmit={(data) =>
           api(
             company ? `companies/${company.id}` : 'companies',
-            { name: data.get('name'), website: data.get('website') },
+            { revision: company?.revision, name: data.get('name'), website: data.get('website') },
             company ? 'PATCH' : 'POST',
           )
         }

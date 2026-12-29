@@ -21,6 +21,7 @@ enum ApplicationStatus {
 }
 
 model Company {
+  revision Int @default(0)
   id String @id @default(uuid())
   ownerId String
   name String
@@ -32,6 +33,7 @@ model Company {
 }
 
 model Vacancy {
+  revision Int @default(0)
   id String @id @default(uuid())
   ownerId String
   companyId String
@@ -59,6 +61,9 @@ model Application {
   location String?
   workMode String?
   url String?
+  level String?
+  stack String?
+  stopConditions String?
   salaryAmount Decimal? @db.Decimal(14, 2)
   salaryCurrency String?
   salaryPeriod String?
@@ -91,7 +96,7 @@ model Contact {
 model ApplicationEvent {
   id String @id @default(uuid())
   applicationId String
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   type String
   label String
   metadata Json
@@ -104,7 +109,7 @@ model ApplicationEvent {
 model Note {
   id String @id @default(uuid())
   applicationId String
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   content String
   createdAt DateTime @default(now())
 }
@@ -112,7 +117,7 @@ model Note {
 model NextAction {
   id String @id @default(uuid())
   applicationId String
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   title String
   dueAt DateTime
   completedAt DateTime?
@@ -121,7 +126,7 @@ model NextAction {
 model Interview {
   id String @id @default(uuid())
   applicationId String
-  application Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   type String
   scheduledAt DateTime
   timezone String

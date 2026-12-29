@@ -1,3 +1,4 @@
+import { activity, changeActivity, deleteRecord, deletion } from '../apps/api/src/record-changes';
 import { quickInput, saveQuickEntry } from '../apps/api/src/quick-entry';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
@@ -48,7 +49,7 @@ describe('PostgreSQL integrity', () => {
   it('preserves captured evidence when vacancy content changes', async () => {
     await crm.saveVacancy(
       owner,
-      { companyId, title: 'Changed role', description: 'Edited description' },
+      { revision: 0, companyId, title: 'Changed role', description: 'Edited description' },
       vacancyId,
     );
     const row = await crm.application(owner, applicationId);
@@ -91,10 +92,11 @@ describe('PostgreSQL integrity', () => {
       dueAt: '2026-11-05T10:00:00.000Z',
     });
     expect((await crm.list(owner, {})).items[0].actions[0].id).toBe(action.id);
-    await crm.completeAction(owner, applicationId, action.id);
-    await expect(crm.completeAction(owner, applicationId, action.id)).rejects.toThrow(
-      'already completed',
-    );
+    const { revision } = await crm.application(owner, applicationId);
+    await crm.completeAction(owner, applicationId, action.id, { revision });
+    await expect(
+      crm.completeAction(owner, applicationId, action.id, { revision: revision + 1 }),
+    ).rejects.toThrow('already completed');
     expect((await crm.list(owner, {})).items[0].actions).toHaveLength(0);
     await expect(crm.addNote(owner, applicationId, { content: ' ' })).rejects.toThrow();
     for (const write of [
@@ -104,7 +106,7 @@ describe('PostgreSQL integrity', () => {
           title: 'Foreign action',
           dueAt: '2026-11-05T10:00:00.000Z',
         }),
-      () => crm.completeAction('another-owner', applicationId, action.id),
+      () => crm.completeAction('another-owner', applicationId, action.id, { revision }),
     ])
       await expect(write()).rejects.toThrow('Application not found');
     const row = await crm.application(owner, applicationId);
@@ -124,14 +126,18 @@ describe('PostgreSQL integrity', () => {
       crm.addInterview(owner, applicationId, { ...input, timezone: 'Mars/Olympus' }),
     ).rejects.toThrow();
     const interview = await crm.addInterview(owner, applicationId, input);
+    const { revision } = await crm.application(owner, applicationId);
     const outcome = { status: 'completed', outcome: 'Next round' };
     await expect(
-      crm.updateInterview('another-owner', applicationId, interview.id, outcome),
+      crm.updateInterview('another-owner', applicationId, interview.id, { ...outcome, revision }),
     ).rejects.toThrow('Application not found');
-    await crm.updateInterview(owner, applicationId, interview.id, outcome);
-    await expect(crm.updateInterview(owner, applicationId, interview.id, outcome)).rejects.toThrow(
-      'already resolved',
-    );
+    await crm.updateInterview(owner, applicationId, interview.id, { ...outcome, revision });
+    await expect(
+      crm.updateInterview(owner, applicationId, interview.id, {
+        ...outcome,
+        revision: revision + 1,
+      }),
+    ).rejects.toThrow('already resolved');
     const row = await crm.application(owner, applicationId);
     expect(row.interviews).toHaveLength(1);
     expect(row.interviews[0]).toMatchObject(outcome);
@@ -265,4 +271,102 @@ it('matches duplicate links and companies atomically, and rolls back invalid res
       where: { ownerId: owner, name: { contains: 'example', mode: 'insensitive' } },
     }),
   ).toBe(1);
+});
+
+it('prevents stale edits, cross-owner deletion and loss of shared submission evidence', async () => {
+  const c = await crm.saveCompany(owner, { name: 'Example revisions' });
+  const v = await crm.saveVacancy(owner, {
+    companyId: c.id,
+    title: 'Example revisions',
+    description: 'Keep me',
+  });
+  const a = await crm.createApplication(owner, { vacancyId: v.id });
+  const b = await crm.createApplication(owner, { vacancyId: v.id, allowRepeat: true });
+  const artifact = await db.resumeArtifact.create({
+    data: {
+      ownerId: owner,
+      name: 'Synthetic.pdf',
+      storageKey: randomUUID() + '.pdf',
+      size: 5,
+      checksum: 'synthetic',
+    },
+  });
+  try {
+    for (const app of [a, b])
+      await crm.transition(owner, app.id, {
+        status: 'applied',
+        submittedAt: new Date().toISOString(),
+        resumeId: artifact.id,
+        revision: 0,
+      });
+    await crm.saveCompany(owner, { name: 'Renamed', revision: 0 }, c.id);
+    await expect(crm.saveCompany(owner, { name: 'Stale', revision: 0 }, c.id)).rejects.toThrow(
+      'changed',
+    );
+    await expect(
+      crm.saveVacancy(
+        owner,
+        { companyId: c.id, title: 'Stale', description: 'Stale', revision: 3 },
+        v.id,
+      ),
+    ).rejects.toThrow('changed');
+    expect(deletion.safeParse({ revision: 1 }).success).toBe(false);
+    expect(activity.safeParse({ kind: 'delete_note', revision: 1 }).success).toBe(false);
+    await expect(deleteRecord(db, owner, 'companies', c.id, 1)).rejects.toThrow('vacancies');
+    await expect(deleteRecord(db, owner, 'vacancies', v.id, 0)).rejects.toThrow('applications');
+    const n = await crm.addNote(owner, a.id, { content: 'First' });
+    const action = await crm.addAction(owner, a.id, {
+      title: 'Call',
+      dueAt: new Date().toISOString(),
+    });
+    const interview = await crm.addInterview(owner, a.id, {
+      type: 'other',
+      scheduledAt: new Date().toISOString(),
+      timezone: 'UTC',
+    });
+    const edit = { kind: 'note' as const, revision: 4, content: 'Second' };
+    await expect(changeActivity(db, 'another-owner', a.id, n.id, edit)).rejects.toThrow('changed');
+    await expect(changeActivity(db, owner, b.id, n.id, { ...edit, revision: 1 })).rejects.toThrow(
+      'changed',
+    );
+    await changeActivity(db, owner, a.id, n.id, edit);
+    await expect(changeActivity(db, owner, a.id, n.id, edit)).rejects.toThrow('changed');
+    await changeActivity(db, owner, a.id, action.id, {
+      kind: 'action',
+      title: 'New call',
+      dueAt: new Date().toISOString(),
+      revision: 5,
+    });
+    await changeActivity(db, owner, a.id, interview.id, {
+      kind: 'interview',
+      type: 'technical',
+      scheduledAt: new Date().toISOString(),
+      timezone: 'UTC',
+      outcome: '',
+      revision: 6,
+    });
+    await changeActivity(db, owner, a.id, n.id, {
+      kind: 'delete_note',
+      revision: 7,
+      confirm: true,
+    });
+    const current = await crm.application(owner, a.id);
+    expect(current.notes).toHaveLength(0);
+    expect(current.actions[0].title).toBe('New call');
+    expect(current.interviews[0].type).toBe('technical');
+    expect(current.events.some((e) => e.type === 'note_deleted')).toBe(true);
+    await expect(deleteRecord(db, 'another-owner', 'applications', a.id, 8)).rejects.toThrow(
+      'changed',
+    );
+    await expect(deleteRecord(db, owner, 'applications', a.id, 7)).rejects.toThrow('changed');
+    await deleteRecord(db, owner, 'applications', a.id, 8);
+    expect((await crm.application(owner, b.id)).resume?.id).toBe(artifact.id);
+    expect(await db.applicationEvent.count({ where: { applicationId: a.id } })).toBe(0);
+    await deleteRecord(db, owner, 'applications', b.id, 1);
+    await deleteRecord(db, owner, 'vacancies', v.id, 0);
+    await deleteRecord(db, owner, 'companies', c.id, 1);
+  } finally {
+    await db.application.deleteMany({ where: { ownerId: owner, id: { in: [a.id, b.id] } } });
+    await db.resumeArtifact.deleteMany({ where: { ownerId: owner, id: artifact.id } });
+  }
 });
