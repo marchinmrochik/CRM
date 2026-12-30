@@ -142,7 +142,7 @@ function Focused({ children }: { children: React.ReactNode }) {
   return (
     <div className="focused-shell" onClickCapture={load}>
       <div className="focused-bar">
-        <a className="brand" href="/preparation/interview">
+        <a className="brand" href="/preparation">
           <Brand />
         </a>
         <LanguagePicker />

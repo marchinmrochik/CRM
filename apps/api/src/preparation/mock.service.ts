@@ -8,6 +8,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
 import { AiService } from '../ai/ai.service';
+import { englishReview } from '../ai/tasks/english-review';
 import { interviewReport } from '../ai/tasks/interview-report';
 import { interviewTurn, type InterviewTurn } from '../ai/tasks/interview-turn';
 import { parse } from '../crm.service';
@@ -28,6 +29,8 @@ import {
   topicsSchema,
   type MockTopic,
 } from './mock.domain';
+import { SettingsService } from '../settings.service';
+import { explanation } from '../english/english.domain';
 import { lockPreparation } from './owner-lock';
 import { dateDay, dayDate, today } from './plan.domain';
 import { insertQuestions } from './questions.service';
@@ -38,6 +41,7 @@ type Transaction = Prisma.TransactionClient;
 type Mock = MockInterview & { turns: MockTurn[] };
 const turnTask = interviewTurn.id as 'interview.turn';
 const reportTask = interviewReport.id as 'interview.report';
+const englishTask = englishReview.id as 'english.review';
 const include = { turns: { orderBy: { position: 'asc' as const } } };
 const topicsOf = (mock: MockInterview) => topicsSchema.parse(mock.topics);
 const isWaiting = ({ turns }: Mock) => !turns.length || turns.at(-1)!.answer !== null;
@@ -50,6 +54,7 @@ export class MockService {
     @Inject(OperationsService) private readonly operations: OperationsService,
     @Inject(AiService) private readonly ai: AiService,
     @Inject(StudyService) private readonly study: StudyService,
+    @Inject(SettingsService) private readonly settings: SettingsService,
   ) {}
   async list(ownerId: string) {
     const rows = await this.db.mockInterview.findMany({
@@ -113,6 +118,7 @@ export class MockService {
           topics,
           questionLimit: input.questions,
           minutes: input.minutes,
+          reviewEnglish: input.reviewEnglish && input.language === 'en',
         },
         include,
       });
@@ -214,6 +220,29 @@ export class MockService {
         })),
       },
       { targetId: id, key: id },
+    );
+  }
+  /** Only the language of the answers. It never sees the grades and changes nothing in the report. */
+  async reviewEnglish(ownerId: string, id: string, body: unknown) {
+    const { explainIn } = parse(explanation, body);
+    const mock = await this.find(this.db, ownerId, id);
+    if (mock.state !== 'finished' || !mock.reviewEnglish) throw changedElsewhere();
+    const answers = mock.turns.filter((turn) => turn.answer);
+    if (!answers.length) throw new BadRequestException('Answer at least one question first.');
+    const { value } = await this.settings.get(ownerId, 'application.english');
+    return this.ai.start(
+      ownerId,
+      englishTask,
+      {
+        level: value.level,
+        explainIn,
+        answers: answers.map(({ position, question, answer }) => ({
+          number: position,
+          question,
+          text: answer,
+        })),
+      },
+      { targetId: id, key: `${id}-${explainIn}` },
     );
   }
   /** Puts chosen questions into the question bank, or brings the known ones back tomorrow. */
@@ -463,6 +492,7 @@ function view(mock: Mock) {
     topics: topicsOf(mock).map((topic) => topic.name),
     questionLimit: mock.questionLimit,
     minutes: mock.minutes,
+    reviewEnglish: mock.reviewEnglish,
     spentSeconds: mock.spentSeconds,
     createdAt: mock.createdAt,
     finishedAt: mock.finishedAt,

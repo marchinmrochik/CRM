@@ -8,6 +8,7 @@
 | `apps/api/src`             | NestJS API: sign-in, validation, business rules, storage              |
 | `apps/api/src/ai`          | AI tasks, providers, routing and test fixtures                        |
 | `apps/api/src/preparation` | Study catalog, questions, study plan and repetition                   |
+| `apps/api/src/english`     | English practice: scenarios, own cards, checks                        |
 | `apps/api/src/speech`      | Files of speech recognition models                                    |
 | `apps/api/src/worker.ts`   | Separate process for background work: PDF creation, AI calls, retries |
 | `apps/api/prisma`          | Schema and migrations                                                 |
@@ -65,11 +66,17 @@ Generated resumes use one column of real text and embedded Noto Sans fonts. A bo
 - Key points of an open question never leave the API before the interview ends.
 - A review by AI changes neither the questions nor their repetition. The owner chooses what goes to study.
 
+## English
+
+- A card is known by its permanent key. Built-in scenarios live in `english/english.data.ts`; personal ones are made each time from approved facts without contacts, so a removed fact removes its scenario. Only cards made by the owner store a text.
+- Practice uses the same repetition as questions, but no plan and no target date.
+- The task `english.review` judges only the language, and the reviews of technical answers never lower a grade for it. A mistake is shown only when its quote is in the answer. Cards are made only of mistakes that the owner marked.
+
 ## Voice
 
 - Speech becomes text in the browser: `apps/web/speech/worker.ts` runs a Whisper model with WebAssembly. `speech/build.mjs` prepares the worker before every web build. Sound is kept only in the memory of the page; it is never sent, saved or logged.
 - Models are listed in `apps/api/src/speech/speech.models.ts` with a fixed revision, size and hash of every file. They are downloaded into the ignored `storage/models` only after a click. A new model needs new hashes from its source.
-- Only `/preparation/interview/:id/voice` and the worker have headers for the microphone and WebAssembly. The browser keeps these permissions until another document is loaded, so this screen uses the focused shell, where every link loads a full page.
+- Only the voice screens listed in `next.config.ts` and the worker have headers for the microphone and WebAssembly. The browser keeps these permissions until another document is loaded, so these screens use the focused shell, where every link loads a full page.
 - Questions are read aloud only with voices that the browser marks as local. The choice belongs to the browser, not to the data.
 
 ## Notifications

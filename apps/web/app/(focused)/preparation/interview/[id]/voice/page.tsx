@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { VoiceMockPage } from '../../../../../../features/preparation/voice-mock-page';
+import { VoiceMockPage } from '../../../../../../features/preparation/voice-pages';
 import { isRecordId } from '../../../../../../lib/record-id';
 
 export default async function Page({ params }: PageProps<'/preparation/interview/[id]/voice'>) {

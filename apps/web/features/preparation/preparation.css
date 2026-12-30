@@ -366,3 +366,29 @@ details[open] > summary {
 .reading {
   margin-bottom: 14px;
 }
+
+.english-review {
+  margin-bottom: 14px;
+}
+.english-review h3 {
+  margin-top: 18px;
+}
+.study-question details + .field {
+  margin-top: 14px;
+}
+.english-review .mistakes {
+  padding: 0;
+  list-style: none;
+}
+.mistakes li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.mistakes p {
+  margin: 4px 0 0;
+}
+.mistakes ins {
+  font-weight: 600;
+  text-decoration: none;
+}

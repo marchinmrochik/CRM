@@ -34,6 +34,8 @@ import { PlanService } from './preparation/plan.service';
 import { StudyService } from './preparation/study.service';
 import { QuestionsService } from './preparation/questions.service';
 import { Database } from './database';
+import { EnglishController } from './english/english.controller';
+import { EnglishService } from './english/english.service';
 import { SpeechController } from './speech/speech.controller';
 import { preparedFetch, preparedModels } from './speech/speech.fake';
 import { speechModels } from './speech/speech.models';
@@ -82,6 +84,7 @@ class SafeErrors implements ExceptionFilter {
     PreparationController,
     NotificationsController,
     SpeechController,
+    EnglishController,
   ],
   providers: [
     Database,
@@ -99,6 +102,7 @@ class SafeErrors implements ExceptionFilter {
     QuestionsService,
     GenerationService,
     MockService,
+    EnglishService,
     {
       provide: SpeechService,
       useFactory: () =>

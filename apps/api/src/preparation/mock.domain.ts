@@ -14,6 +14,8 @@ export const mockInput = z.strictObject({
   language: z.enum(languages),
   questions: z.number().int().min(3).max(20),
   minutes: z.number().int().min(5).max(120),
+  /** Only an interview in English can have it. */
+  reviewEnglish: z.boolean().default(false),
 });
 export const mockAnswer = z.strictObject({
   position: z.number().int().positive(),

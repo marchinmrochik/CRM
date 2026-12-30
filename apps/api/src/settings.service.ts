@@ -1,4 +1,5 @@
 import { notificationSettings } from './notifications/notification.domain';
+import { englishSettings } from './english/english.domain';
 import { periods } from './reminders';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
@@ -30,6 +31,7 @@ const definitions = {
     schema: notificationSettings,
     repair: () => notificationSettings.parse({}),
   },
+  'application.english': { schema: englishSettings, repair: () => englishSettings.parse({}) },
   'application.reminders': { schema: periods, repair: () => periods.parse({}) },
   'ai.routing': { schema: aiRoutingSchema, repair: repairAiRouting },
 };

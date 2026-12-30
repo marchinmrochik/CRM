@@ -146,6 +146,9 @@ export class PreparationController {
   @Post('mock/:id/report') reportMock(@Param('id') id: string) {
     return this.mocks.report(ownerId, id);
   }
+  @Post('mock/:id/english') reviewEnglish(@Param('id') id: string, @Body() body: unknown) {
+    return this.mocks.reviewEnglish(ownerId, id, body);
+  }
   @Post('mock/:id/questions') studyMock(@Param('id') id: string, @Body() body: unknown) {
     return this.mocks.addToStudy(ownerId, id, body);
   }

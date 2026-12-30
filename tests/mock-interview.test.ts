@@ -24,7 +24,7 @@ const operations = new OperationsService(db, new ResumeService(db, crm));
 const settings = new SettingsService(db);
 const ai = new AiService(operations, settings);
 const study = new StudyService(db);
-const mocks = new MockService(db, operations, ai, study);
+const mocks = new MockService(db, operations, ai, study, settings);
 const questions = new QuestionsService(db);
 const catalogs = new CatalogService(db);
 const owner = `mock-test-${randomUUID()}`;
@@ -337,5 +337,29 @@ describe('the review', () => {
       turns: [{ ...turn, strength: 'Clear.', missed: [2], better: null }],
     });
     expect(() => check([{ ...turn, position: 9 }])).toThrow('position');
+  });
+});
+describe('feedback on English', () => {
+  it('is separate, only for interviews in English, and can be off', async () => {
+    const finished = async (change: object) => {
+      const { id } = await mocks.start(owner, input({ reviewEnglish: true, ...change }));
+      await ask(id);
+      await mocks.answer(owner, id, { position: 1, answer: 'I has a strong plan.' });
+      return mocks.finish(owner, id);
+    };
+    const off = await finished({ reviewEnglish: false });
+    await expect(mocks.reviewEnglish(owner, off.id, { explainIn: 'ru' })).rejects.toThrow();
+    const russian = await finished({ language: 'ru' });
+    expect(russian.reviewEnglish).toBe(false);
+    const mock = await finished({});
+    const run = await mocks.reviewEnglish(owner, mock.id, { explainIn: 'ru' });
+    const { input: sent } = await waitingRun(mock.id, 'english.review');
+    expect(run.targetId).toBe(mock.id);
+    expect(sent).toMatchObject({
+      explainIn: 'ru',
+      answers: [{ number: 1, text: 'I has a strong plan.' }],
+    });
+    // The technical review neither waits for it nor reads it.
+    expect((await mocks.report(owner, mock.id)).task).toBe('interview.report');
   });
 });

@@ -535,6 +535,8 @@ model MockInterview {
   topics Json
   questionLimit Int
   minutes Int
+  /// Feedback on English is separate from the technical review.
+  reviewEnglish Boolean @default(false)
   spentSeconds Int @default(0)
   /// Time counts from here, or from the last question when that is later.
   resumedAt DateTime @default(now())
@@ -559,4 +561,24 @@ model MockTurn {
   askedAt DateTime @default(now())
   answeredAt DateTime?
   @@id([interviewId, position])
+}
+
+/// What the owner remembers about one card of English practice. The text is stored only for cards
+/// that the owner made; the other ones come from the built-in list or the approved profile.
+model EnglishCard {
+  id String @id @default(uuid())
+  ownerId String
+  key String
+  prompt String?
+  points String[]
+  /// The answer that is being written, for the next repetition.
+  draft String @default("")
+  repetitions Int @default(0)
+  stability Float?
+  difficulty Float?
+  lastOn DateTime? @db.Date
+  dueOn DateTime? @db.Date
+  lastGrade StudyGrade?
+  createdAt DateTime @default(now())
+  @@unique([ownerId, key])
 }

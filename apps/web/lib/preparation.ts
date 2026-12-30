@@ -257,6 +257,7 @@ export interface MockInterview extends Omit<MockSummary, 'answered'> {
   topics: string[];
   questionLimit: number;
   minutes: number;
+  reviewEnglish: boolean;
   spentSeconds: number;
   finishedAt: string | null;
   /** The next question is on its way. */

@@ -32,17 +32,19 @@ const config: NextConfig = {
           },
         ],
       },
-      // The later rule wins. Only this screen may use the microphone.
-      {
-        source: '/preparation/interview/:id/voice',
-        headers: [
-          ...speechHeaders,
-          {
-            key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
-          },
-        ],
-      },
+      // The later rule wins. Only these screens may use the microphone.
+      ...['/preparation/interview/:id/voice', '/preparation/english/practice/voice'].map(
+        (source) => ({
+          source,
+          headers: [
+            ...speechHeaders,
+            {
+              key: 'Permissions-Policy',
+              value: 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()',
+            },
+          ],
+        }),
+      ),
       { source: '/build/speech/:path*', headers: speechHeaders },
     ];
   },

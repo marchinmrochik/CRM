@@ -465,6 +465,11 @@ describe('test provider', () => {
         },
       ],
     },
+    'english.review': {
+      level: 'B2',
+      explainIn: 'ru',
+      answers: [{ number: 1, question: 'Tell me about yourself.', text: 'I has a plan.' }],
+    },
     'answer.grade': {
       question: 'What is a key?',
       level: 'junior',

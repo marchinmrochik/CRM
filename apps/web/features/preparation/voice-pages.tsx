@@ -8,10 +8,19 @@ import {
   type Recognizer,
   type SpeechState,
 } from '../../lib/speech-input';
+import { EnglishPractice } from './english-practice';
 import { MockPage } from './mock-page';
+import type { Voice } from './voice-answer';
 
-/** The only screen that may use the microphone. The model stays loaded for the whole interview. */
+// The only screens that may use the microphone; their addresses have their own headers.
 export function VoiceMockPage({ id }: { id: string }) {
+  return <MockPage id={id} voice={useVoice()} />;
+}
+export function VoiceEnglishPractice({ card }: { card: string }) {
+  return <EnglishPractice card={card} voice={useVoice()} />;
+}
+/** The model stays loaded while the screen is open. */
+function useVoice(): Voice {
   const speech = useQuery({ queryKey: ['speech'], queryFn: () => api<SpeechState>('speech') });
   const model = bestModel(speech.data)?.id;
   const engine = speech.data?.engine;
@@ -25,5 +34,5 @@ export function VoiceMockPage({ id }: { id: string }) {
       setRecognizer(null);
     };
   }, [engine, model]);
-  return <MockPage id={id} voice={{ recognizer, missing: speech.isSuccess && !model }} />;
+  return { recognizer, missing: speech.isSuccess && !model };
 }

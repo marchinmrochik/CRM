@@ -39,7 +39,7 @@ test('a mock interview runs with AI, survives a reload and gives a review to stu
     await expect(question).toHaveText(/What matters in Azure/, { timeout: 20000 });
     await expect(page.getByText('Key points')).toHaveCount(0);
 
-    await page.getByLabel('Your answer').fill('A strong answer');
+    await page.getByLabel('Your answer').fill('I has a strong answer');
     await page.getByRole('button', { name: 'Send answer' }).click();
     await expect(question).toHaveText(/What matters in Git/, { timeout: 20000 });
     await page.getByRole('button', { name: 'Pause' }).click();
@@ -63,6 +63,10 @@ test('a mock interview runs with AI, survives a reload and gives a review to stu
     });
     await expect(page.locator('.mock-turns > li')).toHaveCount(2);
     await expect(page.getByText('Missed', { exact: true })).toHaveCount(2);
+    await page.getByRole('button', { name: 'Check my English' }).click();
+    await expect(page.getByText('I have a strong answer')).toBeVisible({ timeout: 20000 });
+    // The technical grade stays as it was.
+    await expect(page.locator('.mock-turns > li').first()).toContainText('Good');
     await page.screenshot({ path: 'test-results/screens/mock-review.png', fullPage: true });
     await page.getByRole('button', { name: 'Add chosen questions to study: 1' }).click();
     await expect(page.getByText('Added to your questions: 1.')).toBeVisible();

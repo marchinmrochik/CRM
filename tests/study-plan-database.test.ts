@@ -173,7 +173,7 @@ describe('study plan', () => {
     );
     const results = await Promise.all([
       plans.answer(owner, answer, at(2)),
-      plans.answer(owner, { ...answer, grade: 'forgot' }, at(2)),
+      plans.answer(owner, { ...answer, grade: 'easy' }, at(2)),
     ]);
     expect(results.map((result) => result.recorded).sort()).toEqual([false, true]);
     expect(await plans.answer(owner, answer, at(2))).toMatchObject({ recorded: false });

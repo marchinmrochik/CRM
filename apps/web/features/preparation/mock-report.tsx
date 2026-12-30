@@ -7,10 +7,12 @@ import {
   type MockReport,
   type MockTurn,
 } from '../../lib/preparation';
+import type { EnglishReview } from '../../lib/english';
 import { AiTaskStatus, isActiveRun, useAiTask } from '../../components/ai-task';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { Empty, ErrorNotice } from '../../components/ui';
+import { EnglishReviewView } from './english-review';
 
 type Review = MockReport['turns'][number];
 interface Added {
@@ -61,7 +63,43 @@ export function MockReportView({ mock }: { mock: MockInterview }) {
         )}
       </section>
       <Turns key={report ? 'reviewed' : 'open'} mock={mock} reviews={reviews} />
+      {mock.reviewEnglish && <EnglishOfInterview mock={mock} />}
     </>
+  );
+}
+/** Separate from the review above: mistakes of language do not change the technical grades. */
+function EnglishOfInterview({ mock }: { mock: MockInterview }) {
+  const { t, locale } = useLocale();
+  const ai = useAiTask<EnglishReview>('english.review', mock.id);
+  if (!mock.turns.some((turn) => turn.answer)) return null;
+  const review = ai.run?.status === 'succeeded' ? ai.run.result : null;
+  return (
+    <section className="panel">
+      <h2>{t('Your English')}</h2>
+      {review ? (
+        <EnglishReviewView
+          runId={ai.run!.id}
+          review={review}
+          titles={Object.fromEntries(mock.turns.map((turn) => [turn.position, turn.question]))}
+        />
+      ) : (
+        <>
+          <p>{t('A check of the language only. It does not change the grades of your answers.')}</p>
+          <AiTaskStatus ai={ai} manual={t('Practise with your own cards on the English page.')} />
+          {ai.state === 'ready' && (!ai.run || ai.run.status === 'cancelled') && (
+            <button
+              className="button"
+              disabled={ai.pending}
+              onClick={() =>
+                void ai.start(`preparation/mock/${mock.id}/english`, { explainIn: locale })
+              }
+            >
+              {t('Check my English')}
+            </button>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 /** The weak questions are marked already; the owner decides which of them to study. */

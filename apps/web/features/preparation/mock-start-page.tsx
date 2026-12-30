@@ -105,6 +105,7 @@ function StartForm({
   const [level, setLevel] = useState<Level>(choice.topics[0]?.level ?? 'middle');
   const [language, setLanguage] = useState<Locale>(choice.language ?? locale);
   const [own, setOwn] = useState(false);
+  const [reviewEnglish, setReviewEnglish] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const name = (id: string) =>
     catalog.technologies.find((item) => item.id === id)?.names[locale] ?? '';
@@ -131,6 +132,7 @@ function StartForm({
           technologyIds: topics,
           level,
           language,
+          reviewEnglish: language === 'en' && reviewEnglish,
           ...length,
         });
         router.push(`/preparation/interview/${id}`);
@@ -216,6 +218,16 @@ function StartForm({
             </select>
           </Field>
         </div>
+        {language === 'en' && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={reviewEnglish}
+              onChange={(event) => setReviewEnglish(event.target.checked)}
+            />
+            {t('Offer a separate check of my English at the end')}
+          </label>
+        )}
         {withAi && (
           <label className="check">
             <input

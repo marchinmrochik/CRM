@@ -24,7 +24,7 @@ export const answerGrade = defineAiTask({
   }),
   prompt: ({ question, level, keyPoints, answer }) => ({
     instructions:
-      'Compare the answer of a candidate with the key points of a good answer to an interview question. Judge the meaning, not the words; the answer may be in another language. Put the number of every key point into exactly one list: covered when the answer clearly expresses it, otherwise missed. Grade: forgot when the main idea is missing or wrong; hard when only a part is right; good when the main points are right; easy when the answer is complete and exact. In advice give the one most useful improvement, or correct the most serious mistake, in one short sentence in the language of the question. Do not invent key points.',
+      'Compare the answer of a candidate with the key points of a good answer to an interview question. Judge the meaning, not the words or mistakes of language; the answer may be in another language. Put the number of every key point into exactly one list: covered when the answer clearly expresses it, otherwise missed. Grade: forgot when the main idea is missing or wrong; hard when only a part is right; good when the main points are right; easy when the answer is complete and exact. In advice give the one most useful improvement, or correct the most serious mistake, in one short sentence in the language of the question. Do not invent key points.',
     data: {
       question,
       level,

@@ -44,7 +44,7 @@ const workerId = randomUUID(),
   ai = new AiService(operations, appSettings),
   study = new StudyService(db),
   generation = new GenerationService(db, operations, ai),
-  mocks = new MockService(db, operations, ai, study),
+  mocks = new MockService(db, operations, ai, study, appSettings),
   notifications = new NotificationService(
     db,
     appSettings,

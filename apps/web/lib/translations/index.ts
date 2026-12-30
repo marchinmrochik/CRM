@@ -1,6 +1,7 @@
 import { ai } from './ai';
 import { applications } from './applications';
 import { common } from './common';
+import { english } from './english';
 import { preparation } from './preparation';
 import { resume } from './resume';
 import { settings } from './settings';
@@ -12,7 +13,17 @@ export type Locale = 'en' | 'ru' | 'uk';
 
 // English source strings are stable UI keys; candidate-authored content is never translated.
 // A text used by several sections belongs to "common".
-export const sections = { common, today, applications, resume, preparation, settings, voice, ai };
+export const sections = {
+  common,
+  today,
+  applications,
+  resume,
+  preparation,
+  english,
+  settings,
+  voice,
+  ai,
+};
 export const messages = Object.values(sections).flat();
 
 const dictionaries = {
