@@ -26,6 +26,10 @@ Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 an
 
 `tests/e2e/sign-in.setup.ts` checks sign-in once per run and saves the session to the ignored `test-results/.auth/storage-state.json`. Every other browser scenario starts signed in with it. A scenario that signs in, signs out or expires a session starts with an empty `storageState` and uses its own session, so the shared one stays valid. Scenarios import `test` from `tests/e2e/fixtures.ts`, which waits for the next minute when the API read limit is nearly used up.
 
+## Backup drill
+
+Run `node scripts/test-backup.mjs` with the pinned PostgreSQL image available locally. It uses a fresh container with networking disabled and an OS temporary folder. The drill compares restored rows and PDF hashes, injects a full disk error and checks corruption, interruption and retention. It reads no application configuration.
+
 ## Behavior matrix
 
 - **CRM:** transition matrix, input bounds, ownership, snapshots, revisions, notes, follow-ups, interviews and browser submission journey.

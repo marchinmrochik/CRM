@@ -1,30 +1,35 @@
-# Backup and Restore
+# Backup and restore
 
-After a live restore, re-run `node scripts/runtime-role.mjs` before restarting API/worker to reapply runtime grants and protected-table restrictions. Restore drills deliberately use `--no-owner --no-acl` and do not verify production role grants by themselves. Keep the private `.env` credentials separately protected; database dumps do not reconstruct service passwords. Server-side authentication age is enforced, so restored or legacy sessions may require signing in again.
+## Daily copies
 
-## Create and verify
+In Settings → Data choose an existing private Windows folder outside Git, set the retention count (1–365, default 7) and confirm daily backups. Use a local fixed or removable drive. Keep the folder outside sync services and shared folders. Copies contain private records, sessions, AI inputs and results, and PDFs in plain form. Protect the drive and keep another offline copy. Protect credentials and ignored local documents separately.
+
+The Windows worker checks once a minute while running. The first run after enabling or saving starts a new series of checks. It schedules one copy per UTC day for the current settings version and catches up once when the app starts. Saving starts a new check even after a failure. Disabling stops future scheduling. Let any running copy finish before disconnecting the drive.
+
+Settings shows the last verified copy for the current settings. Today and Settings report failures, missing first copies, jobs delayed over 20 minutes and copies older than 36 hours. Check System activity for attempts. For a full or missing drive, free space or reconnect the drive and save the settings again.
+
+Each copy has a PostgreSQL custom dump, immutable PDFs and a checksum manifest. The worker restores into a fresh temporary database and checks the referenced PDFs before renaming the staging folder under `JobHunt-CRM`. It then rotates matching automatic copies for this checkout and database. Manual copies are separate. An interrupted run can leave a `.partial-*` folder. Do not rely on it for recovery. Review incomplete folders manually with the worker stopped. The database dump can include the active operation and the PDF directory can include later unreferenced artifacts.
+
+## Manual commands
+
+Run these commands from the project folder with its local PostgreSQL service running. Use the actual directory from the create command or the full path to a completed daily copy.
 
 ```powershell
 node scripts/backup.mjs create
-node scripts/backup.mjs verify backups/<printed-directory>
+node scripts/backup.mjs verify "backups/<directory>"
+node scripts/backup.mjs restore "backups/<directory>"
 ```
 
-A backup contains a PostgreSQL custom-format dump, immutable PDF artifacts, and a checksum manifest. It is private and ignored by Git. Keep an additional copy outside the laptop. Configuration secrets and the ignored `private/` folder are not included; protect them separately.
+- `create` writes a manual copy to the Git-ignored `backups/` directory. Run `verify` before relying on it.
+- `verify` checks every file against the manifest, restores the dump, checks stored PDF references and removes its temporary database. An older schema without an artifact table supports file checks only.
+- `restore` runs the same checks and retains a new `jobhunt_restore_<id>` database and a new sibling `recovered-<id>` PDF folder. It leaves the app configuration, active database and original files intact.
 
-Verification restores into a newly created `jobhunt_restore_<timestamp>` database inside the project PostgreSQL service. It verifies the dump checksum and each restored resume reference against its artifact checksum, then removes only that temporary database. It never overwrites the live database.
-
-Artifact writes are immutable, so copying artifacts after the consistent database dump can include harmless extra files.
+Use only trusted copies you created. Checksums detect accidental damage. Anyone able to change the dump and manifest can change both checksums and SQL. The commands require disk space for the restored database and administrative access inside the matching local PostgreSQL container.
 
 ## Recover real data
 
-1. Stop API/web/worker with `./scripts/app.ps1 stop`; the database keeps running. Preserve a separate backup of the damaged state.
-2. Verify the selected backup with the command above.
-3. Create a new explicitly named recovery database. Restore its dump with `pg_restore --exit-on-error --no-owner --no-acl`; do not overwrite an existing database.
-4. Copy the backup's `resumes` directory into a new private artifact directory.
-5. Point a separately reviewed configuration at the recovered database and artifact directory. Preserve the original directories/volume.
-6. Inspect application counts, timelines, selected resume downloads, and readiness. Invalidate restored sessions before opening external access.
-7. Switch the local configuration only after inspection, then start the app and repeat the critical journey.
-
-The verification command automates an isolated restore drill; a production cutover remains explicit. Never use volume deletion as recovery.
-
-Backups contain AI task inputs and results as part of the database. Redis is only transport and is not backed up. After a restore, keep the worker stopped until pending operations have been reviewed.
+1. Stop API, web and worker with `./scripts/app.ps1 stop`. Keep the database running and preserve a separate copy of the damaged state.
+2. Use `restore` and inspect counts, timelines, PDFs and pending operations before starting any worker. Redis only transports work and is excluded from backups.
+3. Review a separate configuration for the recovered database and artifact directory. Preserve the originals. Review backup settings and invalidate restored sessions before reopening access.
+4. Restore drills use `--no-owner --no-acl`. Reapply runtime grants and protected-table restrictions with `node scripts/runtime-role.mjs` against the reviewed configuration before restarting the API and worker. Database dumps do not reconstruct service passwords.
+5. Check readiness, sign-in, saved applications and PDF downloads after switching. Never delete a volume as a recovery step.

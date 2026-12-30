@@ -1,6 +1,79 @@
 import type { Message } from './message';
 
 export const settings: Message[] = [
+  ['Daily backup', 'Ежедневная копия', 'Щоденна копія'],
+  ['Backup settings', 'Настройки копирования', 'Налаштування копіювання'],
+  ['Last verified backup', 'Последняя проверенная копия', 'Остання перевірена копія'],
+  [
+    'Backup pending',
+    'Копирование ожидается или выполняется',
+    'Копіювання очікується або виконується',
+  ],
+  [
+    'While the Windows app is running, copy the database and PDFs to an existing private folder outside Git. Avoid shared or cloud folders.',
+    'Пока приложение запущено в Windows, база и PDF копируются в существующую личную папку вне Git. Не используйте общие и облачные папки.',
+    'Поки застосунок запущено у Windows, база й PDF копіюються до наявної особистої папки поза Git. Не використовуйте спільні та хмарні папки.',
+  ],
+  ['Enable daily backups', 'Создавать копию каждый день', 'Створювати копію щодня'],
+  ['Local folder', 'Папка на диске', 'Папка на диску'],
+  ['Copies to keep', 'Сколько копий хранить', 'Скільки копій зберігати'],
+  [
+    'Enter a full local Windows folder path.',
+    'Укажите полный путь к папке на локальном диске Windows.',
+    'Вкажіть повний шлях до папки на локальному диску Windows.',
+  ],
+  ['Save backup settings', 'Сохранить настройки копирования', 'Зберегти налаштування копіювання'],
+  [
+    'Start copying all records and PDFs to this folder? Older automatic copies beyond the limit will be removed after verification.',
+    'Копировать все записи и PDF в эту папку? После проверки новой копии программа удалит старые автоматические копии сверх лимита.',
+    'Копіювати всі записи й PDF до цієї папки? Після перевірки нової копії програма видалить старі автоматичні копії понад ліміт.',
+  ],
+  [
+    'Backup settings saved.',
+    'Настройки копирования сохранены.',
+    'Налаштування копіювання збережено.',
+  ],
+  [
+    'Backup settings unchanged.',
+    'Настройки копирования остались прежними.',
+    'Налаштування копіювання залишилися без змін.',
+  ],
+  [
+    'The backup disk is full. Free space and save the settings again.',
+    'Диск для копий заполнен. Освободите место и снова сохраните настройки.',
+    'Диск для копій заповнений. Звільніть місце й повторно збережіть налаштування.',
+  ],
+  [
+    'Check that the backup folder exists on a writable local drive outside Git.',
+    'Проверьте, что папка для копий существует на локальном диске вне Git и доступна для записи.',
+    'Перевірте, чи папка для копій існує на локальному диску поза Git і доступна для запису.',
+  ],
+  [
+    'Backup verification failed. Keep your previous copies and check the PDF files.',
+    'Копия не прошла проверку. Сохраните предыдущие копии и проверьте PDF.',
+    'Копія не пройшла перевірку. Збережіть попередні копії й перевірте PDF.',
+  ],
+  [
+    'Backup failed. Check the local database and backup folder.',
+    'Не удалось создать копию. Проверьте локальную базу и папку для копий.',
+    'Не вдалося створити копію. Перевірте локальну базу та папку для копій.',
+  ],
+  [
+    'Check your backup settings.',
+    'Проверьте настройки копирования.',
+    'Перевірте налаштування копіювання.',
+  ],
+  [
+    'The last backup is over 36 hours old.',
+    'Последняя копия создана более 36 часов назад.',
+    'Останню копію створено понад 36 годин тому.',
+  ],
+  [
+    'Backup is delayed. Check the worker.',
+    'Копирование задерживается. Проверьте фоновый процесс.',
+    'Копіювання затримується. Перевірте фоновий процес.',
+  ],
+  ['No verified backup yet.', 'Проверенной копии пока нет.', 'Перевіреної копії ще немає.'],
   [
     'Changes recalculate all pending reminders, including earlier applications. Days follow your local calendar. Dismissed items stay hidden. Status changes only when you confirm.',
     'Сроки пересчитываются и для прежних откликов по местным календарным дням. Скрытые напоминания не возвращаются. Статус меняется только после подтверждения.',

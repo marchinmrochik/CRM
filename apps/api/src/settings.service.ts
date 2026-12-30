@@ -10,7 +10,21 @@ import type { Prisma } from './generated/prisma/client';
  * Every schema accepts `{}` and fills in the defaults. `repair` reads a stored value that no longer
  * fits the schema; it keeps the valid parts and is careful with the rest.
  */
+const backups = z
+  .object({
+    enabled: z.boolean().default(false),
+    folder: z.string().trim().max(500).default(''),
+    keep: z.number().int().min(1).max(365).default(7),
+  })
+  .strict()
+  .refine(
+    (v) =>
+      !v.enabled ||
+      (/^[a-zA-Z]:[\\/][^:<>"|?*\p{Cc}]*$/u.test(v.folder) &&
+        !v.folder.split(/[\\/]/).includes('..')),
+  );
 const definitions = {
+  'application.backups': { schema: backups, repair: () => backups.parse({}) },
   'application.reminders': { schema: periods, repair: () => periods.parse({}) },
   'ai.routing': { schema: aiRoutingSchema, repair: repairAiRouting },
 };

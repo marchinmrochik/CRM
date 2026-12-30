@@ -33,6 +33,7 @@ export interface OperationsSummary {
   errorCodes: { code: string | null; count: number }[];
 }
 export const operationTitles: Record<string, string> = {
+  'backup.daily': 'Daily backup',
   pdf_publish: 'PDF publication',
   'vacancy.parse': 'Vacancy extraction',
   'resume.analyze': 'Resume analysis',

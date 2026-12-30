@@ -1,3 +1,4 @@
+import { scheduleBackup, backupStatus, runBackup } from '../apps/api/src/backups';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { unlink } from 'node:fs/promises';
@@ -59,6 +60,7 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   const files = await db.resumeArtifact.findMany({ where: { ownerId: owner } });
+  await db.setting.deleteMany({ where: { ownerId: owner, key: 'application.backups' } });
   await db.operationRun.deleteMany({ where: { ownerId: owner } });
   await db.resumeDraft.updateMany({ where: { ownerId: owner }, data: { parentVersionId: null } });
   await db.resumeVersion.deleteMany({ where: { ownerId: owner } });
@@ -279,4 +281,67 @@ describe('Durable PostgreSQL operation ledger', () => {
       }),
     ).rejects.toThrow('Profile changed');
   });
+});
+
+it('keeps backup preferences owner-scoped and schedules once per enabled version and UTC day', async () => {
+  const preferences = new SettingsService(db);
+  const key = 'application.backups';
+  const state = (now?: Date) => backupStatus(owner, preferences, ops, now);
+  const enqueue = (now?: Date) => scheduleBackup(owner, preferences, ops, now);
+  await enqueue();
+  expect(await state()).toMatchObject({ enabled: false, warning: null, last: null });
+  expect(await ops.latest(owner, 'backup.daily', null)).toBeNull();
+  const value = { enabled: true, folder: 'D:\\Synthetic', keep: 3 };
+  for (const bad of [
+    { keep: 0 },
+    { keep: 366 },
+    { folder: '../elsewhere' },
+    { folder: '\\\\server\\share' },
+    { folder: 'D:\\..\\bad' },
+  ])
+    await expect(
+      preferences.update(owner, key, { version: 0, value: { ...value, ...bad } }),
+    ).rejects.toThrow();
+  await preferences.update(owner, key, { version: 0, value });
+  expect((await state()).warning).toContain('No verified backup');
+  await Promise.all([enqueue(), enqueue()]);
+  const [first] = await db.operationRun.findMany({
+    where: { ownerId: owner, kind: 'backup.daily' },
+  });
+  expect(await db.operationRun.count({ where: { ownerId: owner, kind: 'backup.daily' } })).toBe(1);
+  expect(first.input).toEqual({ version: 1 });
+  expect(await state()).toMatchObject({ active: true, warning: null });
+  expect((await state(new Date(Date.now() + 21 * 60000))).warning).toContain('delayed');
+  await expect(runBackup(first, preferences, new AbortController().signal)).rejects.toMatchObject({
+    code: 'BACKUP_INACTIVE',
+  });
+  const claim = await ops.claim(first.id, first.generation, 'synthetic-worker');
+  await ops.finish(first.id, claim!.attempt.id, { verified: true });
+  const saved = await state();
+  expect(saved.last).toBeInstanceOf(Date);
+  await enqueue();
+  expect((await ops.latest(owner, 'backup.daily', null))?.id).toBe(first.id);
+  const later = new Date(Date.now() + 37 * 3600000);
+  expect((await state(later)).warning).toContain('36 hours');
+  await enqueue(later);
+  const pending = await ops.latest(owner, 'backup.daily', null);
+  expect(pending?.id).not.toBe(first.id);
+  const second = await ops.claim(pending!.id, pending!.generation, 'synthetic-worker');
+  await ops.fail(
+    pending!.id,
+    second!.attempt.id,
+    new OperationError('BACKUP_FULL', 'Synthetic failure'),
+  );
+  expect(await state()).toMatchObject({
+    last: saved.last,
+    warning: expect.stringContaining('disk is full'),
+  });
+  expect(await backupStatus(owner + '-other', preferences, ops)).toMatchObject({
+    last: null,
+    warning: null,
+  });
+  await preferences.update(owner, key, { version: 1, value: { ...value, enabled: false } });
+  await enqueue(later);
+  expect((await state()).warning).toBeNull();
+  expect((await ops.latest(owner, 'backup.daily', null))?.id).toBe(pending?.id);
 });

@@ -1,6 +1,7 @@
 'use client';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
+import { BackupSettings } from './backup-settings';
 import './settings.css';
 
 export function DataPage() {
@@ -8,6 +9,7 @@ export function DataPage() {
   return (
     <>
       <PageHeader title={t('Data')} subtitle={t('Your data. Your search.')} />
+      <BackupSettings />
       <section className="panel settings-panel">
         <h2>{t('Export')}</h2>
         <p className="muted">

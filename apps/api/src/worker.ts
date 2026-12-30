@@ -10,7 +10,8 @@ import { Database } from './database';
 import { CrmService } from './crm.service';
 import { ResumeService } from './resume.service';
 import { OperationsService, workerInterrupted } from './operations.service';
-import { settings } from './config';
+import { scheduleBackup, runBackup } from './backups';
+import { settings, testRun } from './config';
 import { ownerId } from './crm.controller';
 import { OperationError } from './operation-error';
 import { SettingsService } from './settings.service';
@@ -141,7 +142,10 @@ const worker = new Worker(
       );
     }, 5000);
     try {
-      if (run.kind === 'diagnostic') {
+      if (run.kind === 'backup.daily') {
+        await runBackup(run, appSettings, controller.signal);
+        await operations.finish(run.id, attempt.id, { verified: true });
+      } else if (run.kind === 'diagnostic') {
         const { scenario } = run.input as { scenario: string };
         if (scenario === 'slow') await new Promise((r) => setTimeout(r, 10000));
         if (scenario === 'permanent')
@@ -215,11 +219,18 @@ const worker = new Worker(
   { connection, concurrency: 2, lockDuration: 30000, stalledInterval: 10000, maxStalledCount: 2 },
 );
 worker.on('error', () => log('queue_connection_failed'));
+let checkBackupsAt = 0;
 async function tick() {
   if (ticking || stopping) return;
   ticking = true;
   try {
     await operations.recover();
+    if (!testRun && Date.now() >= checkBackupsAt) {
+      checkBackupsAt = Date.now() + 60000;
+      await scheduleBackup(ownerId, appSettings, operations).catch(() =>
+        log('backup_schedule_failed'),
+      );
+    }
     queueHealthy = (await redis.ping()) === 'PONG';
     const pending = await db.operationRun.findMany({
       where: { status: { in: ['queued', 'retrying'] }, nextAttemptAt: { lte: new Date() } },
