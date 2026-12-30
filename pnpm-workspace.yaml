@@ -3,7 +3,7 @@ packages:
   - packages/*
 overrides:
   vite: 8.4.5
-  minimatch: 11.0.21
+  minimatch: 11.0.25
   cross-spawn: 7.1.1
   effect: 3.22.6
   mysql2: 3.27.0
@@ -21,3 +21,7 @@ allowBuilds:
   prisma: true
   sharp: true
 minimumReleaseAge: 10080
+# Security fix and its required matcher. Only these exact versions qualify.
+minimumReleaseAgeExclude:
+  - minimatch@11.0.25
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
