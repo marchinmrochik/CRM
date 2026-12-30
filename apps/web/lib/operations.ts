@@ -36,6 +36,7 @@ export const operationTitles: Record<string, string> = {
   'backup.daily': 'Daily backup',
   pdf_publish: 'PDF publication',
   'vacancy.parse': 'Vacancy extraction',
+  'ai.check': 'Check of an AI connection',
   'english.review': 'Check of English',
   'interview.debrief': 'Review of a real interview',
   'letter.draft': 'Cover letter',

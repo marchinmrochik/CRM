@@ -18,7 +18,15 @@ import { ownerId } from './crm.controller';
 import { OperationError } from './operation-error';
 import { SettingsService } from './settings.service';
 import { childEnvironment } from './ai/child-environment';
-import { defaultProvider, providers, workerAi } from './ai/providers';
+import { connectionCheck } from './ai/ai.service';
+import type { ProviderId } from './ai/provider';
+import {
+  checkConnection,
+  defaultProvider,
+  providers,
+  refreshProviders,
+  workerAi,
+} from './ai/providers';
 import { overallState, routeFor } from './ai/routing';
 import { AiService, type RetryChoice } from './ai/ai.service';
 import { AiError } from './ai/errors';
@@ -182,6 +190,10 @@ const worker = new Worker(
       } else if (run.kind === 'notification.test') {
         await notifications.test(run.ownerId);
         await operations.finish(run.id, attempt.id, { shown: true });
+      } else if (run.kind === connectionCheck) {
+        const { model } = run.input as { model: string };
+        await checkConnection(run.targetId as ProviderId, model, controller.signal);
+        await operations.finish(run.id, attempt.id, { ready: true });
       } else if (run.kind === 'diagnostic') {
         const { scenario } = run.input as { scenario: string };
         if (scenario === 'slow') await new Promise((r) => setTimeout(r, 10000));
@@ -265,7 +277,8 @@ const worker = new Worker(
   { connection, concurrency: 2, lockDuration: 30000, stalledInterval: 10000, maxStalledCount: 2 },
 );
 worker.on('error', () => log('queue_connection_failed'));
-let checkBackupsAt = 0,
+let checkProvidersAt = 0,
+  checkBackupsAt = 0,
   checkNotificationsAt = 0;
 async function tick() {
   if (ticking || stopping) return;
@@ -277,6 +290,11 @@ async function tick() {
       await scheduleBackup(ownerId, appSettings, operations).catch(() =>
         log('backup_schedule_failed'),
       );
+    }
+    if (Date.now() >= checkProvidersAt) {
+      checkProvidersAt = Date.now() + 600000;
+      // Starting a program takes seconds, and other work does not wait for it.
+      void refreshProviders().catch(() => log('provider_check_failed'));
     }
     if (Date.now() >= checkNotificationsAt) {
       checkNotificationsAt = Date.now() + 60000;

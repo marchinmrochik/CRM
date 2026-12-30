@@ -48,7 +48,6 @@ export const interviewHelp: Message[] = [
   ['Questions, one per line', 'Вопросы, по одному в строке', 'Питання, по одному в рядку'],
   ['Anything else to keep in mind', 'Что ещё не забыть', 'Що ще не забути'],
   ['Print', 'Печать', 'Друк'],
-  ['Saved.', 'Сохранено.', 'Збережено.'],
   [
     'What will be my tasks in the first three months?',
     'Какими будут мои задачи в первые три месяца?',

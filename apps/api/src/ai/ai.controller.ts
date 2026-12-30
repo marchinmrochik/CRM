@@ -20,6 +20,12 @@ export class AiController {
     );
     return this.ai.start(ownerId, 'vacancy.parse', { description }, { targetId });
   }
+  @Get() overview() {
+    return this.ai.overview(ownerId);
+  }
+  @Post('check') check(@Body() body: unknown) {
+    return this.ai.check(ownerId, body);
+  }
   @Get('tasks') tasks() {
     return this.ai.tasks(ownerId);
   }

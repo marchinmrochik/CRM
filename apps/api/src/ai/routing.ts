@@ -65,6 +65,8 @@ const record = (value: unknown) =>
 export interface WorkerAi {
   defaultProvider: ProviderId;
   providers: Partial<Record<ProviderId, ProviderStatus>>;
+  /** Versions of the programs on this computer. */
+  versions?: Partial<Record<ProviderId, string | null>>;
 }
 export const routeFor = (routing: AiRouting, task: AiTaskId, fallbackProvider: ProviderId): Route =>
   routing.tasks[task] ?? routing.all ?? { provider: fallbackProvider, model: '', fallback: null };

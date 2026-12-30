@@ -23,6 +23,7 @@ export const fakeProvider: AiProvider = {
     const data = JSON.parse(input) as Record<string, unknown>;
     if (model === 'invalid' || (model === 'invalid-once' && !data.rejectedAnswerProblem))
       return 'not the requested structure';
+    if (task === 'connection.check') return { ready: true };
     if (!isAiTask(task)) throw new AiError('AI_FAILED');
     return fixtures[task](data);
   },

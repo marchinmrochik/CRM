@@ -66,11 +66,13 @@ A proposed headline and each ordered block cite one fact. The API keeps the sour
 2. Register it in `providers/index.ts`. The web app gets the name from the API and needs no change.
 3. Start child processes with `childEnvironment()`, never with `process.env`.
 
+4. The settings screen shows the state, the version and the next step of a provider. Add its texts to `apps/web/lib/ai-settings.ts`.
+
 ### Add a fixture
 
 Add a function to `fixtures/` that builds one valid answer from the data of the prompt, always the same for the same data. Add a sample input to `tests/ai-runner.test.ts`.
 
-The `fake` provider returns fixtures. It exists only with the database `jobhunt_e2e` or on a machine hosted by GitHub; the configuration and the setting refuse it anywhere else. Tests select it with the `ai.routing` setting. The model name simulates a failure: `unavailable`, `limit`, `timeout`, `refused`, `not-configured`, `invalid`, `invalid-once` (repaired by the second answer) or `slow` (waits until it is cancelled).
+The `fake` provider returns fixtures. It exists only with the database `jobhunt_e2e` or on a machine hosted by GitHub; the configuration and the setting refuse it anywhere else. Tests select it with the `ai.routing` setting. A test run looks for command-line programs nowhere, so they are always missing there; `tests/fake-cli.mjs` stands in for them in unit tests. The model name simulates a failure: `unavailable`, `limit`, `timeout`, `refused`, `not-configured`, `invalid`, `invalid-once` (repaired by the second answer) or `slow` (waits until it is cancelled).
 
 ## Data
 
@@ -88,5 +90,7 @@ The `fake` provider returns fixtures. It exists only with the database `jobhunt_
 6. Do not save sessions on disk.
 7. Limit time and output size. On timeout stop the whole process tree.
 8. Check the error flag before the answer, and require the structured result.
-9. Record the supported CLI versions and check them before use.
+9. Do not trust a version number. Each installed version and each chosen model sends its first request to a stand-in server on this computer (`stand-in.ts`), and the adapter reads which tools it offers to the model. A tool outside the short list of harmless ones, or no request at all, means that the program is not used.
 10. A personal subscription serves its owner only. Requests of other people need an API key.
+
+The code is in `providers/cli`. `cli-provider.ts` holds everything about safety, the adapters only their arguments and the form of the answer. The worker looks again every ten minutes at a program that cannot work, and at once after _Check connection_, so an installation or a sign-in needs no restart.

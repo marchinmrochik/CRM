@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { parse } from '../crm.service';
 import type { OperationRun, Prisma } from '../generated/prisma/client';
 import { isAlive, OperationsService } from '../operations.service';
+import { testRun } from '../config';
 import { SettingsService } from '../settings.service';
 import { aiFailures, allowsFallback } from './errors';
 import { providerIds, providerNames, type ProviderId } from './provider';
@@ -17,6 +18,8 @@ import { routeFor, taskState, usable, type WorkerAi } from './routing';
 import type { AiRunDetails } from './runner';
 import { aiTasks, isAiTask, type AiTaskId } from './tasks';
 
+export const connectionCheck = 'ai.check';
+const checkable = ['claude-cli', 'codex-cli', 'openai-api', 'fake'] as const satisfies ProviderId[];
 export type AiAvailability = ReturnType<typeof taskState> | 'worker_unavailable';
 /** Stored with a run while the owner's choice of the fallback provider is in force. */
 export interface RetryChoice {
@@ -83,6 +86,52 @@ export class AiService {
         },
       ]),
     );
+  }
+  /** What the settings screen shows. No key is a part of it, only whether one is set. */
+  async overview(ownerId: string) {
+    const { ai } = await this.routing(ownerId);
+    const checks = await Promise.all(
+      checkable.map((id) => this.operations.latest(ownerId, connectionCheck, id)),
+    );
+    return {
+      worker: !!ai,
+      defaultProvider: ai && providerView(ai.defaultProvider),
+      tasks: Object.keys(aiTasks) as AiTaskId[],
+      providers: checkable
+        .filter((id) => id !== 'fake' || testRun)
+        .map((id) => {
+          const run = checks[checkable.indexOf(id)];
+          return {
+            ...providerView(id),
+            status: ai?.providers[id] ?? null,
+            version: ai?.versions?.[id] ?? null,
+            check: run && {
+              id: run.id,
+              status: run.status,
+              message: run.status === 'failed' ? run.errorReason : null,
+              finishedAt: run.updatedAt,
+            },
+          };
+        }),
+    };
+  }
+  /** Looks at the program or key again and sends one tiny request without private data. */
+  async check(ownerId: string, body: unknown) {
+    const { provider, model } = parse(
+      z.strictObject({
+        provider: z.enum(checkable),
+        model: z.string().trim().max(100).default(''),
+      }),
+      body,
+    );
+    const { id } = await this.operations.create(
+      ownerId,
+      connectionCheck,
+      provider,
+      `${connectionCheck}:${randomUUID()}`,
+      { model },
+    );
+    return { id };
   }
   /** Throws the reason when a task cannot start now. */
   async assertReady(ownerId: string, task: AiTaskId) {

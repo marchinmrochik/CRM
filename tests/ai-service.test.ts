@@ -3,7 +3,12 @@ import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { AiService, type RetryChoice } from '../apps/api/src/ai/ai.service';
 import { AiError, type AiFailureCode } from '../apps/api/src/ai/errors';
-import { providers, workerAi } from '../apps/api/src/ai/providers';
+import {
+  checkConnection,
+  providers,
+  refreshProviders,
+  workerAi,
+} from '../apps/api/src/ai/providers';
 import { routeFor } from '../apps/api/src/ai/routing';
 import { runAiTask } from '../apps/api/src/ai/runner';
 import { resumeAnalysis } from '../apps/api/src/ai/tasks/resume-analysis';
@@ -155,6 +160,46 @@ describe('owner settings', () => {
     expect((await settings.get(name, 'ai.routing')).valid).toBe(true);
     expect(() => settingKey('unknown')).toThrow('not found');
     expect(() => settingKey('constructor')).toThrow('not found');
+  });
+});
+describe('AI settings screen', () => {
+  it('shows states and the last check of the owner, and never a key', async () => {
+    const { id } = await ai.check(owner, { provider: 'codex-cli' });
+    const claim = await operations.claim(id, 0, workerId);
+    await operations.fail(id, claim!.attempt.id, new AiError('AI_NOT_CONFIGURED'));
+    const view = await ai.overview(owner);
+    const codex = view.providers.find((item) => item.id === 'codex-cli')!;
+    expect(view).toMatchObject({ worker: true, defaultProvider: { id: 'none' } });
+    expect(view.tasks).toContain('english.review');
+    expect(view.providers.map((item) => item.id)).toEqual([
+      'claude-cli',
+      'codex-cli',
+      'openai-api',
+      'fake',
+    ]);
+    expect(codex.check).toMatchObject({
+      id,
+      status: 'failed',
+      message: expect.stringContaining('did not accept the sign-in'),
+    });
+    const stranger = await ai.overview(randomUUID());
+    expect(stranger.providers.every((item) => item.check === null)).toBe(true);
+    await expect(ai.check(owner, { provider: 'none' })).rejects.toThrow();
+  });
+  it('checks a connection and finds no program of the computer in a test run', async () => {
+    const { signal } = new AbortController();
+    await refreshProviders(true);
+    expect(workerAi().providers).toMatchObject({
+      'claude-cli': 'not_installed',
+      'codex-cli': 'not_installed',
+    });
+    await expect(checkConnection('fake', '', signal)).resolves.toBeUndefined();
+    await expect(checkConnection('claude-cli', '', signal)).rejects.toMatchObject({
+      code: 'AI_NOT_CONFIGURED',
+    });
+    await expect(checkConnection('fake', 'limit', signal)).rejects.toMatchObject({
+      code: 'AI_LIMIT',
+    });
   });
 });
 describe('AI runs', () => {

@@ -434,3 +434,11 @@ tbody tr:last-child > * {
   padding-left: 20px;
   margin: 6px 0 0;
 }
+.badge-approved {
+  background: #e4f1e6;
+  color: #2c6440;
+}
+.badge-missed {
+  background: #fbf0d6;
+  color: #74540d;
+}
