@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createRedactor } from '../ai/redaction';
+import { withoutContacts } from '../ai/redaction';
 import { maxAnswer } from '../preparation/plan.domain';
 import { languages } from '../preparation/preparation.domain';
 import { grades } from '../preparation/repetition';
@@ -130,15 +130,10 @@ export function personalScenarios(profile: ProfileContent | null): Scenario[] {
         points: lines(fact.text),
       })),
   ];
-  const { hide } = createRedactor(profile ?? {}, '');
-  return scenarios.map((scenario) => {
-    const { prompt, points } = hide({
-      prompt: scenario.prompt,
-      points: scenario.points.slice(0, maxPoints),
-    });
-    const clean = (value: string) => value.replace(/\[contact-\d+\]/g, '…');
-    return { ...scenario, prompt: clean(prompt), points: points.map(clean) };
-  });
+  return withoutContacts(
+    profile ?? {},
+    scenarios.map((scenario) => ({ ...scenario, points: scenario.points.slice(0, maxPoints) })),
+  );
 }
 export const fitsLevel = ({ level }: Scenario, chosen: EnglishLevel) =>
   !level || englishLevels.indexOf(level) <= englishLevels.indexOf(chosen);

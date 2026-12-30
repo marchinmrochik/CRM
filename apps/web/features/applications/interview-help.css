@@ -1,0 +1,72 @@
+.print-only {
+  display: none;
+}
+.brief .panel {
+  max-width: 900px;
+}
+.brief-examples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brief-examples li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.brief-examples .description {
+  display: block;
+}
+.weak-list {
+  flex-basis: 100%;
+}
+.asked {
+  display: grid;
+  gap: 16px;
+  max-width: 900px;
+  padding: 0;
+  list-style: none;
+}
+.asked h3 {
+  overflow-wrap: anywhere;
+}
+.debrief .panel {
+  max-width: 900px;
+}
+@media print {
+  body {
+    background: #fff;
+  }
+  .no-print,
+  .sidebar,
+  .topbar,
+  .skip-link {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .workspace {
+    margin: 0;
+  }
+  .content {
+    max-width: none;
+    padding: 0;
+  }
+  .brief .panel {
+    max-width: none;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .brief :is(h1, h2) {
+    break-after: avoid;
+  }
+  .brief li {
+    break-inside: avoid;
+  }
+  .brief .check input {
+    display: none;
+  }
+}

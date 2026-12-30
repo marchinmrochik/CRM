@@ -243,6 +243,14 @@ function ApplicationDetail({ application: a }: { application: Application }) {
           </section>
           <section className="panel">
             <h2>{t('Interviews')}</h2>
+            <div className="button-row">
+              <Link className="button" href={`/applications/${id}/prepare`}>
+                {t('Before the interview')}
+              </Link>
+              <Link className="button" href={`/applications/${id}/debrief`}>
+                {t('After the interview')}
+              </Link>
+            </div>
             {a.interviews.map((interview) => (
               <div className="interview" key={interview.id}>
                 <div className="item-row">

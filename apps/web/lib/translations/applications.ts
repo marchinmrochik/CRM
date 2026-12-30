@@ -540,7 +540,6 @@ export const applications: Message[] = [
   ['Open original listing ↗', 'Открыть оригинал вакансии ↗', 'Відкрити оригінал вакансії ↗'],
   ['Company not found.', 'Компания не найдена.', 'Компанію не знайдено.'],
   ['Vacancy not found.', 'Вакансия не найдена.', 'Вакансію не знайдено.'],
-  ['Application not found.', 'Отклик не найден.', 'Відгук не знайдено.'],
   ['Resume not found.', 'Резюме не найдено.', 'Резюме не знайдено.'],
   [
     'Cannot add a vacancy to an archived company.',

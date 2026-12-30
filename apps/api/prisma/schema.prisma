@@ -82,6 +82,9 @@ model Application {
   notes Note[]
   actions NextAction[]
   interviews Interview[]
+  brief InterviewBrief?
+  asked AskedQuestion[]
+  questions Question[]
   @@index([ownerId, status, submittedAt])
 }
 
@@ -393,6 +396,9 @@ model Question {
   origin QuestionOrigin @default(manual)
   keyPoints String[]
   sourceUrl String?
+  /// The real interview where this question was asked.
+  applicationId String?
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
   version Int @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -403,6 +409,7 @@ model Question {
   @@index([ownerId, createdAt])
   @@index([ownerId, technologyId, language, level, state])
   @@index([technologyId])
+  @@index([applicationId])
 }
 
 model QuestionVariant {
@@ -581,4 +588,30 @@ model EnglishCard {
   lastGrade StudyGrade?
   createdAt DateTime @default(now())
   @@unique([ownerId, key])
+}
+
+/// The page that the owner opens before a real interview. Examples are stored by the identifiers of
+/// approved facts and bullet points, so their text always comes from the profile.
+model InterviewBrief {
+  applicationId String @id
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  version Int @default(1)
+  link String?
+  requirements String[]
+  exampleIds String[]
+  questions String[]
+  notes String @default("")
+  updatedAt DateTime @updatedAt
+}
+/// A question of a real interview, written down by the owner afterwards.
+model AskedQuestion {
+  id String @id @default(uuid())
+  applicationId String
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  question String
+  answer String @default("")
+  /// The question of the bank that it became or was added to.
+  questionId String?
+  createdAt DateTime @default(now())
+  @@index([applicationId, createdAt])
 }

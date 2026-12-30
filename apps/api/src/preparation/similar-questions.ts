@@ -66,6 +66,28 @@ function share(one: Words, other: Words) {
   return same / (one.length + left.length);
 }
 
+interface KnownQuestion {
+  id: string;
+  wordings: readonly string[];
+  topicNames: readonly string[];
+}
+/** Finds the saved question that asks the same as a text, or nothing. */
+export function questionFinder<T extends KnownQuestion>(known: readonly T[]) {
+  const saved = known.map((question) => {
+    const topicWords = new Set(question.topicNames.flatMap(split));
+    return {
+      question,
+      topicWords,
+      wordings: question.wordings.map((wording) => meaning(wording, topicWords)),
+    };
+  });
+  return (text: string) =>
+    saved.find(({ topicWords, wordings }) => {
+      const own = meaning(text, topicWords);
+      return wordings.some((words) => share(own, words) >= sameShare);
+    })?.question;
+}
+
 /**
  * Divides new questions into those to keep and the number of repeats. `known` holds all wordings
  * of the topic, `topicNames` its names. A new question is also compared with the ones before it.

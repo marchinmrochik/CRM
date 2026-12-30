@@ -105,6 +105,11 @@ export function createRedactor(contacts: Contacts, source: string) {
     used: () => originals.size > 0,
   };
 }
+/** For texts that the owner reads: contacts are left out instead of being replaced for a request. */
+export function withoutContacts<T>(contacts: Contacts, value: T): T {
+  const { hide } = createRedactor(contacts, '');
+  return mapStrings(hide(value), (text) => text.replace(/\[contact-\d+\]/g, '…'));
+}
 function mapStrings<T>(value: T, change: (text: string) => string): T {
   if (typeof value === 'string') return change(value) as T;
   if (Array.isArray(value)) return value.map((item) => mapStrings(item, change)) as T;

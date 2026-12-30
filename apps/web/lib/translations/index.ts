@@ -2,6 +2,7 @@ import { ai } from './ai';
 import { applications } from './applications';
 import { common } from './common';
 import { english } from './english';
+import { interviewHelp } from './interview-help';
 import { preparation } from './preparation';
 import { resume } from './resume';
 import { settings } from './settings';
@@ -20,6 +21,7 @@ export const sections = {
   resume,
   preparation,
   english,
+  interviewHelp,
   settings,
   voice,
   ai,

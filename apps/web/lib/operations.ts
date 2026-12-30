@@ -37,6 +37,7 @@ export const operationTitles: Record<string, string> = {
   pdf_publish: 'PDF publication',
   'vacancy.parse': 'Vacancy extraction',
   'english.review': 'Check of English',
+  'interview.debrief': 'Review of a real interview',
   'letter.draft': 'Cover letter',
   'resume.tailor': 'Resume proposal',
   'resume.import': 'Resume import',

@@ -470,6 +470,13 @@ describe('test provider', () => {
       explainIn: 'ru',
       answers: [{ number: 1, question: 'Tell me about yourself.', text: 'I has a plan.' }],
     },
+    'interview.debrief': {
+      title: 'React Engineer',
+      level: 'middle',
+      explainIn: 'ru',
+      topics: ['React'],
+      questions: [{ number: 1, question: 'What is a key in React?', answer: 'It names an item.' }],
+    },
     'answer.grade': {
       question: 'What is a key?',
       level: 'junior',

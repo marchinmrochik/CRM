@@ -2,19 +2,20 @@
 
 ## Structure
 
-| Path                       | Responsibility                                                        |
-| -------------------------- | --------------------------------------------------------------------- |
-| `apps/web`                 | Next.js interface. Presentation, navigation and forms only            |
-| `apps/api/src`             | NestJS API: sign-in, validation, business rules, storage              |
-| `apps/api/src/ai`          | AI tasks, providers, routing and test fixtures                        |
-| `apps/api/src/preparation` | Study catalog, questions, study plan and repetition                   |
-| `apps/api/src/english`     | English practice: scenarios, own cards, checks                        |
-| `apps/api/src/speech`      | Files of speech recognition models                                    |
-| `apps/api/src/worker.ts`   | Separate process for background work: PDF creation, AI calls, retries |
-| `apps/api/prisma`          | Schema and migrations                                                 |
-| `packages/analytics`       | Pure metric calculations shared by API and web                        |
-| `scripts`                  | Local start, checks, backup                                           |
-| `tests`                    | Unit, integration and browser tests                                   |
+| Path                          | Responsibility                                                        |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `apps/web`                    | Next.js interface. Presentation, navigation and forms only            |
+| `apps/api/src`                | NestJS API: sign-in, validation, business rules, storage              |
+| `apps/api/src/ai`             | AI tasks, providers, routing and test fixtures                        |
+| `apps/api/src/preparation`    | Study catalog, questions, study plan and repetition                   |
+| `apps/api/src/english`        | English practice: scenarios, own cards, checks                        |
+| `apps/api/src/interview-help` | The page before a real interview and the notes after it               |
+| `apps/api/src/speech`         | Files of speech recognition models                                    |
+| `apps/api/src/worker.ts`      | Separate process for background work: PDF creation, AI calls, retries |
+| `apps/api/prisma`             | Schema and migrations                                                 |
+| `packages/analytics`          | Pure metric calculations shared by API and web                        |
+| `scripts`                     | Local start, checks, backup                                           |
+| `tests`                       | Unit, integration and browser tests                                   |
 
 ## Rules
 
@@ -65,6 +66,14 @@ Generated resumes use one column of real text and embedded Noto Sans fonts. A bo
 - A mock interview (`preparation/mock.service.ts`) keeps every question and answer as a `MockTurn`. The server decides the topic, the number of questions and whether a follow-up is allowed; AI only words the question. Without AI the questions come from the owner's bank.
 - Key points of an open question never leave the API before the interview ends.
 - A review by AI changes neither the questions nor their repetition. The owner chooses what goes to study.
+
+## Interview helper
+
+- `InterviewBrief` stores examples by the identifiers of approved facts and bullet points. Their text always comes from the profile, so a removed fact disappears from the page.
+- Suggestions of requirements and examples only compare words. They are shown until the owner saves the page for the first time.
+- A review by AI belongs to the exact words that were sent. An edited question or answer has no review until the next one.
+- Questions of a real interview enter the bank only by a button: as a draft with `applicationId`, or as another wording of a known question that has room.
+- The status and the next action are offered and never changed by themselves.
 
 ## English
 

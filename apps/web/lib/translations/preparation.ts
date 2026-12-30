@@ -11,7 +11,6 @@ export const preparation: Message[] = [
   ['Questions', 'Вопросы', 'Запитання'],
   ['Import and export', 'Импорт и экспорт', 'Імпорт та експорт'],
   ['Loading your preparation…', 'Загрузка подготовки…', 'Завантаження підготовки…'],
-  ['Next step', 'Следующий шаг', 'Наступний крок'],
   ['Choose what to study', 'Выберите, что учить', 'Виберіть, що вчити'],
   [
     'Pick a direction, then the technologies and your level in each of them.',
@@ -123,7 +122,6 @@ export const preparation: Message[] = [
   ['Back to questions', 'Назад к вопросам', 'Назад до запитань'],
   ['← All questions', '← Все вопросы', '← Усі запитання'],
   ['Loading question…', 'Загрузка вопроса…', 'Завантаження запитання…'],
-  ['Save question', 'Сохранить вопрос', 'Зберегти запитання'],
   ['Choose a topic', 'Выберите тему', 'Виберіть тему'],
   ['Wording {number}', 'Формулировка {number}', 'Формулювання {number}'],
   ['Remove wording {number}', 'Удалить формулировку {number}', 'Видалити формулювання {number}'],
@@ -142,7 +140,6 @@ export const preparation: Message[] = [
   ['Delete question', 'Удалить вопрос', 'Видалити запитання'],
   ['Changes saved.', 'Изменения сохранены.', 'Зміни збережено.'],
   ['Question not found.', 'Вопрос не найден.', 'Запитання не знайдено.'],
-  ['Technology not found.', 'Технология не найдена.', 'Технологію не знайдено.'],
   [
     'This question changed in another window. Reload the page.',
     'Вопрос изменён в другом окне. Обновите страницу.',

@@ -41,6 +41,7 @@ Run `node scripts/test-backup.mjs` with the pinned PostgreSQL image available lo
 - **Navigation:** direct links, reload, Back/Forward, opened records, not-found pages, unsaved changes, keyboard and mobile menu.
 - **Questions and answers with AI:** batches, pause, cancel, usage limit, repeats in other words, an answer saved before its check, and the owner's final grade.
 - **Mock interview:** question limit and time, one follow-up in a row, pause, a late AI question, no key points before the end, questions without AI, review and chosen questions to study.
+- **Interview helper:** requirements in three languages, approved examples without contacts, printing without cut text, entry by keyboard, reviews of changed words, drafts and other wordings.
 - **English:** approved facts without contacts, levels, one record per repetition, dropped quotes, repeated mistakes, cards by choice, feedback separate from technical grades.
 - **Voice:** download by a click, a wrong checksum, a cut file, stop and continue, silence, a refused microphone, offline voices only, strict headers on every other screen. Real recognition and real voices are checked by hand.
 - **Notifications:** interval, quiet hours across midnight and clock changes, one summary after a pause, two workers, a refused message, no private text.
