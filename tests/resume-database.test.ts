@@ -207,6 +207,19 @@ describe('Structured resume integrity in PostgreSQL', () => {
     await expect(
       resumes.publish(owner, draftId, { revision: latest.revision, approved: true }),
     ).rejects.toThrow('Profile changed');
+    expect(latest.updates?.changes.map((c) => c.key)).toEqual(['headline']);
+    const body = { revision: latest.revision, profileRevision: 2, key: 'headline' };
+    await expect(resumes.refresh('another-owner', draftId, body)).rejects.toThrow('not found');
+    await expect(resumes.refresh(owner, draftId, { ...body, profileRevision: 1 })).rejects.toThrow(
+      'Profile or draft changed',
+    );
+    const refreshed = await resumes.refresh(owner, draftId, body);
+    expect(refreshed.updates).toBeNull();
+    expect(refreshed.profileRevision).toBe(2);
+    expect(contentSchema.parse(refreshed.content).headline).toBe('Changed profile');
+    expect(contentSchema.parse(refreshed.content).blocks[0].text).toBe('Later draft wording.');
+    await expect(resumes.refresh(owner, draftId, body)).rejects.toThrow('Profile or draft changed');
+    expect((await resumes.version(owner, versionId)).content).toEqual(version.content);
   });
   it('forks with lineage and rechecks facts against the current approved profile', async () => {
     const d = await resumes.fork(owner, versionId);

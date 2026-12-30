@@ -9,20 +9,27 @@ export function ChangeList({ changes }: { changes: Change[] }) {
       {changes.map((c, index) => (
         <article key={index}>
           <strong>{t('Change {number}', { number: index + 1 })}</strong>
-          <div className="diff-grid">
-            <div className="diff-before">
-              <small>{t('Before')}</small>
-              <p>{c.before || t('Not included')}</p>
-            </div>
-            <div className="diff-after">
-              <small>{t('After')}</small>
-              <p>{c.after || t('Not included')}</p>
-            </div>
-          </div>
+          <Comparison before={c.before} after={c.after} />
         </article>
       ))}
     </div>
   ) : (
     <p className="muted">{t('No wording changes from the baseline.')}</p>
+  );
+}
+
+export function Comparison({ before, after }: { before: string; after: string }) {
+  const { t } = useLocale();
+  return (
+    <div className="diff-grid">
+      <div className="diff-before">
+        <small>{t('Before')}</small>
+        <p>{before || t('Not included')}</p>
+      </div>
+      <div className="diff-after">
+        <small>{t('After')}</small>
+        <p>{after || t('Not included')}</p>
+      </div>
+    </div>
   );
 }

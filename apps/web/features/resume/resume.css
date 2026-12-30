@@ -278,3 +278,19 @@
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
+
+.review-actions,
+.profile-updates .button-row {
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.review-actions button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.profile-updates {
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}

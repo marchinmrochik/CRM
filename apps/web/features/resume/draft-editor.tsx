@@ -8,6 +8,7 @@ import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Form } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { ProfileUpdates } from './profile-updates';
 import { FactIssues } from './fact-issues';
 import { DraftProposal } from './draft-proposal';
 import { DraftContent } from './draft-content';
@@ -44,8 +45,9 @@ export function DraftEditor({ draft }: { draft: Draft }) {
           'Reword confirmed experience; never add experience you do not have. Publication requires your approval.',
         )}
       </div>
+      <ProfileUpdates draft={draft} disabled={dirty || !!publishId} />
       <FactIssues issues={draft.issues} draft={draft} />
-      <DraftProposal draft={draft} disabled={dirty || !!publishId} />
+      {!draft.updates && <DraftProposal draft={draft} disabled={dirty || !!publishId} />}
       <Form
         submit={t('Save draft')}
         disabled={!!publishId}
@@ -88,13 +90,15 @@ export function DraftEditor({ draft }: { draft: Draft }) {
         <span className="muted">
           {dirty
             ? t('Save your changes before review.')
-            : draft.issues?.length
-              ? t('Resolve unverified facts before publishing.')
-              : t('All changes saved. Ready for manual review.')}
+            : draft.updates
+              ? t('Profile changed. Review the updates in this draft.')
+              : draft.issues?.length
+                ? t('Resolve unverified facts before publishing.')
+                : t('All changes saved. Ready for manual review.')}
         </span>
         <button
           className="button primary"
-          disabled={dirty || !!publishId || !!draft.issues?.length}
+          disabled={dirty || !!publishId || !!draft.updates || !!draft.issues?.length}
           onClick={() => setReview(true)}
         >
           {t('Review and publish')}
@@ -102,7 +106,7 @@ export function DraftEditor({ draft }: { draft: Draft }) {
       </div>
       <DraftOperations
         draft={draft}
-        disabled={dirty || !!publishId}
+        disabled={dirty || !!publishId || !!draft.updates}
         publishId={publishId}
         onFailure={() => setPublishId(null)}
       />

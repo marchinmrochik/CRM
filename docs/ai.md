@@ -47,7 +47,7 @@ The API compares the proposal and every saved draft against approved evidence. E
 
 A vacancy creates a draft from the current approved profile. With consent the worker runs `resume.tailor` on its captured vacancy title, description and approved evidence blocks. The profile contact fields, unapproved facts and other applications are excluded. The worker checks draft and profile revisions before calling a provider.
 
-A proposed headline and each ordered block cite one fact. The API keeps the source title and context, accepts shortened wording using the cited vocabulary and checks exact vacancy quotes and evidence references separately. Invalid entries contribute to the skipped count. Missing evidence stays in the requirement list. Vocabulary matching alone cannot verify meaning. Review the cited source before saving a proposal. Saving replaces the draft at its expected revision. PDF publication requires separate approval.
+A proposed headline and each ordered block cite one fact. The API keeps the source title and context, accepts shortened wording using the cited vocabulary and checks exact vacancy quotes and evidence references separately. Invalid entries contribute to the skipped count. Missing evidence stays in the requirement list. Vocabulary matching alone cannot verify meaning. Review the cited source before saving a proposal. Accept or reject each change, including omissions and requirements, or select all at once. Decisions are saved with the operation. With a partial selection only accepted changes are applied. Saving checks the draft revision. Edit the resulting draft to revise the wording manually. PDF publication requires separate approval.
 
 ### Add a task
 

@@ -95,6 +95,10 @@ export interface FactIssue {
   value: string;
 }
 export interface Draft extends DraftSummary {
+  updates?: {
+    revision: number;
+    changes: { key: string; before: string; after: string; canKeep: boolean }[];
+  } | null;
   issues?: FactIssue[];
   profileRevision: number;
   profileSnapshot: ProfileContent;

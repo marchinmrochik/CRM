@@ -301,4 +301,18 @@ it('limits tailoring to the selected draft and approved evidence, independently 
   expect(JSON.stringify(stored.input)).not.toMatch(
     /Synthetic Candidate|synthetic@example|Synthetic AI Company|applicationId/,
   );
+  await db.operationRun.update({ where: { id: run.id }, data: { status: 'succeeded' } });
+  const decision = { revision: 0, keys: ['headline'], decision: 'accepted' };
+  await expect(analysis.choose(owner + '-other', run.id, decision)).rejects.toThrow('not found');
+  await expect(analysis.choose(owner, run.id, { ...decision, revision: 5 })).rejects.toThrow(
+    'Profile or draft',
+  );
+  await expect(
+    analysis.choose(owner, run.id, { ...decision, keys: [randomUUID()] }),
+  ).rejects.toThrow('evidence');
+  await analysis.choose(owner, run.id, decision);
+  expect((await ai.get(owner, run.id)).decisions).toMatchObject({
+    headline: { decision: 'accepted' },
+  });
+  expect((await resumes.draft(owner, draftId)).revision).toBe(0);
 });

@@ -66,6 +66,12 @@ export class ResumeController {
   @Patch('resume-drafts/:id') save(@Param('id') id: string, @Body() body: unknown) {
     return this.resumes.save(ownerId, id, body);
   }
+  @Post('resume-drafts/:id/refresh') refresh(@Param('id') id: string, @Body() body: unknown) {
+    return this.resumes.refresh(ownerId, id, body);
+  }
+  @Post('operations/:id/proposal') choose(@Param('id') id: string, @Body() body: unknown) {
+    return this.analysis.choose(ownerId, id, body);
+  }
   @Post('resume-drafts/:id/publish') publish(@Param('id') id: string, @Body() body: unknown) {
     return this.operations.publish(ownerId, id, body);
   }

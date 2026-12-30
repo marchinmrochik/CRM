@@ -2,21 +2,14 @@
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AiTaskStatus, useAiTask } from '../../components/ai-task';
+import { AiTaskStatus, useAiTask, type AiRun } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
 import { api } from '../../lib/api';
-import type { Draft, Requirement } from '../../lib/resume';
+import { compareProposal, type Proposal } from '../../lib/proposal';
+import type { Draft } from '../../lib/resume';
 import { FactIssues } from './fact-issues';
-type Wording = { factId: string; text: string };
-type Proposal = {
-  revision: number;
-  headline: Wording | null;
-  blocks: Wording[];
-  requirements: Omit<Requirement, 'id'>[];
-  issues?: Draft['issues'];
-  skipped: number;
-};
+import { Comparison } from './change-list';
 
 export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boolean }) {
   const unavailable = useSearchParams().get('proposal') === 'unavailable';
@@ -27,9 +20,6 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
   const [error, setError] = useState<Error | null>(null);
   const result = ai.run?.result;
   const current = result?.revision === draft.revision ? result : null;
-  const facts = new Map(
-    draft.profileSnapshot.facts.filter((f) => f.approved).map((f) => [f.id, f]),
-  );
   const path = 'resume-drafts/' + draft.id;
   if (!unavailable && !ai.run && ai.state !== 'ready' && !ai.error) return null;
   const start = async () => {
@@ -43,28 +33,79 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
       return;
     await ai.start(path + '/tailor', { revision: draft.revision, consent: true });
   };
-  async function apply(proposal: Proposal) {
+  const facts = new Map(
+    draft.profileSnapshot.facts.filter((f) => f.approved).map((f) => [f.id, f]),
+  );
+  const review = current && compareProposal(draft, current);
+  const keys = review
+    ? [...review.edits.map((e) => e.key), ...review.rows.map((_, i) => 'requirement-' + i)]
+    : [];
+  const decisions = ai.run?.decisions ?? {};
+  const selected = (key: string) => decisions[key]?.decision === 'accepted';
+  const partial = keys.some((key) => decisions[key]) && !keys.every(selected);
+  const busy = disabled || saving;
+  async function submit(fn: () => Promise<void>) {
     setSaving(true);
     setError(null);
     try {
-      const blocks = proposal.blocks.map((b) => {
-        const source = facts.get(b.factId)!;
-        return { ...b, title: source.title, kind: source.kind, context: source.context };
-      });
-      const content = { headline: proposal.headline?.text ?? draft.content.headline, blocks };
-      const requirements = proposal.requirements.map((r) => ({ ...r, id: crypto.randomUUID() }));
-      await api(
-        path,
-        { name: draft.name, revision: draft.revision, content, requirements },
-        'PATCH',
-      );
-      await client.invalidateQueries({ queryKey: ['resume-draft', draft.id] });
-      await client.invalidateQueries({ queryKey: ['resume-drafts'] });
+      await fn();
     } catch (e) {
       setError(e instanceof Error ? e : new Error('Request failed.'));
     } finally {
       setSaving(false);
     }
+  }
+  function choose(keys: string[], decision: 'accepted' | 'rejected') {
+    const id = ai.run?.id;
+    void submit(async () => {
+      const decisions = await api<AiRun['decisions']>('operations/' + id + '/proposal', {
+        revision: draft.revision,
+        keys,
+        decision,
+      });
+      client.setQueriesData<AiRun<Proposal> | null>(
+        { queryKey: ['ai-run', 'resume.tailor', draft.id] },
+        (run) => (run && run.id === id ? { ...run, decisions } : run),
+      );
+    });
+  }
+  function controls(key: string) {
+    return (
+      <div className="button-row review-actions">
+        <button
+          type="button"
+          className="button"
+          aria-pressed={selected(key)}
+          disabled={disabled}
+          aria-disabled={busy}
+          onClick={() => !busy && choose([key], 'accepted')}
+        >
+          {selected(key) && <span aria-hidden="true">✓ </span>}
+          {t('Accept suggestion')}
+        </button>
+        <button
+          type="button"
+          className="button"
+          aria-pressed={decisions[key]?.decision === 'rejected'}
+          disabled={disabled}
+          aria-disabled={busy}
+          onClick={() => !busy && choose([key], 'rejected')}
+        >
+          {decisions[key]?.decision === 'rejected' && <span aria-hidden="true">✓ </span>}
+          {t('Reject suggestion')}
+        </button>
+      </div>
+    );
+  }
+  function apply() {
+    if (!review) return;
+    void submit(async () => {
+      const changes = review.apply((key) => !partial || selected(key));
+      if (!changes.content.blocks.length) throw new Error(t('Keep at least one resume section.'));
+      await api(path, { name: draft.name, revision: draft.revision, ...changes }, 'PATCH');
+      await client.invalidateQueries({ queryKey: ['resume-draft', draft.id] });
+      await client.invalidateQueries({ queryKey: ['resume-drafts'] });
+    });
   }
   return (
     <section className="panel proposal">
@@ -86,7 +127,7 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
         <p role="alert">{t('AI could not start. Your manual draft is ready.')}</p>
       )}
       <AiTaskStatus ai={ai} manual={t('You can edit the draft below by hand.')} />
-      {current && (
+      {current && review && (
         <>
           <p className="muted">
             {t(
@@ -99,44 +140,95 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
             </p>
           )}
           <FactIssues draft={draft} issues={current.issues} proposal />
+          {keys.length > 0 && (
+            <div className="button-row review-actions">
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => choose(keys, 'accepted')}
+              >
+                {t('Accept all changes')}
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={busy}
+                onClick={() => choose(keys, 'rejected')}
+              >
+                {t('Reject all changes')}
+              </button>
+              <span role="status">
+                {t('Selected changes: {count}', { count: keys.filter(selected).length })}
+              </span>
+            </div>
+          )}
           <div className="proposal-grid">
             <div>
               <h3>{t('Suggested resume')}</h3>
-              {current.headline && (
-                <p>
-                  <strong>{current.headline.text}</strong>
-                  <small>
-                    {t('Source fact')} · {facts.get(current.headline.factId)?.title}
-                  </small>
-                </p>
-              )}
-              {current.blocks.map((b) => (
-                <div key={b.factId} className="proposal-row">
-                  <strong>{facts.get(b.factId)?.title}</strong>
-                  <p className="description">{b.text}</p>
-                  <details className="evidence-source">
-                    <summary>{t('Approved source fact')}</summary>
-                    <p>{facts.get(b.factId)?.context}</p>
-                    <p className="description">{facts.get(b.factId)?.text}</p>
-                  </details>
-                </div>
-              ))}
+              {review.edits.map((edit) => {
+                const headline = edit.key === 'headline';
+                const f = facts.get(headline ? current.headline!.factId : edit.key);
+                return (
+                  <article key={edit.key} className="proposal-row">
+                    <strong>
+                      {headline ? t('Professional headline') : (f?.title ?? t('Section order'))}
+                    </strong>
+                    <Comparison before={edit.before} after={edit.after} />
+                    {f && (
+                      <details className="evidence-source">
+                        <summary>
+                          {t('Approved source fact')} · {f.title}
+                        </summary>
+                        <p>{f.context}</p>
+                        <p className="description">{f.text}</p>
+                      </details>
+                    )}
+                    {controls(edit.key)}
+                  </article>
+                );
+              })}
+              {!review.edits.length && <p>{t('No wording changes from the baseline.')}</p>}
+              <details className="evidence-source">
+                <summary>{t('All proposed sections')}</summary>
+                <p>{current.headline?.text ?? draft.content.headline}</p>
+                {current.blocks.map((b) => (
+                  <div key={b.factId}>
+                    <strong>{facts.get(b.factId)?.title}</strong>
+                    <p>{b.text}</p>
+                  </div>
+                ))}
+              </details>
             </div>
             <div>
               <h3>{t('Requirement coverage')}</h3>
-              {current.requirements.map((r) => (
-                <div className="proposal-row" key={r.quote}>
-                  <p>{r.quote}</p>
-                  <span className={'evidence-status evidence-' + r.state}>
-                    {r.state === 'unsupported' ? t('Missing evidence') : label(r.state)}
-                  </span>
-                  <small>
-                    {r.factIds.map((id) => facts.get(id)?.title).join(' · ') ||
-                      t('No supporting evidence')}
-                  </small>
-                </div>
+              {review.rows.map(({ before, after }, i) => (
+                <article className="proposal-row" key={i}>
+                  <p>{(after ?? before)!.quote}</p>
+                  {before && (
+                    <small>
+                      {t('Before')} · {label(before.kind)} · {label(before.state)} ·{' '}
+                      {before.factIds.map((id) => facts.get(id)?.title).join(' · ')}
+                    </small>
+                  )}
+                  {after ? (
+                    <>
+                      <span className={'evidence-status evidence-' + after.state}>
+                        {after.state === 'unsupported' ? t('Missing evidence') : label(after.state)}
+                      </span>
+                      <small>
+                        {label(after.kind)} ·{' '}
+                        {after.factIds.map((id) => facts.get(id)?.title).join(' · ') ||
+                          t('No supporting evidence')}
+                      </small>
+                    </>
+                  ) : (
+                    <p>{t('Not included')}</p>
+                  )}
+                  {controls('requirement-' + i)}
+                </article>
               ))}
-              {!current.requirements.length && <p>{t('No verified requirement quotes.')}</p>}
+              {!review.rows.length && <p>{t('No verified requirement quotes.')}</p>}
             </div>
           </div>
           <ErrorNotice error={error} />
@@ -144,10 +236,10 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
             <button
               className="button primary"
               type="button"
-              disabled={disabled || saving}
-              onClick={() => void apply(current)}
+              disabled={busy || (partial && !keys.some(selected))}
+              onClick={apply}
             >
-              {t('Replace draft with proposal')}
+              {partial ? t('Save accepted changes') : t('Replace draft with proposal')}
             </button>
           ) : (
             <p>{t('No usable blocks. Continue with the original draft.')}</p>

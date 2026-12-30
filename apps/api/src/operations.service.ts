@@ -97,6 +97,8 @@ export class OperationsService {
     const draft = await this.resumes.draft(ownerId, id);
     if (draft.revision !== data.revision)
       throw new ConflictException('Resume draft changed. Reload before retrying.');
+    if (draft.updates)
+      throw new ConflictException('Profile changed. Review the updates in this draft.');
     if (draft.issues.length)
       throw new BadRequestException('Resolve unverified facts before publishing.');
     return this.create(ownerId, 'pdf_publish', id, `pdf-${id}-${data.revision}`, {

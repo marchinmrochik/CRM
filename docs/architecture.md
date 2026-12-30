@@ -47,7 +47,7 @@ A rate divides the stage count by all submissions in the selected group. An empt
 
 Profile JSON format 2 keeps ordered facts with stable identifiers and approval. Each work entry stores its role in the title and its company, partial dates, current employment, original context and ordered bullet points in the job object. Dates use a year or a year and month. Approved facts populate new drafts in profile order. Work text and context for drafts are derived by the API.
 
-The API reads older employment facts as one bullet with the original identifier and preserves the entire free-form context. Reading does not write a revision. The next explicit save stores the structured fields. Historical draft and published snapshots remain unchanged.
+The API reads older employment facts as one bullet with the original identifier and preserves the entire free-form context. Reading does not write a revision. The next explicit save stores the structured fields. Profile edits leave draft snapshots untouched until the owner applies updates. Each update checks both revisions. A partial update keeps the old profile revision until all approved sources and contacts are reconciled. Removed evidence is dropped, changed mappings need confirmation and retained wording is checked against the new source. Published versions always keep their captured profile and PDF.
 
 ## Web application
 

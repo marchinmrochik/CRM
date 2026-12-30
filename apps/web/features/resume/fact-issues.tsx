@@ -35,7 +35,7 @@ export function FactIssues({
       <p>
         {t('Resolve unverified facts before publishing.')}{' '}
         {t(
-          'Correct the wording and save again, or confirm the missing information in your profile and create a new draft.',
+          'Correct the wording and save again, or confirm the missing information in your profile and update this draft.',
         )}{' '}
         <Link href={href('profile')}>{t('Open profile')}</Link>
       </p>

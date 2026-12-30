@@ -21,6 +21,7 @@ import {
   evidenceProblem,
   resumeDiff,
 } from './resume.domain';
+import { profileChanges, refreshDraft } from './resume-refresh';
 import { verifyFacts } from './resume-verification';
 import { renderResume } from './resume.pdf';
 const vacancySnapshotSchema = z.object({
@@ -66,13 +67,18 @@ export class ResumeService {
       },
     });
     if (!row) throw new NotFoundException('Resume draft not found.');
+    const profile = parse(profileSchema, row.profileSnapshot);
+    const content = parse(contentSchema, row.content);
+    const live = await this.profile(ownerId);
     return {
       ...row,
-      issues: verifyFacts(
-        fromProfile(parse(profileSchema, row.profileSnapshot)),
-        parse(contentSchema, row.content),
-      ),
-      diff: resumeDiff(parse(contentSchema, row.baseline), parse(contentSchema, row.content)),
+      profileSnapshot: profile,
+      updates:
+        live && live.revision !== row.profileRevision
+          ? { revision: live.revision, changes: profileChanges(profile, live.content, content) }
+          : null,
+      issues: verifyFacts(fromProfile(profile), content),
+      diff: resumeDiff(parse(contentSchema, row.baseline), content),
     };
   }
   /** Work prepared for a draft or profile that changed meanwhile is not worth doing. */
@@ -180,6 +186,51 @@ export class ResumeService {
       throw new ConflictException('Resume draft changed. Reload before retrying.');
     return this.draft(ownerId, id);
   }
+  async refresh(ownerId: string, id: string, body: unknown) {
+    const data = parse(
+      z
+        .object({
+          revision,
+          profileRevision: revision,
+          key: z.union([z.enum(['contacts', 'headline', 'all']), z.uuid()]),
+          keep: z.boolean().default(false),
+        })
+        .strict(),
+      body,
+    );
+    await this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))::text`;
+      const draft = await tx.resumeDraft.findFirst({ where: { ownerId, id } });
+      if (!draft) throw new NotFoundException('Resume draft not found.');
+      const live = await tx.candidateProfile.findUnique({ where: { ownerId } });
+      if (
+        !live ||
+        live.revision !== data.profileRevision ||
+        draft.profileRevision === live.revision ||
+        draft.revision !== data.revision
+      )
+        throw new ConflictException('Profile or draft changed. Create or reload the draft.');
+      const { complete, ...changes } = refreshDraft(
+        parse(profileSchema, draft.profileSnapshot),
+        parse(profileSchema, live.content),
+        parse(contentSchema, draft.content),
+        parse(requirementsSchema, draft.requirements),
+        data.key,
+        data.keep,
+      );
+      const result = await tx.resumeDraft.updateMany({
+        where: { ownerId, id, revision: data.revision },
+        data: {
+          ...changes,
+          profileRevision: complete ? live.revision : draft.profileRevision,
+          revision: { increment: 1 },
+        },
+      });
+      if (!result.count)
+        throw new ConflictException('Resume draft changed. Reload before retrying.');
+    });
+    return this.draft(ownerId, id);
+  }
   async version(ownerId: string, id: string) {
     const row = await this.db.resumeVersion.findFirst({
       where: { id, ownerId },
@@ -250,6 +301,8 @@ export class ResumeService {
       (row.vacancySnapshot as { description: string }).description,
     );
     if (problem) throw new BadRequestException(problem);
+    if (row.updates)
+      throw new ConflictException('Profile changed. Review the updates in this draft.');
     if (row.issues.length)
       throw new BadRequestException('Resolve unverified facts before publishing.');
     const buffer = operation?.buffer ?? (await renderResume(profile, content));
@@ -279,9 +332,7 @@ export class ResumeService {
           if (!current || current.revision !== data.revision)
             throw new ConflictException('Resume draft changed. Reload before retrying.');
           if (!liveProfile || liveProfile.revision !== row.profileRevision)
-            throw new ConflictException(
-              'Profile changed. Create a new draft from the updated profile.',
-            );
+            throw new ConflictException('Profile changed. Review the updates in this draft.');
           const number = (await tx.resumeVersion.count({ where: { draftId: id } })) + 1;
           const artifact = await tx.resumeArtifact.create({
             data: {

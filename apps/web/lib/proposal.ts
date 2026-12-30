@@ -1,0 +1,75 @@
+import type { Block, Draft, Requirement } from './resume';
+
+type Wording = { factId: string; text: string };
+export interface Proposal {
+  revision: number;
+  headline: Wording | null;
+  blocks: Wording[];
+  requirements: Omit<Requirement, 'id'>[];
+  issues?: Draft['issues'];
+  skipped: number;
+}
+type Edit = { key: string; before: string; after: string };
+const describe = (b?: Block) => (b ? [b.title, b.context, b.text].filter(Boolean).join('\n') : '');
+
+export function compareProposal(draft: Draft, proposal: Proposal) {
+  const edits: Edit[] = [];
+  const facts = new Map(
+    draft.profileSnapshot.facts.filter((f) => f.approved).map((f) => [f.id, f]),
+  );
+  const before = draft.content;
+  const blocks = proposal.blocks.map((b) => {
+    const f = facts.get(b.factId)!;
+    return { ...b, kind: f.kind, title: f.title, context: f.context };
+  });
+  const previous = new Map(before.blocks.map((b) => [b.factId, b]));
+  const next = new Map(blocks.map((b) => [b.factId, b]));
+  const headline = proposal.headline?.text ?? before.headline;
+  if (headline !== before.headline)
+    edits.push({ key: 'headline', before: before.headline, after: headline });
+  for (const key of new Set([...previous.keys(), ...next.keys()])) {
+    const a = previous.get(key),
+      b = next.get(key);
+    if (describe(a) !== describe(b)) edits.push({ key, before: describe(a), after: describe(b) });
+  }
+  const order = before.blocks.filter((b) => next.has(b.factId));
+  const reordered = blocks.filter((b) => previous.has(b.factId));
+  if (order.some((b, i) => b.factId !== reordered[i].factId))
+    edits.push({
+      key: 'order',
+      before: order.map((b) => b.title).join(' → '),
+      after: reordered.map((b) => b.title).join(' → '),
+    });
+
+  const pending = new Set(draft.requirements);
+  const rows: { before?: Requirement; after?: Omit<Requirement, 'id'> }[] =
+    proposal.requirements.map((after) => {
+      const original = Array.from(pending).find((r) => r.quote === after.quote);
+      if (original) pending.delete(original);
+      return { before: original, after };
+    });
+  for (const before of pending) rows.push({ before });
+
+  function apply(accept: (key: string) => boolean) {
+    const selected = new Map(previous);
+    for (const { key } of edits) {
+      if (!accept(key)) continue;
+      const b = next.get(key);
+      if (b) selected.set(key, b);
+      else selected.delete(key);
+    }
+    const arranged = accept('order')
+      ? [...next.keys(), ...previous.keys()]
+      : [...previous.keys(), ...next.keys()];
+    const result = Array.from(new Set(arranged)).flatMap((id) => selected.get(id) ?? []);
+    const requirements = rows.flatMap(({ before, after }, i) => {
+      if (!accept('requirement-' + i)) return before ? [before] : [];
+      return after ? [{ ...after, id: before?.id ?? crypto.randomUUID() }] : [];
+    });
+    return {
+      content: { headline: accept('headline') ? headline : before.headline, blocks: result },
+      requirements,
+    };
+  }
+  return { edits, rows, apply };
+}

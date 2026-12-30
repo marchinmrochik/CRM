@@ -85,6 +85,29 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
       390,
     );
     await page.screenshot({ path: 'test-results/tailor-phone.png' });
+    const accept = panel.getByRole('button', { name: 'Accept suggestion', exact: true }).first();
+    const reject = panel.getByRole('button', { name: 'Reject suggestion', exact: true }).last();
+    await accept.focus();
+    await accept.press('Enter');
+    await expect(accept).toHaveAttribute('aria-pressed', 'true');
+    await expect(accept).toBeFocused();
+    await reject.press('Space');
+    await expect(reject).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(accept).toHaveAttribute('aria-pressed', 'true');
+    await expect(reject).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.getByRole('button', { name: 'Save accepted changes' })).toBeEnabled();
+    expect((await read(path)).content).toEqual(before.content);
+    await accept.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: 'test-results/review-phone.png' });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await panel.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -68));
+    await page.screenshot({ path: 'test-results/review-desktop.png' });
+    await panel.getByRole('button', { name: 'Reject all changes' }).click();
+    await expect(panel.getByRole('button', { name: 'Save accepted changes' })).toBeDisabled();
+    await panel.getByRole('button', { name: 'Accept all changes' }).click();
+    await expect(accept).toHaveAttribute('aria-pressed', 'true');
     await apply.click();
     await expect(
       page.getByText('Revision ' + (before.revision + 1), { exact: true }),

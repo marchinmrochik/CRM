@@ -89,7 +89,7 @@ export function ProfileEditor({ profile }: { profile: Profile | null }) {
         </section>
         <ProfileFacts facts={content.facts} onChange={(facts) => set('facts', facts)} />
         <p className="muted">
-          {t('Profile changes affect new drafts only. Published versions stay unchanged.')}
+          {t('Review profile updates in each draft. Published versions stay unchanged.')}
         </p>
       </Form>
     </>
