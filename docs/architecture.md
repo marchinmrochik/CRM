@@ -60,6 +60,9 @@ Generated resumes use one column of real text and embedded Noto Sans fonts. A bo
 - Questions from AI are saved as drafts by `preparation/generation.service.ts`. The end of a batch, its questions and the next batch are written in one transaction, so a job is continued and never repeated.
 - AI only proposes a grade for an answer. A repetition is recorded by the owner's choice, once, in `PlanService.answer`.
 - `QuestionReview` holds what the owner remembers about a question and does not depend on the plan or its dates. Each repetition adds one `AnswerAttempt`; its number is unique for the question, so a repeated request records nothing. Changing the plan or the topics deletes neither.
+- A mock interview (`preparation/mock.service.ts`) keeps every question and answer as a `MockTurn`. The server decides the topic, the number of questions and whether a follow-up is allowed; AI only words the question. Without AI the questions come from the owner's bank.
+- Key points of an open question never leave the API before the interview ends.
+- A review by AI changes neither the questions nor their repetition. The owner chooses what goes to study.
 
 ## Notifications
 

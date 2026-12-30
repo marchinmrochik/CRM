@@ -131,14 +131,16 @@ export function NotificationSettings() {
       )}
       {saved && <p role="status">{t('Notifications saved.')}</p>}
       {supported && (
-        <button
-          type="button"
-          className="button"
-          disabled={working(test?.status)}
-          onClick={() => void sendTest()}
-        >
-          {t('Send a test notification')}
-        </button>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button"
+            disabled={working(test?.status)}
+            onClick={() => void sendTest()}
+          >
+            {t('Send a test notification')}
+          </button>
+        </div>
       )}
       <div role="status">
         {test?.status === 'succeeded' && (

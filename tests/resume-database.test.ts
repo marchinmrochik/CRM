@@ -270,7 +270,7 @@ describe('Structured resume integrity in PostgreSQL', () => {
       'Approve at least one',
     );
     const exported = await crm.exportData(owner);
-    expect(exported.schemaVersion).toBe(11);
+    expect(exported.schemaVersion).toBe(12);
     expect(exported.resumeVersions).toHaveLength(1);
     expect(exported.profile).not.toBeNull();
   });

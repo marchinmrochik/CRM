@@ -438,6 +438,33 @@ describe('test provider', () => {
       covered: ['Hooks'],
       existing: ['Что такое хук?'],
     },
+    'interview.turn': {
+      position: 2,
+      questionLimit: 5,
+      title: 'React Engineer',
+      description: 'React required.',
+      level: 'middle',
+      language: 'en',
+      topics: ['React'],
+      mayFollowUp: true,
+      turns: [
+        { topic: 'React', followUp: false, question: 'What is a key?', answer: 'A follow-up' },
+      ],
+    },
+    'interview.report': {
+      title: 'React Engineer',
+      level: 'middle',
+      language: 'en',
+      turns: [
+        {
+          position: 1,
+          topic: 'React',
+          question: 'What is a key?',
+          keyPoints: ['Identity'],
+          answer: 'strong',
+        },
+      ],
+    },
     'answer.grade': {
       question: 'What is a key?',
       level: 'junior',

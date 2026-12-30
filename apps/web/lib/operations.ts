@@ -42,6 +42,8 @@ export const operationTitles: Record<string, string> = {
   'resume.analyze': 'Resume analysis',
   'questions.generate': 'Preparing questions',
   'notification.test': 'Test notification',
+  'interview.turn': 'Interview question',
+  'interview.report': 'Interview report',
   'answer.grade': 'Answer check',
   diagnostic: 'Test task',
 };

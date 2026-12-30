@@ -20,6 +20,7 @@ import { ownerId } from '../crm.controller';
 import { AnswerCheckService } from './answer-check.service';
 import { CatalogService } from './catalog.service';
 import { GenerationService } from './generation.service';
+import { MockService } from './mock.service';
 import { PlanService } from './plan.service';
 import { maxFileBytes, templateFile } from './question-file';
 import { QuestionsService } from './questions.service';
@@ -57,6 +58,7 @@ export class PreparationController {
     @Inject(AnswerCheckService) private readonly answers: AnswerCheckService,
     @Inject(QuestionsService) private readonly questions: QuestionsService,
     @Inject(GenerationService) private readonly generation: GenerationService,
+    @Inject(MockService) private readonly mocks: MockService,
   ) {}
   @Get('overview') overview() {
     return this.study.overview(ownerId);
@@ -114,6 +116,40 @@ export class PreparationController {
   @Get('catalog') entries() {
     return this.catalog.catalog(ownerId);
   }
+  @Get('mock') listMocks() {
+    return this.mocks.list(ownerId);
+  }
+  @Post('mock') startMock(@Body() body: unknown) {
+    return this.mocks.start(ownerId, body);
+  }
+  @Get('mock/:id') mock(@Param('id') id: string) {
+    return this.mocks.get(ownerId, id);
+  }
+  @Delete('mock/:id') removeMock(@Param('id') id: string) {
+    return this.mocks.remove(ownerId, id);
+  }
+  @Post('mock/:id/answer') answerMock(@Param('id') id: string, @Body() body: unknown) {
+    return this.mocks.answer(ownerId, id, body);
+  }
+  @Post('mock/:id/next') nextMock(@Param('id') id: string, @Body() body: unknown) {
+    return this.mocks.next(ownerId, id, body);
+  }
+  @Post('mock/:id/pause') pauseMock(@Param('id') id: string) {
+    return this.mocks.pause(ownerId, id);
+  }
+  @Post('mock/:id/resume') resumeMock(@Param('id') id: string) {
+    return this.mocks.resume(ownerId, id);
+  }
+  @Post('mock/:id/finish') finishMock(@Param('id') id: string) {
+    return this.mocks.finish(ownerId, id);
+  }
+  @Post('mock/:id/report') reportMock(@Param('id') id: string) {
+    return this.mocks.report(ownerId, id);
+  }
+  @Post('mock/:id/questions') studyMock(@Param('id') id: string, @Body() body: unknown) {
+    return this.mocks.addToStudy(ownerId, id, body);
+  }
+
   @Post('directions') addDirection(@Body() body: unknown) {
     return this.catalog.addDirection(ownerId, body);
   }

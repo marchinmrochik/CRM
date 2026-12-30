@@ -114,6 +114,8 @@ export function useAiTask<T>(
     }
   };
   return {
+    /** The latest run is not known yet. */
+    loading: query.isPending,
     state: tasks.data?.[task]?.state,
     run,
     error: (failure?.scope === scope ? failure.error : null) ?? query.error ?? tasks.error,

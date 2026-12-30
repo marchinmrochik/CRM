@@ -509,3 +509,54 @@ model QuestionJobTopic {
   @@id([jobId, technologyId])
   @@index([technologyId])
 }
+
+enum MockMode {
+  ai
+  bank
+}
+enum MockState {
+  active
+  paused
+  finished
+}
+/// A mock interview. Its report is the output of the last interview.report run with it as target.
+model MockInterview {
+  id String @id @default(uuid())
+  ownerId String
+  mode MockMode
+  state MockState @default(active)
+  level StudyLevel
+  language StudyLanguage
+  /// What the interview is about, as it was when it started.
+  title String
+  vacancyId String?
+  description String @default("")
+  /// [{ technologyId, name }] in the order of the choice.
+  topics Json
+  questionLimit Int
+  minutes Int
+  spentSeconds Int @default(0)
+  /// Time counts from here, or from the last question when that is later.
+  resumedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  finishedAt DateTime?
+  turns MockTurn[]
+  @@index([ownerId, createdAt])
+}
+model MockTurn {
+  interviewId String
+  interview MockInterview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  position Int
+  followUp Boolean @default(false)
+  technologyId String?
+  topic String
+  question String
+  keyPoints String[]
+  /// Set when the question comes from the question bank or was added to it later.
+  questionId String?
+  /// Null until the owner answers. An empty text means that the owner did not know.
+  answer String?
+  askedAt DateTime @default(now())
+  answeredAt DateTime?
+  @@id([interviewId, position])
+}

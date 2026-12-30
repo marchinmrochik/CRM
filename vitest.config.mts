@@ -10,6 +10,7 @@ const integration = [
   'tests/study-plan-database.test.ts',
   'tests/notifications-database.test.ts',
   'tests/question-generation.test.ts',
+  'tests/mock-interview.test.ts',
 ];
 export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },

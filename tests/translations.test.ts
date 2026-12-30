@@ -55,6 +55,7 @@ describe('localization preserves evidence and user text', () => {
     'preparation/study',
     'preparation/plan',
     'preparation/questions',
+    'preparation/mock',
   ])('translates every refusal of the %s service', (name) => {
     const known = new Set(messages.map(([en]) => en));
     const source = readFileSync(

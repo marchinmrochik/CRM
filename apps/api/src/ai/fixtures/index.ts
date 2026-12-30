@@ -4,6 +4,8 @@ import { resumeImportFixture } from './resume-import';
 import { vacancyParseFixture } from './vacancy-parse';
 import type { AiTaskId } from '../tasks';
 import { answerGradeFixture } from './answer-grade';
+import { interviewReportFixture } from './interview-report';
+import { interviewTurnFixture } from './interview-turn';
 import { questionsGenerateFixture } from './questions-generate';
 import { resumeAnalysisFixture } from './resume-analysis';
 
@@ -16,4 +18,6 @@ export const fixtures: Record<AiTaskId, (data: Record<string, unknown>) => unkno
   'resume.analyze': resumeAnalysisFixture,
   'questions.generate': questionsGenerateFixture,
   'answer.grade': answerGradeFixture,
+  'interview.turn': interviewTurnFixture,
+  'interview.report': interviewReportFixture,
 };

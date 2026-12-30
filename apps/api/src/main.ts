@@ -24,6 +24,7 @@ import { SettingsController } from './settings.controller';
 import { SettingsService } from './settings.service';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
+import { MockService } from './preparation/mock.service';
 import { NotificationsController } from './notifications/notifications.controller';
 import { PreparationController } from './preparation/preparation.controller';
 import { AnswerCheckService } from './preparation/answer-check.service';
@@ -92,6 +93,7 @@ class SafeErrors implements ExceptionFilter {
     AnswerCheckService,
     QuestionsService,
     GenerationService,
+    MockService,
   ],
 })
 class AppModule {}

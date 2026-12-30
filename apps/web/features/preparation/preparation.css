@@ -321,3 +321,33 @@ details[open] > summary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.chosen-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.chosen-topics li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.chosen-topics .text-button {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 18px;
+}
+.mock-turns {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.transcript {
+  margin-top: 16px;
+}

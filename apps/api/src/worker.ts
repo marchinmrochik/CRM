@@ -25,7 +25,9 @@ import { AiError } from './ai/errors';
 import type { Contacts } from './ai/redaction';
 import { runAiTask } from './ai/runner';
 import { aiTasks, isAiTask, type AiTaskId } from './ai/tasks';
+import type { InterviewTurn } from './ai/tasks/interview-turn';
 import type { GeneratedQuestion } from './ai/tasks/questions-generate';
+import { MockService } from './preparation/mock.service';
 import { NotificationService } from './notifications/notification.service';
 import { systemSender } from './notifications/sender';
 import { PlanService } from './preparation/plan.service';
@@ -39,11 +41,14 @@ const workerId = randomUUID(),
   resumes = new ResumeService(db, new CrmService(db)),
   operations = new OperationsService(db, resumes),
   appSettings = new SettingsService(db),
-  generation = new GenerationService(db, operations, new AiService(operations, appSettings)),
+  ai = new AiService(operations, appSettings),
+  study = new StudyService(db),
+  generation = new GenerationService(db, operations, ai),
+  mocks = new MockService(db, operations, ai, study),
   notifications = new NotificationService(
     db,
     appSettings,
-    new PlanService(db, new StudyService(db)),
+    new PlanService(db, study),
     systemSender,
   );
 /** Jobs in progress; aborted when the owner cancels a run or the worker stops. */
@@ -117,6 +122,7 @@ async function runAi(
       run.input as { draftId: string; revision: number; profileRevision: number },
     );
   if (run.kind === 'questions.generate') await generation.assertCurrent(run);
+  if (run.kind === 'interview.turn') await mocks.assertCurrent(run);
   const [{ value: routing }, profile] = await Promise.all([
     appSettings.get(run.ownerId, 'ai.routing'),
     resumes.profile(run.ownerId),
@@ -139,6 +145,8 @@ async function runAi(
         output as { questions: GeneratedQuestion[] },
         details,
       );
+    else if (run.kind === 'interview.turn')
+      await mocks.addTurn(run, attemptId, output as InterviewTurn, details);
     else
       await operations.finish(
         run.id,
@@ -300,12 +308,12 @@ async function tick() {
     log('dispatch_degraded');
   } finally {
     try {
-      const ai = workerAi();
-      aiStatus = overallState((await appSettings.get(ownerId, 'ai.routing')).value, ai);
+      const available = workerAi();
+      aiStatus = overallState((await appSettings.get(ownerId, 'ai.routing')).value, available);
       const state = {
         queueHealthy,
         aiStatus,
-        ai: ai as unknown as Prisma.InputJsonValue,
+        ai: available as unknown as Prisma.InputJsonValue,
         notifications: systemSender.supported,
       };
       await db.workerHeartbeat.upsert({

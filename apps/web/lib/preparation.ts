@@ -231,3 +231,46 @@ export interface AnswerResult {
   nextDate: string | null;
   session: StudySession;
 }
+
+export interface MockSummary {
+  id: string;
+  title: string;
+  mode: 'ai' | 'bank';
+  state: 'active' | 'paused' | 'finished';
+  level: Level;
+  language: Locale;
+  createdAt: string;
+  answered: number;
+}
+export interface MockTurn {
+  position: number;
+  followUp: boolean;
+  topic: string;
+  question: string;
+  answer: string | null;
+  /** Empty until the interview ends. */
+  keyPoints: string[];
+  canStudy: boolean;
+}
+export interface MockInterview extends Omit<MockSummary, 'answered'> {
+  vacancyId: string | null;
+  topics: string[];
+  questionLimit: number;
+  minutes: number;
+  spentSeconds: number;
+  finishedAt: string | null;
+  /** The next question is on its way. */
+  waiting: boolean;
+  turns: MockTurn[];
+}
+export interface MockReport {
+  summary: string;
+  turns: {
+    position: number;
+    grade: Grade;
+    strength: string | null;
+    missed: number[];
+    better: string | null;
+    repeat: boolean;
+  }[];
+}
