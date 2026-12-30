@@ -88,7 +88,14 @@ export interface Change {
   before: string;
   after: string;
 }
+export interface FactIssue {
+  factId: string | null;
+  field: 'headline' | 'text' | 'title' | 'context';
+  kind: 'number' | 'date' | 'degree' | 'employer' | 'technology';
+  value: string;
+}
 export interface Draft extends DraftSummary {
+  issues?: FactIssue[];
   profileRevision: number;
   profileSnapshot: ProfileContent;
   vacancySnapshot: { id: string; title: string; company: string; description: string; url: string };

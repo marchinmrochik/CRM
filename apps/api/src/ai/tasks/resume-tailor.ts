@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { blockSchema, requirementSchema } from '../../resume.domain';
+import { verifyFacts } from '../../resume-verification';
 import { defineAiTask } from '../task';
 
 const input = z
@@ -83,7 +84,14 @@ export function validateProposal(answer: z.infer<typeof output>, source: z.infer
     answer.requirements.length -
     requirements.length +
     Number(!!h && !headline);
-  return { headline, blocks, requirements, skipped, revision: source.revision };
+  const issues = verifyFacts(
+    { headline: '', blocks: source.facts },
+    {
+      headline: headline?.text ?? '',
+      blocks: blocks.map((b) => ({ ...facts.get(b.factId)!, text: b.text })),
+    },
+  );
+  return { headline, blocks, requirements, skipped, issues, revision: source.revision };
 }
 
 export const resumeTailor = defineAiTask({

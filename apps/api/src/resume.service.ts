@@ -21,6 +21,7 @@ import {
   evidenceProblem,
   resumeDiff,
 } from './resume.domain';
+import { verifyFacts } from './resume-verification';
 import { renderResume } from './resume.pdf';
 const vacancySnapshotSchema = z.object({
   id: z.uuid(),
@@ -67,6 +68,10 @@ export class ResumeService {
     if (!row) throw new NotFoundException('Resume draft not found.');
     return {
       ...row,
+      issues: verifyFacts(
+        fromProfile(parse(profileSchema, row.profileSnapshot)),
+        parse(contentSchema, row.content),
+      ),
       diff: resumeDiff(parse(contentSchema, row.baseline), parse(contentSchema, row.content)),
     };
   }
@@ -245,6 +250,8 @@ export class ResumeService {
       (row.vacancySnapshot as { description: string }).description,
     );
     if (problem) throw new BadRequestException(problem);
+    if (row.issues.length)
+      throw new BadRequestException('Resolve unverified facts before publishing.');
     const buffer = operation?.buffer ?? (await renderResume(profile, content));
     const storageKey = `${randomUUID()}.pdf`;
     await mkdir(storagePath, { recursive: true });

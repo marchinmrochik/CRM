@@ -122,6 +122,24 @@ describe('Structured resume integrity in PostgreSQL', () => {
     });
     expect(requirementsSchema.parse(saved.requirements)[0].state).toBe('unsupported');
   });
+  it('keeps a flagged draft and refuses direct publication without creating an artifact', async () => {
+    const d = await resumes.create(owner, { vacancyId, name: 'Review' });
+    const content = contentSchema.parse(d.content);
+    content.blocks[0].text = 'Used Kubernetes.';
+    const saved = await resumes.save(owner, d.id, {
+      name: d.name,
+      revision: d.revision,
+      content,
+      requirements: [],
+    });
+    expect(saved.issues).toMatchObject([
+      { field: 'text', kind: 'technology', value: 'Kubernetes' },
+    ]);
+    await expect(
+      resumes.publish(owner, d.id, { revision: saved.revision, approved: true }),
+    ).rejects.toThrow('Resolve unverified facts');
+    expect(await db.resumeArtifact.count({ where: { ownerId: owner } })).toBe(0);
+  });
   it('serializes concurrent publication and rolls back the losing artifact', async () => {
     const d = await resumes.draft(owner, draftId);
     const result = await Promise.allSettled([

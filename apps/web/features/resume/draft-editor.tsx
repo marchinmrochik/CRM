@@ -8,6 +8,7 @@ import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Form } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { FactIssues } from './fact-issues';
 import { DraftProposal } from './draft-proposal';
 import { DraftContent } from './draft-content';
 import { DraftOperations } from './draft-operations';
@@ -43,6 +44,7 @@ export function DraftEditor({ draft }: { draft: Draft }) {
           'Reword confirmed experience; never add experience you do not have. Publication requires your approval.',
         )}
       </div>
+      <FactIssues issues={draft.issues} draft={draft} />
       <DraftProposal draft={draft} disabled={dirty || !!publishId} />
       <Form
         submit={t('Save draft')}
@@ -86,11 +88,13 @@ export function DraftEditor({ draft }: { draft: Draft }) {
         <span className="muted">
           {dirty
             ? t('Save your changes before review.')
-            : t('All changes saved. Ready for manual review.')}
+            : draft.issues?.length
+              ? t('Resolve unverified facts before publishing.')
+              : t('All changes saved. Ready for manual review.')}
         </span>
         <button
           className="button primary"
-          disabled={dirty || !!publishId}
+          disabled={dirty || !!publishId || !!draft.issues?.length}
           onClick={() => setReview(true)}
         >
           {t('Review and publish')}

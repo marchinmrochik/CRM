@@ -90,3 +90,15 @@ it('sends only the vacancy and cited evidence with detected contacts hidden', as
   expect(sent).not.toMatch(/alex|Morgan|example\.com|202 555|draftId|profileRevision/i);
   expect(sent).toContain('React');
 });
+
+it('flags changed units even when vocabulary is grounded', () => {
+  const facts = [{ ...input.facts[0], text: 'Managed 12 users' }];
+  const partial = resumeTailor.output.parse({
+    headline: null,
+    blocks: [{ factId, text: '12%' }],
+    requirements: [],
+  });
+  expect(validateProposal(partial, { ...input, facts }).issues).toMatchObject([
+    { factId, kind: 'number', value: '12%' },
+  ]);
+});

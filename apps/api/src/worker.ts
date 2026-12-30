@@ -173,6 +173,8 @@ const worker = new Worker(
             'STALE_INPUT',
             'Draft changed while the export was queued. Review and publish again.',
           );
+        if (draft.issues.length)
+          throw new OperationError('INVALID_INPUT', 'Resolve unverified facts before publishing.');
         const buffer = await renderPdf({
           profile: draft.profileSnapshot,
           content: draft.content,

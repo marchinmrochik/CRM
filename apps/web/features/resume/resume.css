@@ -245,3 +245,36 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.fact-issues {
+  margin-bottom: 16px;
+  background: #fffaeb;
+  color: #674613;
+  border: 1px solid #e7c487;
+  border-radius: 10px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.fact-issues h3,
+.fact-issues ul {
+  margin: 0;
+}
+.fact-issues ul {
+  padding-left: 20px;
+  max-height: 14rem;
+  overflow: auto;
+}
+.fact-issues li {
+  padding: 4px 0;
+}
+.fact-target {
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}

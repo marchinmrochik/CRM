@@ -39,6 +39,7 @@ export function DraftContent({
       <Field label={t('Professional headline')}>
         <input
           maxLength={160}
+          data-resume-field="fact-headline"
           value={content.headline}
           onChange={(e) => onContent((old) => ({ ...old, headline: e.target.value }))}
         />
@@ -87,6 +88,7 @@ export function DraftContent({
               <input
                 required
                 maxLength={160}
+                data-resume-field={'fact-title' + b.factId}
                 value={b.title}
                 onChange={(e) => block(b.factId, { title: e.target.value })}
               />
@@ -94,6 +96,7 @@ export function DraftContent({
             <Field label={t('Company, role and dates / context')}>
               <input
                 maxLength={300}
+                data-resume-field={'fact-context' + b.factId}
                 value={b.context}
                 onChange={(e) => block(b.factId, { context: e.target.value })}
               />
@@ -103,6 +106,7 @@ export function DraftContent({
                 required
                 rows={4}
                 maxLength={2000}
+                data-resume-field={'fact-text' + b.factId}
                 value={b.text}
                 onChange={(e) => block(b.factId, { text: e.target.value })}
               />

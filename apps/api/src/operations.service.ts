@@ -1,4 +1,10 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { Database } from './database';
@@ -91,6 +97,8 @@ export class OperationsService {
     const draft = await this.resumes.draft(ownerId, id);
     if (draft.revision !== data.revision)
       throw new ConflictException('Resume draft changed. Reload before retrying.');
+    if (draft.issues.length)
+      throw new BadRequestException('Resolve unverified facts before publishing.');
     return this.create(ownerId, 'pdf_publish', id, `pdf-${id}-${data.revision}`, {
       draftId: id,
       ...data,

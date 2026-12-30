@@ -7,12 +7,14 @@ import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
 import { api } from '../../lib/api';
 import type { Draft, Requirement } from '../../lib/resume';
+import { FactIssues } from './fact-issues';
 type Wording = { factId: string; text: string };
 type Proposal = {
   revision: number;
   headline: Wording | null;
   blocks: Wording[];
   requirements: Omit<Requirement, 'id'>[];
+  issues?: Draft['issues'];
   skipped: number;
 };
 
@@ -96,6 +98,7 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
               {t('Skipped invalid proposal items: {count}', { count: current.skipped })}
             </p>
           )}
+          <FactIssues draft={draft} issues={current.issues} proposal />
           <div className="proposal-grid">
             <div>
               <h3>{t('Suggested resume')}</h3>

@@ -43,6 +43,8 @@ Only suggestions with matching source excerpts can be added. New facts start una
 
 ### Tailored resumes
 
+The API compares the proposal and every saved draft against approved evidence. Each block uses its own source. The headline can use the approved profile. The checks recognize date and number formats, common technology and degree aliases, and employer names in work history and known phrases. A field shows up to ten unmatched claims per check. The check cannot establish meaning, recognize every name or detect all unsupported claims. Review every change. Unresolved matches prevent queuing, rendering and publishing a PDF.
+
 A vacancy creates a draft from the current approved profile. With consent the worker runs `resume.tailor` on its captured vacancy title, description and approved evidence blocks. The profile contact fields, unapproved facts and other applications are excluded. The worker checks draft and profile revisions before calling a provider.
 
 A proposed headline and each ordered block cite one fact. The API keeps the source title and context, accepts shortened wording using the cited vocabulary and checks exact vacancy quotes and evidence references separately. Invalid entries contribute to the skipped count. Missing evidence stays in the requirement list. Vocabulary matching alone cannot verify meaning. Review the cited source before saving a proposal. Saving replaces the draft at its expected revision. PDF publication requires separate approval.
