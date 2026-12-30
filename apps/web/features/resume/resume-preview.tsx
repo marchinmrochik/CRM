@@ -12,7 +12,9 @@ export function ResumePreview({
     skill: 'Skills',
     experience: 'Experience',
     achievement: 'Achievements',
+    project: 'Projects',
     education: 'Education',
+    language: 'Languages',
   };
   return (
     <article className="resume-paper">

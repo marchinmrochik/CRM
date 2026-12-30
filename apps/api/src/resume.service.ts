@@ -37,7 +37,8 @@ export class ResumeService {
     @Inject(CrmService) private readonly crm: CrmService,
   ) {}
   async profile(ownerId: string) {
-    return this.db.candidateProfile.findUnique({ where: { ownerId } });
+    const row = await this.db.candidateProfile.findUnique({ where: { ownerId } });
+    return row ? { ...row, content: parse(profileSchema, row.content) } : null;
   }
   async saveProfile(ownerId: string, body: unknown) {
     const data = parse(z.object({ revision, content: profileSchema }).strict(), body);

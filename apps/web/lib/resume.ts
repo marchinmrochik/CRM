@@ -1,6 +1,23 @@
-export const factKinds = ['summary', 'skill', 'experience', 'achievement', 'education'] as const;
+export const factKinds = [
+  'summary',
+  'skill',
+  'experience',
+  'achievement',
+  'project',
+  'education',
+  'language',
+] as const;
 export type FactKind = (typeof factKinds)[number];
+export interface Employment {
+  company: string;
+  start: string;
+  end: string;
+  current: boolean;
+  details: string;
+  bullets: { id: string; text: string }[];
+}
 export interface Fact {
+  job?: Employment;
   id: string;
   kind: FactKind;
   title: string;
@@ -9,6 +26,7 @@ export interface Fact {
   approved: boolean;
 }
 export interface ProfileContent {
+  format: 2;
   name: string;
   headline: string;
   email: string;
@@ -95,6 +113,7 @@ export interface Version {
   acceptedDiff: Change[];
 }
 export const emptyProfile: ProfileContent = {
+  format: 2,
   name: '',
   headline: '',
   email: '',

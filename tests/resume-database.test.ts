@@ -211,3 +211,42 @@ describe('Structured resume integrity in PostgreSQL', () => {
     expect(exported.profile).not.toBeNull();
   });
 });
+
+it('upgrades stored flat facts on read and persists structure only when the owner saves', async () => {
+  const candidate = owner + '-old';
+  const original = {
+    name: profile.name,
+    headline: profile.headline,
+    email: profile.email,
+    phone: profile.phone,
+    location: profile.location,
+    website: profile.website,
+    facts: [
+      {
+        id: factId,
+        kind: 'experience',
+        title: 'Engineer',
+        context: 'Free-form employer • з 2018',
+        text: 'Розробка\nТестирование',
+        approved: true,
+      },
+    ],
+  };
+  await db.candidateProfile.create({
+    data: { ownerId: candidate, revision: 4, content: original },
+  });
+  try {
+    const upgraded = await resumes.profile(candidate);
+    expect(upgraded?.revision).toBe(4);
+    expect(upgraded?.content).toMatchObject(original);
+    expect(upgraded?.content.facts[0].job?.details).toBe(original.facts[0].context);
+    const stored = await db.candidateProfile.findUnique({ where: { ownerId: candidate } });
+    expect(stored?.content).toEqual(original);
+    await resumes.saveProfile(candidate, { revision: 4, content: upgraded?.content });
+    const reloaded = await resumes.profile(candidate);
+    expect(reloaded?.content).toEqual(upgraded?.content);
+    expect(reloaded?.revision).toBe(5);
+  } finally {
+    await db.candidateProfile.deleteMany({ where: { ownerId: candidate } });
+  }
+});

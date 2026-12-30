@@ -2,6 +2,8 @@
 export const statusLabels: Record<string, [string, string, string]> = {
   summary: ['Summary', 'О себе', 'Про себе'],
   skill: ['Skills', 'Навыки', 'Навички'],
+  project: ['Projects', 'Проекты', 'Проєкти'],
+  language: ['Languages', 'Языки', 'Мови'],
   experience: ['Experience', 'Опыт', 'Досвід'],
   achievement: ['Achievements', 'Достижения', 'Досягнення'],
   education: ['Education', 'Образование', 'Освіта'],

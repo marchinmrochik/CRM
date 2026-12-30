@@ -103,3 +103,80 @@ describe('Resume evidence and review', () => {
     ).toBe(false);
   });
 });
+
+it('upgrades legacy work text without guessing dates, losing approval or changing evidence IDs', () => {
+  const legacy = {
+    name: 'Example',
+    headline: 'Технічний фахівець',
+    email: '',
+    phone: '',
+    location: '',
+    website: '',
+    facts: [
+      {
+        id,
+        kind: 'experience',
+        title: 'Розробник',
+        context: 'Employer — 2010? · Київ',
+        text: 'Line one\nРозробка\nТестирование',
+        approved: true,
+      },
+    ],
+  };
+  const current = profileSchema.parse(legacy);
+  expect(current).toMatchObject(legacy);
+  expect(current.format).toBe(2);
+  expect(current.facts[0].job).toEqual({
+    company: '',
+    start: '',
+    end: '',
+    current: false,
+    details: legacy.facts[0].context,
+    bullets: [{ id, text: legacy.facts[0].text }],
+  });
+  expect(profileSchema.parse(current)).toEqual(current);
+  expect(fromProfile(current).blocks[0]).toMatchObject({
+    factId: id,
+    context: legacy.facts[0].context,
+    text: legacy.facts[0].text,
+  });
+});
+it('validates partial dates and stable bullet IDs and projects approved profile order into drafts', () => {
+  const job = {
+    company: 'Example',
+    details: 'Remote',
+    start: '2021',
+    end: '',
+    current: true,
+    bullets: [
+      { id: randomUUID(), text: 'One' },
+      { id: randomUUID(), text: 'Two' },
+    ],
+  };
+  const parse = (change: Partial<typeof job>) =>
+    profileSchema.parse({
+      ...profile,
+      facts: [
+        { id: randomUUID(), kind: 'language', title: 'Українська', text: 'C1', approved: true },
+        { ...profile.facts[0], job: { ...job, ...change } },
+        { id: randomUUID(), kind: 'project', title: 'Project', text: 'Testing', approved: true },
+      ],
+    });
+  const blocks = fromProfile(parse({})).blocks;
+  expect(blocks.map((b) => b.kind)).toEqual(['language', 'experience', 'project']);
+  expect(blocks[1]).toMatchObject({
+    context: 'Example · 2021 – Present · Remote',
+    text: '• One\n• Two',
+    factId: id,
+  });
+  expect(parse({ start: '2021-11', end: '2021', current: false })).toBeTruthy();
+  for (const bad of [
+    { end: '2022' },
+    { start: '2021-13' },
+    { start: '2021-11', end: '2021-09', current: false },
+    { bullets: [job.bullets[0], job.bullets[0]] },
+    { bullets: [] },
+    { details: 'x'.repeat(300) },
+  ])
+    expect(() => parse(bad)).toThrow();
+});

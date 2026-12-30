@@ -43,6 +43,12 @@ Each application contributes at most once per stage. Responded, interview, offer
 
 A rate divides the stage count by all submissions in the selected group. An empty denominator has no rate. The interface shows only counts below five submissions. Median response time uses elapsed hours to the earliest valid answer after or at submission, averaged across the middle pair for even samples and displayed in days. Unanswered applications do not enter the median. Legacy manual observations are separate from status metrics. Detail previews show at most 50 rows. The full membership lists support inspection beyond that limit.
 
+## Profile data
+
+Profile JSON format 2 keeps ordered facts with stable identifiers and approval. Each work entry stores its role in the title and its company, partial dates, current employment, original context and ordered bullet points in the job object. Dates use a year or a year and month. Approved facts populate new drafts in profile order. Work text and context for drafts are derived by the API.
+
+The API reads older employment facts as one bullet with the original identifier and preserves the entire free-form context. Reading does not write a revision. The next explicit save stores the structured fields. Historical draft and published snapshots remain unchanged.
+
 ## Web application
 
 1. Every section and every opened record has its own address. Files in `apps/web/app` only connect an address to a page from `apps/web/features/<section>`.

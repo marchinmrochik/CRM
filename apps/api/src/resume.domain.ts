@@ -1,7 +1,35 @@
 import { z } from 'zod';
-export const factKinds = ['summary', 'skill', 'experience', 'achievement', 'education'] as const;
+export const factKinds = [
+  'summary',
+  'skill',
+  'experience',
+  'achievement',
+  'project',
+  'education',
+  'language',
+] as const;
 const text = z.string().trim().min(1).max(2000);
-export const factSchema = z
+const partialDate = z.string().regex(/^(?:[1-9]\d{3}(?:-(?:0[1-9]|1[0-2]))?)?$/);
+const employment = z
+  .object({
+    company: z.string().trim().max(160),
+    start: partialDate,
+    end: partialDate,
+    current: z.boolean(),
+    details: z.string().trim().max(300),
+    bullets: z
+      .array(z.object({ id: z.uuid(), text }).strict())
+      .min(1)
+      .max(25),
+  })
+  .strict()
+  .refine((job) => !job.current || !job.end, 'A current job cannot have an end date.')
+  .refine(
+    (job) =>
+      !job.start || !job.end || job.start <= (job.end.length === 4 ? job.end + '-12' : job.end),
+    'End date must not precede start date.',
+  );
+const flatFact = z
   .object({
     id: z.uuid(),
     kind: z.enum(factKinds),
@@ -11,8 +39,45 @@ export const factSchema = z
     approved: z.boolean(),
   })
   .strict();
+// Existing snapshots have a single free-form context. Never guess a company or dates from it.
+export const factSchema = flatFact
+  .extend({
+    text: z.string().trim().max(2000).default(''),
+    job: employment.optional(),
+  })
+  .refine((f) => !f.job || f.kind === 'experience')
+  .transform((f) => {
+    if (f.kind !== 'experience') return f;
+    const job = f.job ?? {
+      company: '',
+      start: '',
+      end: '',
+      current: false,
+      details: f.context,
+      bullets: [{ id: f.id, text: f.text }],
+    };
+    const end = job.current ? 'Present' : job.end;
+    const period =
+      job.start && end
+        ? job.start + ' – ' + end
+        : job.start || (end && !job.current ? 'Until ' + end : end);
+    return {
+      ...f,
+      job,
+      context: [job.company, period, job.details].filter(Boolean).join(' · '),
+      text:
+        job.bullets.length === 1
+          ? job.bullets[0].text
+          : job.bullets.map((b) => '• ' + b.text).join('\n'),
+    };
+  })
+  .refine(
+    (f) => f.text.length > 0 && f.text.length <= 2000 && f.context.length <= 300,
+    'Check the work description and context length.',
+  );
 export const profileSchema = z
   .object({
+    format: z.literal(2).default(2),
     name: z.string().trim().min(1).max(160),
     headline: z.string().trim().max(160),
     email: z.union([z.email(), z.literal('')]),
@@ -31,7 +96,11 @@ export const profileSchema = z
   .refine(
     (p) => p.facts.reduce((sum, f) => sum + f.text.length, 0) <= 40000,
     'Profile text exceeds the size limit.',
-  );
+  )
+  .refine((p) => {
+    const ids = p.facts.flatMap((f) => f.job?.bullets.map((b) => b.id) ?? []);
+    return new Set(ids).size === ids.length;
+  }, 'Bullet IDs must be unique.');
 export const blockSchema = z
   .object({
     factId: z.uuid(),
@@ -86,7 +155,6 @@ export function fromProfile(profile: ProfileContent): ResumeContent {
     headline: profile.headline,
     blocks: profile.facts
       .filter((f) => f.approved)
-      .sort((a, b) => factKinds.indexOf(a.kind) - factKinds.indexOf(b.kind))
       .map(({ id, kind, title, context, text }) => ({ factId: id, kind, title, context, text })),
   };
 }

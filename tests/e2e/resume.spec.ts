@@ -66,16 +66,28 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
     },
   ];
   // Keep the synthetic profile deterministic on repeated local review runs.
-  const oldCount = await page.getByLabel('Fact title', { exact: true }).count();
+  const oldCount = await page.getByLabel('Fact category', { exact: true }).count();
   for (let i = oldCount; i > 0; i--)
     await page.getByRole('button', { name: `Remove fact ${i}`, exact: true }).click();
+  const sections: Record<string, string[]> = {
+    summary: ['Summary', 'Summary heading', 'Profile summary'],
+    skill: ['Skills', 'Skill or group', 'Skills and tools'],
+    experience: ['Experience', 'Role title', 'Bullet 1'],
+    education: ['Education', 'Degree or qualification', 'Education details'],
+  };
   for (const f of facts) {
-    await page.getByRole('button', { name: 'Add fact', exact: true }).click();
+    const [section, title, body] = sections[f.kind];
+    await page
+      .getByRole('group', { name: 'Add fact' })
+      .getByRole('button', { name: section, exact: true })
+      .click();
     const block = page.locator('.editor-block').last();
-    await block.getByLabel('Fact category').selectOption(f.kind);
-    await block.getByLabel('Fact title').fill(f.title);
-    await block.getByLabel('Company, role and dates / context').fill(f.context);
-    await block.getByLabel('Confirmed experience or achievement').fill(f.text);
+    await expect(block.getByLabel('Fact category')).toHaveValue(f.kind);
+    await block.getByLabel(title).fill(f.title);
+    await block
+      .getByLabel(f.kind === 'education' ? 'School and dates' : 'Additional context')
+      .fill(f.context);
+    await block.getByLabel(body, { exact: true }).fill(f.text);
     await block.getByLabel('I confirm this fact is accurate').check();
   }
   await page.getByRole('button', { name: 'Save profile', exact: true }).click();

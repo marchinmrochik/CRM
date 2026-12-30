@@ -8,7 +8,9 @@ const headings = {
   skill: 'Skills',
   experience: 'Experience',
   achievement: 'Achievements',
+  project: 'Projects',
   education: 'Education',
+  language: 'Languages',
 };
 const fonts = resolve(__dirname, '../assets/fonts');
 export async function renderResume(
