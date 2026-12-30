@@ -59,7 +59,10 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   expect(exported.responseTime.sample).toBe(1);
   expect(exported.ids.interview).toEqual([]);
   expect(exported.ids.recruiter_response).toEqual([app.id]);
-  await page.getByRole('button', { name: 'Responses · 1' }).first().click();
+  await page
+    .getByRole('button', { name: /^Responses: 1/ })
+    .first()
+    .click();
   await expect(
     page.getByRole('dialog').getByRole('link', { name: /Synthetic Analytics React Engineer/ }),
   ).toHaveAttribute('href', '/applications/' + app.id);

@@ -95,6 +95,7 @@ test('a real interview is prepared on one page and written down afterwards', asy
     });
     await test.step('nothing changes until a button is pressed', async () => {
       expect((await read(`applications/${id}`)).actions).toHaveLength(0);
+      await page.getByLabel('Follow-up').fill('Write to the recruiter');
       await page.getByRole('button', { name: 'Plan the follow-up' }).click();
       await expect(page.getByText('Added to the next actions of the application.')).toBeVisible();
       const { actions, status } = await read(`applications/${id}`);

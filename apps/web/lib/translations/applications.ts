@@ -282,11 +282,6 @@ export const applications: Message[] = [
   ['Reset cohort', 'Сбросить выборку', 'Скинути вибірку'],
   ['Export analytics JSON', 'Экспорт аналитики JSON', 'Експорт аналітики JSON'],
   ['As of {date}', 'По состоянию на {date}', 'Станом на {date}'],
-  [
-    'Submission cohort. Drafts are excluded. Missing responses are not rejections; later stages do not fill missing earlier evidence.',
-    'Выборка по дате отправки, без черновиков. Отсутствие ответа не считается отказом; поздние этапы не подтверждают пропущенные ранние.',
-    'Вибірка за датою надсилання, без чернеток. Відсутність відповіді не вважається відмовою; пізні етапи не підтверджують пропущені ранні.',
-  ],
   ['No recorded response', 'Нет записанного ответа', 'Немає записаної відповіді'],
   ['Historical offers', 'Офферы за всё время выборки', 'Офери за весь час вибірки'],
   [
@@ -304,28 +299,7 @@ export const applications: Message[] = [
     'Конверсия по подтверждённым этапам',
     'Конверсія за підтвердженими етапами',
   ],
-  [
-    'Each stage counts an application once. Conditional conversion requires evidence for both adjacent stages.',
-    'Один отклик учитывается на этапе один раз. Переход требует подтверждения обоих соседних этапов.',
-    'Один відгук враховується на етапі один раз. Перехід потребує підтвердження обох сусідніх етапів.',
-  ],
   ['Milestone', 'Этап', 'Етап'],
-  ['Of submitted cohort', 'От отправленных откликов', 'Від надісланих відгуків'],
-  ['From previous stage', 'С предыдущего этапа', 'З попереднього етапу'],
-  [
-    'Missing earlier evidence',
-    'Поздние этапы без этого подтверждения',
-    'Пізні етапи без цього підтвердження',
-  ],
-  ['Application submitted', 'Отклик отправлен', 'Відгук надіслано'],
-  ['Response timing', 'Время до ответа', 'Час до відповіді'],
-  ['Median: {duration}', 'Медиана: {duration}', 'Медіана: {duration}'],
-  ['90th percentile: {duration}', '90-й процентиль: {duration}', '90-й процентиль: {duration}'],
-  [
-    'Recorded response sample: {count}',
-    'Ответов в выборке: {count}',
-    'Відповідей у вибірці: {count}',
-  ],
   [
     'Unanswered applications do not enter response-time calculations.',
     'Отклики без ответа не входят в расчёт времени ответа.',
@@ -333,19 +307,7 @@ export const applications: Message[] = [
   ],
   ['Current outcomes', 'Текущие результаты', 'Поточні результати'],
   ['Accepted', 'Оффер принят', 'Офер прийнято'],
-  ['Rejected', 'Отказ', 'Відмова'],
-  ['Withdrawn', 'Отклик отозван', 'Відгук відкликано'],
   ['Reopened applications', 'Повторно открытые отклики', 'Повторно відкриті відгуки'],
-  [
-    'Unresolved age: ≤7 days {week}, 8–30 days {month}, over 30 days {older}',
-    'Без результата: до 7 дней — {week}, 8–30 дней — {month}, более 30 дней — {older}',
-    'Без результату: до 7 днів — {week}, 8–30 днів — {month}, понад 30 днів — {older}',
-  ],
-  [
-    'Invalid or out-of-range evidence excluded: {count}',
-    'Исключено некорректных дат этапов: {count}',
-    'Виключено некоректних дат етапів: {count}',
-  ],
   ['Cohort applications', 'Отклики в выборке', 'Відгуки у вибірці'],
   [
     'Showing {shown} of {total}; aggregates use the full cohort.',
@@ -355,32 +317,6 @@ export const applications: Message[] = [
   ['Application', 'Отклик', 'Відгук'],
   ['Status', 'Статус', 'Статус'],
   ['Observed stages', 'Подтверждённые этапы', 'Підтверджені етапи'],
-  ['Observed milestones', 'Подтверждённые этапы', 'Підтверджені етапи'],
-  [
-    'Record actual contact and stages. A status change does not prove every funnel step.',
-    'Записывайте реальные контакты и этапы. Смена статуса не подтверждает все шаги воронки.',
-    'Записуйте реальні контакти й етапи. Зміна статусу не підтверджує всі кроки воронки.',
-  ],
-  ['Correct milestone', 'Исправить этап', 'Виправити етап'],
-  ['Record milestone', 'Записать этап', 'Записати етап'],
-  ['Actually occurred at', 'Когда этап действительно произошёл', 'Коли етап справді відбувся'],
-  [
-    'Evidence note (optional)',
-    'Комментарий к этапу (необязательно)',
-    'Коментар до етапу (необов’язково)',
-  ],
-  [
-    'Record submission before adding milestones.',
-    'Сначала запишите отправку отклика.',
-    'Спочатку запишіть надсилання відгуку.',
-  ],
-  [
-    'The original event stays in the timeline. Record a replacement after correction if needed.',
-    'Исходная запись останется в истории. При необходимости после исправления добавьте новую.',
-    'Початковий запис залишиться в історії. За потреби після виправлення додайте новий.',
-  ],
-  ['Confirm correction', 'Подтвердить исправление', 'Підтвердити виправлення'],
-  ['Correction reason', 'Причина исправления', 'Причина виправлення'],
   ['Milestone corrected', 'Этап исправлен', 'Етап виправлено'],
   [
     'End date must not precede start date.',
@@ -636,5 +572,16 @@ export const applications: Message[] = [
     'No document pinned. Upload a PDF in Resume, then select it when marking Applied.',
     'Документ не привязан. Загрузите PDF в разделе «Резюме» и выберите его при отправке отклика.',
     'Документ не прив’язано. Завантажте PDF у розділі «Резюме» та виберіть його під час надсилання відгуку.',
+  ],
+  ['{time} in {timezone}', '{time} по времени {timezone}', '{time} за часом {timezone}'],
+  [
+    'The time is on the clock of this time zone.',
+    'Время указывается по часам этого часового пояса.',
+    'Час вказується за годинником цього часового поясу.',
+  ],
+  [
+    'Write a time zone such as Europe/Kyiv.',
+    'Укажите часовой пояс, например Europe/Kyiv.',
+    'Вкажіть часовий пояс, наприклад Europe/Kyiv.',
   ],
 ];

@@ -23,12 +23,8 @@ export function Metric({
   const selected = limit ? new Set(ids) : null;
   return (
     <>
-      <button
-        className="text-button"
-        type="button"
-        aria-label={title + ' · ' + ids.length}
-        onClick={() => setLimit(50)}
-      >
+      <button className="text-button" type="button" onClick={() => setLimit(50)}>
+        <span className="visually-hidden">{title}: </span>
         {children ?? ids.length}
       </button>
       {selected && (

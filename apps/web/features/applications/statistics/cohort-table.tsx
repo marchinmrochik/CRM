@@ -5,7 +5,7 @@ import { useLocale } from '../../../components/locale';
 import { stageTitle } from './stage-titles';
 
 export function CohortTable({ report }: { report: AnalyticsReport }) {
-  const { t, date, label } = useLocale();
+  const { t, date, label, known } = useLocale();
   return (
     <section className="panel">
       <h2>{t('Cohort applications')}</h2>
@@ -39,7 +39,7 @@ export function CohortTable({ report }: { report: AnalyticsReport }) {
                 <th scope="row">
                   <Link href={`/applications/${app.id}`}>{app.title}</Link>
                   <small>
-                    {app.company} · {app.source}
+                    {app.company} · {known(app.source)}
                   </small>
                 </th>
                 <td>{date(app.submittedAt ?? undefined)}</td>

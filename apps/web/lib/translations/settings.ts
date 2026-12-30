@@ -116,11 +116,6 @@ export const settings: Message[] = [
     'Черновик изменился. Обновите данные перед повторной попыткой.',
     'Чернетка змінилася. Оновіть дані перед повторною спробою.',
   ],
-  [
-    'Profile changed. Create a new draft from the updated profile.',
-    'Профиль изменился. Создайте новый черновик из обновлённого профиля.',
-    'Профіль змінився. Створіть нову чернетку з оновленого профілю.',
-  ],
   ['System activity', 'Состояние системы', 'Стан системи'],
   ['Your data. Your search.', 'Ваши данные. Ваш поиск.', 'Ваші дані. Ваш пошук.'],
   [
@@ -381,5 +376,11 @@ export const settings: Message[] = [
     'Windows did not show the notification. Restart the app and try again.',
     'Windows не показала уведомление. Перезапустите приложение и попробуйте снова.',
     'Windows не показала сповіщення. Перезапустіть застосунок і спробуйте знову.',
+  ],
+  ['Delete everything', 'Удалить всё', 'Видалити все'],
+  [
+    'Published resumes cannot be deleted one by one, so nobody changes what you sent. To erase all records, run this command in PowerShell in the project folder and confirm it. Then delete the folder storage\\resumes and old backups yourself.',
+    'Опубликованные резюме нельзя удалить по одному, чтобы отправленное не менялось. Чтобы стереть все записи, выполните эту команду в PowerShell в папке проекта и подтвердите её. Затем удалите папку storage\\resumes и старые копии сами.',
+    'Опубліковані резюме не можна видалити по одному, щоб надіслане не змінювалося. Щоб стерти всі записи, виконайте цю команду в PowerShell у папці проєкту й підтвердьте її. Потім видаліть папку storage\\resumes і старі копії самі.',
   ],
 ];

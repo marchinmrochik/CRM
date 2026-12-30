@@ -1,4 +1,5 @@
 'use client';
+import { fromZone, toZone } from '../../lib/zoned-time';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, iso, type Action, type Interview, type Application } from '../../lib/api';
@@ -138,9 +139,10 @@ export function ActivityControls({
                     : iso(data.get('dueAt'));
               if (value.kind === 'interview')
                 fields.scheduledAt =
-                  fields.scheduledAt === localTime(value.item.scheduledAt)
+                  fields.timezone === value.item.timezone &&
+                  fields.scheduledAt === toZone(value.item.scheduledAt, value.item.timezone)
                     ? value.item.scheduledAt
-                    : iso(data.get('scheduledAt'));
+                    : fromZone(String(fields.scheduledAt), String(fields.timezone));
               return save({ ...fields, kind: value.kind, revision: editing.revision });
             }}
             onDone={() => {
@@ -195,7 +197,7 @@ function ActivityFields({ entry }: { entry: Activity }) {
           name="scheduledAt"
           type="datetime-local"
           required
-          defaultValue={localTime(entry.item.scheduledAt)}
+          defaultValue={toZone(entry.item.scheduledAt, entry.item.timezone)}
         />
       </Field>
       <Field label={t('Timezone')}>

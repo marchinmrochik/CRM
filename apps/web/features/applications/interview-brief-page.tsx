@@ -11,6 +11,7 @@ import { ErrorNotice, Field } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
 import { useCatalog } from '../preparation/queries';
 import '../preparation/preparation.css';
+import { InterviewTime } from './interview-time';
 import './applications.css';
 import './interview-help.css';
 
@@ -64,7 +65,7 @@ export function BriefPage({ id }: { id: string }) {
   );
 }
 function Editor({ application, brief }: { application: Application; brief: Brief }) {
-  const { t, date, label, locale } = useLocale();
+  const { t, label, locale } = useLocale();
   const client = useQueryClient();
   const catalog = useCatalog();
   const [initial] = useState({
@@ -141,8 +142,10 @@ function Editor({ application, brief }: { application: Application; brief: Brief
         <h2>{t('Time and link')}</h2>
         {interview ? (
           <p>
-            <strong>{date(interview.scheduledAt)}</strong> · {interview.timezone} ·{' '}
-            {label(interview.type)}
+            <strong>
+              <InterviewTime at={interview.scheduledAt} timezone={interview.timezone} />
+            </strong>{' '}
+            · {label(interview.type)}
           </p>
         ) : (
           <p className="no-print">

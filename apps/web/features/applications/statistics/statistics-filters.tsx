@@ -14,7 +14,7 @@ export function StatisticsFilters({
   onFilters: (value: CohortFilters) => void;
   exportUrl?: string;
 }) {
-  const { t, date } = useLocale();
+  const { t, date, known } = useLocale();
   const change = (patch: CohortFilters) => onFilters({ ...filters, ...patch });
   return (
     <section className="panel analytics-filters">
@@ -38,7 +38,7 @@ export function StatisticsFilters({
             <option value="">{t('All sources')}</option>
             {report.dimensions.sources.map((source) => (
               <option key={source} value={source}>
-                {source}
+                {known(source)}
               </option>
             ))}
           </select>

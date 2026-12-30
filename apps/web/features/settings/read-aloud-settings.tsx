@@ -75,7 +75,7 @@ function LanguageVoice({
   if (!voices.length)
     return (
       <p>
-        <strong>{name}:</strong> {t('no offline voice on this computer')}
+        <strong lang={language}>{name}:</strong> {t('no offline voice on this computer')}
       </p>
     );
   const chosen = settings.voices[language];

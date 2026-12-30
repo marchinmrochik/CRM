@@ -9,7 +9,8 @@ export function VacancyChecks({ vacancy }: { vacancy: Source }) {
   const { t, label } = useLocale();
   const lines = vacancyChecks(vacancy.description, vacancy.applications?.[0]?.stopConditions ?? '');
   const fields = [
-    vacancy.location,
+    // A place that nobody named is nothing to check.
+    vacancy.location === 'Unknown' ? '' : vacancy.location,
     vacancy.workMode && vacancy.workMode !== 'unknown' ? label(vacancy.workMode) : '',
     vacancy.eligibility === 'ineligible' ? label(vacancy.eligibility) : '',
   ].filter(Boolean);

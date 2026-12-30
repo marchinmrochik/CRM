@@ -109,6 +109,7 @@ else {
     write('apps/api/dist/main.js', server(state.api));
     write('apps/api/dist/worker.js', server(state.worker));
     write('apps/web/.next/BUILD_ID', 'build');
+    write('apps/web/public/build/speech/worker.js', '');
   }
   if (args[0] === 'db:migrate') {
     if (process.env.TEST_EDIT_DESTINATION)

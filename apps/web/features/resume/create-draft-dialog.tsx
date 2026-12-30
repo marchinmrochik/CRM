@@ -46,7 +46,13 @@ export function CreateDraftDialog({
           }}
         >
           <Field label={t('Resume name')}>
-            <input required name="name" maxLength={160} />
+            <input
+              key={target?.id}
+              required
+              name="name"
+              maxLength={160}
+              defaultValue={target && `${target.title} · ${target.company.name}`.slice(0, 160)}
+            />
           </Field>
           <Field label={t('Target vacancy')}>
             <select

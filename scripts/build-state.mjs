@@ -8,13 +8,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const stateFile = join(root, 'storage/runtime/build-state.json');
-const generated = /^(node_modules|dist|\.next|generated|next-env\.d\.ts)$|\.tsbuildinfo$/;
+const generated = /^(node_modules|dist|build|\.next|generated|next-env\.d\.ts)$|\.tsbuildinfo$/;
 const outputs = [
   'packages/analytics/dist/index.js',
   'apps/api/src/generated',
   'apps/api/dist/main.js',
   'apps/api/dist/worker.js',
   'apps/web/.next/BUILD_ID',
+  'apps/web/public/build/speech/worker.js',
 ];
 const files = (folder) =>
   readdirSync(join(root, folder), { withFileTypes: true })

@@ -40,6 +40,7 @@
   background: var(--accent-strong);
 }
 .text-button {
+  position: relative;
   border: 0;
   background: none;
   color: var(--accent);
@@ -441,4 +442,12 @@ tbody tr:last-child > * {
 .badge-missed {
   background: #fbf0d6;
   color: #74540d;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,6 +1,6 @@
 # JobHunt
 
-A private job-search tool that runs on your own computer: vacancies and applications, tailored resumes with immutable PDF versions, interviews and follow-ups, statistics.
+A private job-search tool that runs on your own computer: vacancies and applications, tailored resumes with immutable PDF versions, statistics, a study plan with repetition, mock interviews, English practice and help before and after a real interview.
 
 Next.js, NestJS, PostgreSQL, Redis, TypeScript.
 
@@ -21,6 +21,13 @@ Double-click `start.cmd` in the project folder. It checks the programs, creates 
 After an update of the project files, double-click `stop.cmd` and then `start.cmd`.
 
 The app belongs to one folder: a second copy of the project refuses to use or erase the database of the first one.
+
+## AI and voice
+
+Both are optional; everything also works by hand.
+
+- **AI** is chosen in Settings, AI: Claude Code or Codex with your own subscription, or an OpenAI key in `.env`. The page shows what is missing and which command fixes it. See [AI rules](docs/ai.md) for what is sent.
+- **Voice answers** need a speech model of 80 or 250 MB. Settings, Voice downloads it after a click into `storage/models`. Speech is recognised in the browser and is never sent or saved.
 
 ## Single steps
 

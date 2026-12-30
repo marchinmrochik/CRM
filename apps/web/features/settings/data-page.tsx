@@ -33,6 +33,15 @@ export function DataPage() {
         </p>
         <code>node scripts/backup.mjs create</code>
       </section>
+      <section className="panel settings-panel">
+        <h2>{t('Delete everything')}</h2>
+        <p className="muted">
+          {t(
+            'Published resumes cannot be deleted one by one, so nobody changes what you sent. To erase all records, run this command in PowerShell in the project folder and confirm it. Then delete the folder storage\\resumes and old backups yourself.',
+          )}
+        </p>
+        <code>./scripts/db.ps1 reset</code>
+      </section>
     </>
   );
 }

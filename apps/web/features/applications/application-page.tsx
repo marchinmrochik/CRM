@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { DeleteRecord, ActivityControls } from './record-controls';
 import { api, ApiError, iso, statuses, type Application, type Resume } from '../../lib/api';
+import { fromZone } from '../../lib/zoned-time';
+import { InterviewTime } from './interview-time';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { NotFound } from '../../components/not-found';
@@ -258,7 +260,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                   <Badge value={interview.status} />
                 </div>
                 <p>
-                  {date(interview.scheduledAt)} · {interview.timezone}
+                  <InterviewTime at={interview.scheduledAt} timezone={interview.timezone} />
                 </p>
                 {interview.outcome && <p>{interview.outcome}</p>}
                 <ActivityControls application={a} entry={{ kind: 'interview', item: interview }} />
@@ -298,7 +300,10 @@ function ApplicationDetail({ application: a }: { application: Application }) {
               onSubmit={(data) =>
                 api(`applications/${id}/interviews`, {
                   type: data.get('type'),
-                  scheduledAt: iso(data.get('scheduledAt')),
+                  scheduledAt: fromZone(
+                    String(data.get('scheduledAt')),
+                    String(data.get('timezone')),
+                  ),
                   timezone: data.get('timezone'),
                 })
               }
@@ -324,6 +329,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
               <Field label={t('Scheduled date')}>
                 <input name="scheduledAt" type="datetime-local" required />
               </Field>
+              <p className="muted">{t('The time is on the clock of this time zone.')}</p>
             </Form>
           </section>
         </div>
