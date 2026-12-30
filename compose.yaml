@@ -150,10 +150,12 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       API_BIND_HOST: 0.0.0.0
       STORAGE_PATH: /workspace/storage/resumes
+      MODELS_PATH: /workspace/storage/models
     ports:
       - '127.0.0.1:43171:43171'
     volumes:
       - ./storage/resumes:/workspace/storage/resumes
+      - ./storage/models:/workspace/storage/models
     depends_on:
       migrate:
         condition: service_completed_successfully

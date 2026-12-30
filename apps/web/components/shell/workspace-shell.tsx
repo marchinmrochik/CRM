@@ -19,7 +19,14 @@ interface Access {
   authenticated: boolean;
   expired?: boolean;
 }
-export function WorkspaceShell({ children }: { children: React.ReactNode }) {
+/** `focused`: a screen with its own browser permissions, shown without the navigation. */
+export function WorkspaceShell({
+  children,
+  focused = false,
+}: {
+  children: React.ReactNode;
+  focused?: boolean;
+}) {
   const client = useQueryClient();
   const auth = useQuery({
     queryKey: ['auth'],
@@ -50,7 +57,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   if (!isOpen(auth.data)) return <SignIn error={auth.error} />;
   return (
     <>
-      <SignedIn>{children}</SignedIn>
+      {focused ? <Focused>{children}</Focused> : <SignedIn>{children}</SignedIn>}
       {expired && <SignInAgain error={auth.error} />}
     </>
   );
@@ -117,6 +124,30 @@ function SignedIn({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
+    </div>
+  );
+}
+/**
+ * The browser keeps the permissions of a page until another page is really loaded, so every link
+ * here loads its page anew instead of replacing the content.
+ */
+function Focused({ children }: { children: React.ReactNode }) {
+  const load = (event: React.MouseEvent) => {
+    const link = (event.target as Element).closest('a');
+    if (!link || link.origin !== location.origin || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    location.assign(link.href);
+  };
+  return (
+    <div className="focused-shell" onClickCapture={load}>
+      <div className="focused-bar">
+        <a className="brand" href="/preparation/interview">
+          <Brand />
+        </a>
+        <LanguagePicker />
+      </div>
+      <main className="content">{children}</main>
     </div>
   );
 }

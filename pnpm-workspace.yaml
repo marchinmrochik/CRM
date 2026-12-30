@@ -2,6 +2,9 @@ packages:
   - apps/*
   - packages/*
 overrides:
+  # Speech recognition runs in the browser; its server parts are not installed.
+  '@huggingface/transformers>onnxruntime-node': '-'
+  '@huggingface/transformers>sharp': '-'
   vite: 8.4.5
   minimatch: 11.0.25
   cross-spawn: 7.1.1
@@ -19,6 +22,7 @@ allowBuilds:
   esbuild: true
   msgpackr-extract: false
   prisma: true
+  protobufjs: false
   sharp: true
 minimumReleaseAge: 10080
 # Security fix and its required matcher. Only these exact versions qualify.

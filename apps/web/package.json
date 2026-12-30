@@ -2,8 +2,8 @@
   "name": "@jobhunt/web",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1 --port 43170",
-    "build": "next build",
+    "dev": "node speech/build.mjs && next dev --hostname 127.0.0.1 --port 43170",
+    "build": "node speech/build.mjs && next build",
     "start": "next start --hostname 127.0.0.1 --port 43170",
     "typecheck": "next typegen && tsc --noEmit"
   },
@@ -16,9 +16,11 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@huggingface/transformers": "4.3.2",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "typescript": "5.9.3"
   }
 }

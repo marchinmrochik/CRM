@@ -290,3 +290,19 @@
     margin-right: 8px;
   }
 }
+
+.focused-shell {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.focused-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 36px 0;
+}
+@media (max-width: 900px) {
+  .focused-bar {
+    padding: 10px 16px 0;
+  }
+}

@@ -24,7 +24,7 @@ Unit tests need no running database or Redis. Configuration-dependent modules st
 
 Browser tests use `jobhunt-crm-e2e`, web/API 43180/43181, database port 45442 and separate PDF storage. Run the suites sequentially because they share the reserved test database port. Do not run two instances of a runner concurrently. Direct local integration/browser execution against personal data is guarded. CI uses its existing disposable database rather than requiring locally built Docker images.
 
-`tests/e2e/sign-in.setup.ts` checks sign-in once per run and saves the session to the ignored `test-results/.auth/storage-state.json`. Every other browser scenario starts signed in with it. A scenario that signs in, signs out or expires a session starts with an empty `storageState` and uses its own session, so the shared one stays valid. Scenarios import `test` from `tests/e2e/fixtures.ts`, which waits for the next minute when the API read limit is nearly used up.
+`tests/e2e/sign-in.setup.ts` checks sign-in once per run and saves the session to the ignored `test-results/.auth/storage-state.json`. Every other browser scenario starts signed in with it. A scenario that signs in, signs out or expires a session starts with an empty `storageState` and uses its own session, so the shared one stays valid. Scenarios import `test` from `tests/e2e/fixtures.ts`, which waits for the next minute when a request limit of the API is nearly used up.
 
 ## Backup drill
 
@@ -41,6 +41,7 @@ Run `node scripts/test-backup.mjs` with the pinned PostgreSQL image available lo
 - **Navigation:** direct links, reload, Back/Forward, opened records, not-found pages, unsaved changes, keyboard and mobile menu.
 - **Questions and answers with AI:** batches, pause, cancel, usage limit, repeats in other words, an answer saved before its check, and the owner's final grade.
 - **Mock interview:** question limit and time, one follow-up in a row, pause, a late AI question, no key points before the end, questions without AI, review and chosen questions to study.
+- **Voice:** download by a click, a wrong checksum, a cut file, stop and continue, silence, a refused microphone, offline voices only, strict headers on every other screen. Real recognition and real voices are checked by hand.
 - **Notifications:** interval, quiet hours across midnight and clock changes, one summary after a pause, two workers, a refused message, no private text.
 - **Preparation:** repeated catalog fill, owner boundaries, choice from several directions, one to three wordings, bulk changes, duplicates, file validation, consent for a partial import and export round trip.
 - **Shared UI:** labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width.

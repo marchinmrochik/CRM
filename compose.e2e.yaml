@@ -17,6 +17,7 @@ x-settings: &settings
   OWNER_PASSWORD: e2e-only-synthetic-owner-password
   WEB_ORIGIN: http://127.0.0.1:43180
   STORAGE_PATH: /workspace/storage/resumes
+  MODELS_PATH: /tmp/models
   REDIS_HOST: redis
   AI_PROVIDER: disabled
 services:

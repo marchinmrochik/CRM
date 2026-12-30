@@ -16,7 +16,7 @@ RUN pnpm --filter @jobhunt/analytics build && pnpm --filter @jobhunt/api build
 FROM api-build AS api
 ENV NODE_ENV=production
 ENV CHECKPOINT_DISABLE=1
-RUN mkdir -p /workspace/storage/resumes && chown -R node:node /workspace/storage
+RUN mkdir -p /workspace/storage/resumes /workspace/storage/models && chown -R node:node /workspace/storage
 USER node
 WORKDIR /workspace/apps/api
 CMD ["node", "dist/main.js"]

@@ -9,11 +9,14 @@ import { useLocale } from '../../components/locale';
 import { NotFound } from '../../components/not-found';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice, Field } from '../../components/ui';
+import { ReadAloud } from '../../components/read-aloud';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { stopSpeaking } from '../../lib/speech-output';
 import { MockReportView } from './mock-report';
+import { VoiceAnswer, type Voice } from './voice-answer';
 import './preparation.css';
 
-export function MockPage({ id }: { id: string }) {
+export function MockPage({ id, voice }: { id: string; voice?: Voice }) {
   const { t } = useLocale();
   const router = useRouter();
   const client = useQueryClient();
@@ -25,6 +28,12 @@ export function MockPage({ id }: { id: string }) {
   });
   const [error, setError] = useState<Error | null>(null);
   const [pending, setPending] = useState(false);
+  const address = `/preparation/interview/${id}`;
+  // Only a running interview needs the microphone.
+  const leave = !!voice && query.data?.state === 'finished';
+  useEffect(() => {
+    if (leave) location.replace(address);
+  }, [leave, address]);
   if (query.error instanceof ApiError && query.error.status === 404)
     return (
       <NotFound
@@ -73,11 +82,25 @@ export function MockPage({ id }: { id: string }) {
       />
       <ErrorNotice error={query.error ?? error} />
       {!mock && !query.error && <p role="status">{t('Loading your preparation…')}</p>}
-      {mock?.state === 'finished' && <MockReportView mock={mock} />}
+      {mock?.state === 'finished' && !leave && <MockReportView mock={mock} />}
       {mock && mock.state !== 'finished' && (
-        <MockSession key={mock.turns.length} mock={mock} pending={pending} send={send} />
+        <>
+          <MockSession
+            key={mock.turns.length}
+            mock={mock}
+            voice={voice}
+            pending={pending}
+            send={send}
+          />
+          <p>
+            {/* A full load of the page switches the permission for the microphone. */}
+            <a href={voice ? address : `${address}/voice`}>
+              {voice ? t('Back to typing') : t('Answer by voice')}
+            </a>
+          </p>
+        </>
       )}
-      {mock?.state === 'finished' && (
+      {mock?.state === 'finished' && !leave && (
         <p>
           <button className="text-button danger" disabled={pending} onClick={() => void remove()}>
             {t('Delete this interview')}
@@ -89,10 +112,12 @@ export function MockPage({ id }: { id: string }) {
 }
 function MockSession({
   mock,
+  voice,
   pending,
   send,
 }: {
   mock: MockInterview;
+  voice?: Voice;
   pending: boolean;
   send: (action: string, body?: object) => Promise<boolean>;
 }) {
@@ -101,6 +126,7 @@ function MockSession({
   const turn = mock.turns.at(-1);
   const asked = turn && turn.answer === null ? turn : null;
   const [answer, setAnswer] = useState('');
+  const [speaking, setSpeaking] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   useUnsavedChanges(!!answer.trim());
   useEffect(() => {
@@ -143,26 +169,42 @@ function MockSession({
             <h2 ref={title} tabIndex={-1} lang={mock.language}>
               {asked.question}
             </h2>
+            <ReadAloud text={asked.question} language={mock.language} />
+            {voice && (
+              <VoiceAnswer
+                voice={voice}
+                language={mock.language}
+                disabled={pending}
+                onStart={stopSpeaking}
+                onBusy={setSpeaking}
+                onText={(text) =>
+                  setAnswer((before) => [before.trim(), text].filter(Boolean).join(' '))
+                }
+              />
+            )}
             <Field label={t('Your answer')}>
               <textarea
                 rows={7}
                 maxLength={10000}
                 value={answer}
                 disabled={pending}
-                onChange={(event) => setAnswer(event.target.value)}
+                onChange={(event) => {
+                  stopSpeaking();
+                  setAnswer(event.target.value);
+                }}
               />
             </Field>
             <div className="button-row">
               <button
                 className="button primary"
-                disabled={pending || !answer.trim()}
+                disabled={pending || speaking || !answer.trim()}
                 onClick={() => void reply(answer)}
               >
                 {t('Send answer')}
               </button>
               <button
                 className="button"
-                disabled={pending || !!answer.trim()}
+                disabled={pending || speaking || !!answer.trim()}
                 onClick={() => void reply('')}
               >
                 {t('I do not know')}

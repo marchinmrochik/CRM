@@ -30,6 +30,7 @@ const schema = z
     DATABASE_HOST: z.string().default('127.0.0.1'),
     WEB_ORIGIN: z.string().url().default('http://127.0.0.1:43170'),
     STORAGE_PATH: z.string().optional(),
+    MODELS_PATH: z.string().optional(),
     REDIS_HOST: z.string().default('127.0.0.1'),
     REDIS_PASSWORD: z.preprocess(
       (value) => (value === '' ? undefined : value),
@@ -102,3 +103,4 @@ export const databaseUrl =
     ? connection(settings.RUNTIME_DATABASE_USER, settings.RUNTIME_DATABASE_PASSWORD)
     : migrationDatabaseUrl;
 export const storagePath = settings.STORAGE_PATH ?? resolve(__dirname, '../../../storage/resumes');
+export const modelsPath = settings.MODELS_PATH ?? resolve(__dirname, '../../../storage/models');

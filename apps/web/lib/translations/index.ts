@@ -6,12 +6,13 @@ import { resume } from './resume';
 import { settings } from './settings';
 import { statusLabels } from './statuses';
 import { today } from './today';
+import { voice } from './voice';
 
 export type Locale = 'en' | 'ru' | 'uk';
 
 // English source strings are stable UI keys; candidate-authored content is never translated.
 // A text used by several sections belongs to "common".
-export const sections = { common, today, applications, resume, preparation, settings, ai };
+export const sections = { common, today, applications, resume, preparation, settings, voice, ai };
 export const messages = Object.values(sections).flat();
 
 const dictionaries = {
