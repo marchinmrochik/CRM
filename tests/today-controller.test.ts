@@ -26,7 +26,9 @@ describe('Today ownership and scheduling boundary', () => {
           dueAt: { lte: new Date('2026-11-08T12:00:00Z') },
         },
         orderBy: { dueAt: 'asc' },
-        take: 20,
+        include: expect.objectContaining({
+          application: { select: expect.objectContaining({ revision: true }) },
+        }),
       }),
     );
     expect(db.interview.findMany).toHaveBeenCalledWith(
@@ -36,7 +38,9 @@ describe('Today ownership and scheduling boundary', () => {
           status: 'scheduled',
           scheduledAt: { lte: new Date('2026-11-08T12:00:00Z') },
         },
-        take: 20,
+        include: expect.objectContaining({
+          application: { select: expect.objectContaining({ revision: true }) },
+        }),
       }),
     );
     expect(db.application.count).toHaveBeenCalledWith({ where: { ownerId, status: 'draft' } });

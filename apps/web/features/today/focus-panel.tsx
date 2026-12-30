@@ -3,74 +3,221 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useLocale } from '../../components/locale';
+import { useAction } from '../../components/actions';
 import { Empty, ErrorNotice } from '../../components/ui';
+import { ReminderActions, type Reminder } from '../applications/reminders';
 
 type Item = {
   id: string;
   applicationId: string;
   title?: string;
+  type?: string;
+  outcome?: string | null;
   scheduledAt?: string;
   dueAt?: string;
-  application: { vacancy: { title: string; company: { name: string } } };
+  application: { revision: number; vacancy: { title: string; company: { name: string } } };
 };
-export function FocusPanel() {
-  const { t, date } = useLocale();
+type Schedule = { actions: Item[]; interviews: Item[]; drafts: number };
+type Group = { id: string; title: string; company: string; items: Item[]; pending?: Reminder };
+function groups(data: Schedule, pending: Reminder[]) {
+  const byId = new Map<string, Group>();
+  for (const item of [...data.actions, ...data.interviews]) {
+    const vacancy = item.application.vacancy;
+    const group = byId.get(item.applicationId) ?? {
+      id: item.applicationId,
+      title: vacancy.title,
+      company: vacancy.company.name,
+      items: [] as Item[],
+    };
+    group.items.push(item);
+    byId.set(group.id, group);
+  }
+  for (const row of pending) {
+    const group = byId.get(row.id) ?? {
+      id: row.id,
+      title: row.title,
+      company: row.company,
+      items: [],
+    };
+    byId.set(row.id, { ...group, pending: row });
+  }
+  return [...byId.values()];
+}
+const sections = [
+  'Overdue',
+  'Due today',
+  'Upcoming interviews',
+  'Waiting for a response',
+  'Next seven days',
+];
+function priority(group: Group, now: Date) {
+  const actions = group.items.filter((item) => item.dueAt);
+  const reminders = group.pending?.items ?? [];
+  if (
+    group.items.some((item) => new Date((item.dueAt ?? item.scheduledAt)!) < now) ||
+    reminders.some((item) => item.daysLeft < 0)
+  )
+    return 0;
+  if (
+    actions.some((item) => new Date(item.dueAt!).toDateString() === now.toDateString()) ||
+    reminders.length
+  )
+    return 1;
+  if (group.items.some((item) => item.scheduledAt)) return 2;
+  return group.pending ? 3 : 4;
+}
+function FocusItem({ item, now }: { item: Item; now: Date }) {
+  const { t, date, label } = useLocale();
+  const { error, run } = useAction();
+  const path = 'applications/' + item.applicationId;
+  const revision = item.application.revision;
+  return (
+    <div className="focus-item">
+      <div>
+        <strong>
+          {item.title ?? t('{type} interview', { type: label(item.type ?? 'other') })}
+        </strong>
+        <small className={new Date((item.dueAt ?? item.scheduledAt)!) < now ? 'overdue' : 'muted'}>
+          {date(item.dueAt ?? item.scheduledAt)}
+        </small>
+      </div>
+      {item.dueAt ? (
+        <button
+          className="button"
+          onClick={() =>
+            void run(() => api(path + '/actions/' + item.id + '/complete', { revision }))
+          }
+        >
+          {t('Complete')}
+        </button>
+      ) : (
+        <div className="button-row">
+          {(['completed', 'cancelled'] as const).map((status) => (
+            <button
+              key={status}
+              className="button"
+              onClick={() => {
+                if (
+                  confirm(
+                    t(
+                      status === 'completed'
+                        ? 'Mark this interview as completed?'
+                        : 'Mark this interview as cancelled?',
+                    ),
+                  )
+                )
+                  void run(() =>
+                    api(
+                      path + '/interviews/' + item.id,
+                      { revision, status, outcome: item.outcome ?? '' },
+                      'PATCH',
+                    ),
+                  );
+              }}
+            >
+              {t(status === 'completed' ? 'Completed' : 'Cancelled')}
+            </button>
+          ))}
+        </div>
+      )}
+      <ErrorNotice error={error} />
+    </div>
+  );
+}
+function FocusCard({ group, now }: { group: Group; now: Date }) {
+  const { t } = useLocale();
+  const { error, run } = useAction();
+  const pending = group.pending;
+  return (
+    <article className="focus-card">
+      <Link href={'/applications/' + group.id}>
+        {group.company} · {group.title}
+      </Link>
+      {group.items.map((item) => (
+        <FocusItem key={item.id} item={item} now={now} />
+      ))}
+      {pending && (
+        <div className="focus-reminders">
+          <ReminderActions row={pending} />
+          <button
+            className="button"
+            onClick={() => {
+              if (confirm(t('Did you receive a reply?')))
+                void run(() =>
+                  api('applications/' + group.id + '/transition', {
+                    revision: pending.revision,
+                    status: 'responded',
+                  }),
+                );
+            }}
+          >
+            {t('Record reply')}
+          </button>
+          <ErrorNotice error={error} />
+        </div>
+      )}
+    </article>
+  );
+}
+export function FocusPanel({
+  pending = [],
+  loading = false,
+  failure = null,
+  study,
+}: {
+  pending?: Reminder[];
+  loading?: boolean;
+  failure?: Error | null;
+  study?: React.ReactNode;
+} = {}) {
+  const { t } = useLocale();
   const query = useQuery({
     queryKey: ['today'],
-    queryFn: () => api<{ actions: Item[]; interviews: Item[]; drafts: number }>('today'),
+    queryFn: () => api<Schedule>('today'),
     refetchInterval: 60000,
   });
+  const now = new Date();
+  const cards = query.data ? groups(query.data, pending) : [];
+  const busy = query.isPending || loading;
+  const error = query.error ?? failure;
   return (
     <section className="panel focus-panel">
       <div className="section-title">
         <h2>{t('Your focus today')}</h2>
-        {query.data && (
-          <span className="muted">
+        {!!query.data?.drafts && !!cards.length && (
+          <Link href="/applications?status=draft">
             {t('Draft applications: {count}', { count: query.data.drafts })}
-          </span>
+          </Link>
         )}
       </div>
-      <ErrorNotice error={query.error} />
-      {query.isPending && <p role="status">{t('Updating results…')}</p>}
-      {query.data && (
-        <div className="focus-grid">
-          {(
-            [
-              ['Follow-ups', query.data.actions, 'No follow-ups due in the next 7 days.'],
-              ['Upcoming interviews', query.data.interviews, 'No interviews in the next 7 days.'],
-            ] as const
-          ).map(([heading, items, empty]) => (
-            <section key={heading}>
-              <h3>{t(heading)}</h3>
-              {items.length ? (
-                items.map((item) => (
-                  <Link
-                    className="action-card"
-                    key={item.id}
-                    href={`/applications/${item.applicationId}`}
-                  >
-                    <span>
-                      <strong>{item.title ?? item.application.vacancy.title}</strong>
-                      <small>
-                        {item.application.vacancy.company.name} · {item.application.vacancy.title}
-                      </small>
-                    </span>
-                    <span
-                      className={
-                        new Date(item.dueAt ?? item.scheduledAt!) < new Date() ? 'overdue' : 'muted'
-                      }
-                    >
-                      {date(item.dueAt ?? item.scheduledAt)}
-                    </span>
-                  </Link>
-                ))
-              ) : (
-                <Empty title={t('Nothing needs attention here')}>{t(empty)}</Empty>
-              )}
-            </section>
-          ))}
-        </div>
+      <ErrorNotice error={error} />
+      {busy && <p role="status">{t('Updating results…')}</p>}
+      {study}
+      {!busy && !error && !cards.length && !study && (
+        <Empty title={t('Nothing needs attention here')}>
+          <Link
+            href={query.data?.drafts ? '/applications?status=draft' : '/applications/vacancies'}
+          >
+            {t(query.data?.drafts ? 'Continue a draft' : 'Explore your vacancies')}
+          </Link>
+        </Empty>
       )}
+      {!busy &&
+        sections.map((heading, index) => {
+          const rows = cards.filter((group) => priority(group, now) === index);
+          return rows.length ? (
+            <section key={heading} className="focus-section">
+              <h3>
+                {t(heading)} · {rows.length}
+              </h3>
+              <div className="focus-grid">
+                {rows.map((group) => (
+                  <FocusCard group={group} key={group.id} now={now} />
+                ))}
+              </div>
+            </section>
+          ) : null;
+        })}
     </section>
   );
 }

@@ -108,7 +108,8 @@ describe('Today dashboard', () => {
     mount();
     expect(screen.getByRole('status').textContent).toContain('Updating');
     await act(async () => resolve({ actions: [], interviews: [], drafts: 0 }));
-    expect(await screen.findAllByText('Nothing needs attention here')).toHaveLength(2);
+    expect(await screen.findByText('Nothing needs attention here')).toBeTruthy();
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/applications/vacancies');
   });
   it('links to the application and renders actual counts', async () => {
     vi.mocked(api).mockResolvedValue({
@@ -125,7 +126,7 @@ describe('Today dashboard', () => {
       drafts: 2,
     });
     mount();
-    const link = await screen.findByRole('link', { name: /Follow up/ });
+    const link = await screen.findByRole('link', { name: /Fixture/ });
     expect(link.getAttribute('href')).toBe('/applications/app');
     expect(screen.getByText(/Draft applications: 2/)).toBeTruthy();
   });

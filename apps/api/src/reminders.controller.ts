@@ -25,7 +25,9 @@ const events = {
     { id: 'desc' as const },
   ],
 };
-const filter = z.object({ zone: timeZone, id: z.uuid().optional() }).strict();
+const filter = z
+  .object({ zone: timeZone, id: z.uuid().optional(), pending: z.literal('1').optional() })
+  .strict();
 const dismissal = version
   .extend({ eventId: z.string().min(1).max(100), kind: reminderKind, zone: timeZone })
   .strict();
@@ -36,7 +38,7 @@ export class RemindersController {
     @Inject(SettingsService) private readonly settings: SettingsService,
   ) {}
   @Get() async list(@Query() query: unknown) {
-    const { zone, id } = parse(filter, query);
+    const { zone, id, pending } = parse(filter, query);
     const { value } = await this.settings.get(ownerId, 'application.reminders');
     const reminders = schedule(zone, value, new Date());
     const rows = await this.db.application.findMany({
@@ -52,7 +54,7 @@ export class RemindersController {
     });
     return rows.flatMap((row) => {
       const items = reminders(row).filter((item) => id || item.daysLeft <= 0);
-      return items.length
+      return items.length || pending
         ? [
             {
               id: row.id,

@@ -42,7 +42,10 @@ export class CrmController {
     const until = new Date(Date.now() + 7 * 86400000);
     const include = {
       application: {
-        select: { vacancy: { select: { title: true, company: { select: { name: true } } } } },
+        select: {
+          revision: true,
+          vacancy: { select: { title: true, company: { select: { name: true } } } },
+        },
       },
     };
     const [actions, interviews, drafts] = await this.crm.db.$transaction([
@@ -50,13 +53,11 @@ export class CrmController {
         where: { application: { ownerId }, completedAt: null, dueAt: { lte: until } },
         include,
         orderBy: { dueAt: 'asc' },
-        take: 20,
       }),
       this.crm.db.interview.findMany({
         where: { application: { ownerId }, status: 'scheduled', scheduledAt: { lte: until } },
         include,
         orderBy: { scheduledAt: 'asc' },
-        take: 20,
       }),
       this.crm.db.application.count({ where: { ownerId, status: 'draft' } }),
     ]);
