@@ -17,7 +17,9 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ownerId } from '../crm.controller';
+import { AnswerCheckService } from './answer-check.service';
 import { CatalogService } from './catalog.service';
+import { GenerationService } from './generation.service';
 import { PlanService } from './plan.service';
 import { maxFileBytes, templateFile } from './question-file';
 import { QuestionsService } from './questions.service';
@@ -52,7 +54,9 @@ export class PreparationController {
     @Inject(CatalogService) private readonly catalog: CatalogService,
     @Inject(StudyService) private readonly study: StudyService,
     @Inject(PlanService) private readonly plans: PlanService,
+    @Inject(AnswerCheckService) private readonly answers: AnswerCheckService,
     @Inject(QuestionsService) private readonly questions: QuestionsService,
+    @Inject(GenerationService) private readonly generation: GenerationService,
   ) {}
   @Get('overview') overview() {
     return this.study.overview(ownerId);
@@ -81,8 +85,30 @@ export class PreparationController {
   @Get('session') session() {
     return this.plans.session(ownerId);
   }
+  @Put('session/draft') saveDraft(@Body() body: unknown) {
+    return this.answers.saveDraft(ownerId, body);
+  }
+  @Post('session/check') check(@Body() body: unknown) {
+    return this.answers.check(ownerId, body);
+  }
   @Post('session/answers') answer(@Body() body: unknown) {
     return this.plans.answer(ownerId, body);
+  }
+
+  @Get('generation') latestGeneration() {
+    return this.generation.latest(ownerId);
+  }
+  @Post('generation') startGeneration(@Body() body: unknown) {
+    return this.generation.start(ownerId, body);
+  }
+  @Post('generation/:id/pause') pauseGeneration(@Param('id') id: string) {
+    return this.generation.pause(ownerId, id);
+  }
+  @Post('generation/:id/resume') resumeGeneration(@Param('id') id: string, @Body() body: unknown) {
+    return this.generation.resume(ownerId, id, body);
+  }
+  @Post('generation/:id/cancel') cancelGeneration(@Param('id') id: string) {
+    return this.generation.cancel(ownerId, id);
   }
 
   @Get('catalog') entries() {

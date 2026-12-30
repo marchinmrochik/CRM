@@ -27,7 +27,7 @@ export interface AiRun<T = unknown> {
   /** The provider that the owner may try after a failure. */
   fallback: AiProvider | null;
 }
-const active = (run?: AiRun | null) =>
+export const isActiveRun = (run?: AiRun | null) =>
   !!run && ['queued', 'running', 'retrying'].includes(run.status);
 const unavailable: Record<Exclude<Availability, 'ready'>, string> = {
   off: 'AI is off.',
@@ -36,6 +36,15 @@ const unavailable: Record<Exclude<Availability, 'ready'>, string> = {
   worker_unavailable:
     'Background work is stopped, so AI cannot start. Restart the app or continue by hand.',
 };
+
+const useAiTasks = () =>
+  useQuery({
+    queryKey: ['ai-tasks'],
+    queryFn: () => api<Record<string, { state: Availability }>>('ai/tasks'),
+    refetchInterval: 5000,
+  });
+/** Whether a task can start now. Undefined until it is known. */
+export const useAiState = (task: string) => useAiTasks().data?.[task]?.state;
 
 /**
  * Starts one AI task, waits for it and gives its result, also after a reload. `targetId` is the
@@ -59,21 +68,17 @@ export function useAiTask<T>(
   const openedId = opened?.scope === scope ? opened.id : null;
   const latestKey = ['ai-run', task, targetId];
   const runKey = openedId ? [...latestKey, openedId] : latestKey;
-  const tasks = useQuery({
-    queryKey: ['ai-tasks'],
-    queryFn: () => api<Record<string, { state: Availability }>>('ai/tasks'),
-    refetchInterval: 5000,
-  });
+  const tasks = useAiTasks();
   const query = useQuery({
     queryKey: runKey,
     queryFn: async () => {
       const shown = client.getQueryData<AiRun<T> | null>(runKey);
-      const id = openedId ?? (active(shown) ? shown!.id : null);
+      const id = openedId ?? (isActiveRun(shown) ? shown!.id : null);
       if (id) return api<AiRun<T>>(`ai/runs/${id}`);
       const search = new URLSearchParams({ task, ...(targetId ? { targetId } : {}) });
       return (await api<{ run: AiRun<T> | null }>(`ai/runs?${search}`)).run;
     },
-    refetchInterval: (current) => (active(current.state.data) ? 1500 : false),
+    refetchInterval: (current) => (isActiveRun(current.state.data) ? 1500 : false),
   });
   const run = query.data ?? null;
 
@@ -84,7 +89,7 @@ export function useAiTask<T>(
   const waiting = useRef(new Set<string>());
   useEffect(() => {
     if (!run) return;
-    if (active(run)) waiting.current.add(run.id);
+    if (isActiveRun(run)) waiting.current.add(run.id);
     else if (waiting.current.delete(run.id)) finish.current?.(run);
   }, [run]);
 
@@ -128,6 +133,15 @@ export function useAiTask<T>(
   };
 }
 
+/** Why AI cannot start now. `manual` says how to do the same work without it. */
+export function AiStateNote({ state, manual }: { state?: Availability; manual: string }) {
+  const { t } = useLocale();
+  return state && state !== 'ready' ? (
+    <p className="info-banner">
+      {t(unavailable[state])} {manual}
+    </p>
+  ) : null;
+}
 /** Everything about a run except its result. `manual` says how to do the same work without AI. */
 export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>; manual: string }) {
   const { t, locale } = useLocale();
@@ -142,12 +156,8 @@ export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>;
     <div className="ai-status">
       <ErrorNotice error={ai.error} />
       <div role="status">
-        {state && state !== 'ready' && (
-          <p className="info-banner">
-            {t(unavailable[state])} {manual}
-          </p>
-        )}
-        {active(run) && (
+        <AiStateNote state={state} manual={manual} />
+        {isActiveRun(run) && (
           <p>
             {t(
               run!.status === 'retrying'
@@ -171,7 +181,7 @@ export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>;
           </p>
         )}
       </div>
-      {active(run) && <div className="button-row">{button(t('Cancel'), ai.cancel)}</div>}
+      {isActiveRun(run) && <div className="button-row">{button(t('Cancel'), ai.cancel)}</div>}
       {run?.status === 'failed' && run.canRetry && state === 'ready' && (
         <div className="button-row">
           {button(t('Try again'), () => ai.retry())}

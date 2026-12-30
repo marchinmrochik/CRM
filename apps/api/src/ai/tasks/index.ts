@@ -3,6 +3,8 @@ import { resumeTailor } from './resume-tailor';
 import { resumeImport } from './resume-import';
 import { vacancyParse } from './vacancy-parse';
 import type { AiTask } from '../task';
+import { answerGrade } from './answer-grade';
+import { questionsGenerate } from './questions-generate';
 import { resumeAnalysis } from './resume-analysis';
 
 export const aiTasks = {
@@ -11,6 +13,8 @@ export const aiTasks = {
   'resume.import': resumeImport,
   'vacancy.parse': vacancyParse,
   'resume.analyze': resumeAnalysis,
+  'questions.generate': questionsGenerate,
+  'answer.grade': answerGrade,
 } satisfies Record<string, AiTask>;
 export type AiTaskId = keyof typeof aiTasks;
 export const isAiTask = (kind: string): kind is AiTaskId => Object.hasOwn(aiTasks, kind);

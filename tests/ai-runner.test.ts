@@ -429,6 +429,21 @@ describe('choice of the provider', () => {
 describe('test provider', () => {
   const factId = randomUUID();
   const samples: Record<keyof typeof fixtures, unknown> = {
+    'questions.generate': {
+      technologyId: randomUUID(),
+      topic: 'React',
+      level: 'middle',
+      language: 'ru',
+      count: 5,
+      covered: ['Hooks'],
+      existing: ['Что такое хук?'],
+    },
+    'answer.grade': {
+      question: 'What is a key?',
+      level: 'junior',
+      keyPoints: ['Identity', 'Stable between renders'],
+      answer: 'It names an item.',
+    },
     'letter.draft': {
       applicationId: randomUUID(),
       revision: 0,

@@ -3,6 +3,8 @@ import { resumeTailorFixture } from './resume-tailor';
 import { resumeImportFixture } from './resume-import';
 import { vacancyParseFixture } from './vacancy-parse';
 import type { AiTaskId } from '../tasks';
+import { answerGradeFixture } from './answer-grade';
+import { questionsGenerateFixture } from './questions-generate';
 import { resumeAnalysisFixture } from './resume-analysis';
 
 /** One valid prepared answer per task, built from the data that the provider receives. */
@@ -12,4 +14,6 @@ export const fixtures: Record<AiTaskId, (data: Record<string, unknown>) => unkno
   'resume.import': resumeImportFixture,
   'vacancy.parse': vacancyParseFixture,
   'resume.analyze': resumeAnalysisFixture,
+  'questions.generate': questionsGenerateFixture,
+  'answer.grade': answerGradeFixture,
 };

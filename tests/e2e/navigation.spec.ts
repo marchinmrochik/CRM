@@ -153,21 +153,23 @@ for (const fallback of [false, true]) {
       await page.evaluate(() => history.go(-2));
       await stays('confirm');
       if (!fallback) {
-  // The second press arrives while the question about the first one is still open.
-  const browser = await page.context().newCDPSession(page);
-  answerDelay = 300;
-  for (const step of [-1, 1]) {
-    const { currentIndex, entries } = await browser.send('Page.getNavigationHistory');
-    for (const steps of [step, 2 * step]) {
-      const entry = entries[currentIndex + steps];
-      if (entry)
-        void browser.send('Page.navigateToHistoryEntry', { entryId: entry.id }).catch(() => {});
-      await page.waitForTimeout(80);
-    }
-    await page.waitForTimeout(1000);
-    await stays('confirm');
-  }
-  answerDelay = 0;
+        // The second press arrives while the question about the first one is still open.
+        const browser = await page.context().newCDPSession(page);
+        answerDelay = 300;
+        for (const step of [-1, 1]) {
+          const { currentIndex, entries } = await browser.send('Page.getNavigationHistory');
+          for (const steps of [step, 2 * step]) {
+            const entry = entries[currentIndex + steps];
+            if (entry)
+              void browser
+                .send('Page.navigateToHistoryEntry', { entryId: entry.id })
+                .catch(() => {});
+            await page.waitForTimeout(80);
+          }
+          await page.waitForTimeout(1000);
+          await stays('confirm');
+        }
+        answerDelay = 0;
       }
       await page.evaluate(() => location.reload());
       await stays('beforeunload');

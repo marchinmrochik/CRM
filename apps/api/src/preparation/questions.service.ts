@@ -79,7 +79,7 @@ export class QuestionsService {
     await this.db.$transaction(async (tx) => {
       await lockPreparation(tx, ownerId);
       await checkQuestion(tx, ownerId, question);
-      await insert(tx, ownerId, 'manual', [{ id, ...question }]);
+      await insertQuestions(tx, ownerId, 'manual', [{ id, ...question }]);
     });
     return this.question(ownerId, id);
   }
@@ -100,6 +100,19 @@ export class QuestionsService {
       });
       if (!changed.count)
         throw new ConflictException('This question changed in another window. Reload the page.');
+      // An edited wording is still the one that was shown last time.
+      const review = await tx.questionReview.findUnique({ where: { questionId: id } });
+      const shown = review?.lastWording
+        ? await tx.questionVariant.findFirst({
+            where: { questionId: id, text: review.lastWording },
+          })
+        : null;
+      const edited = shown && wordings[shown.position - 1];
+      if (edited && !wordings.includes(shown.text))
+        await tx.questionReview.update({
+          where: { questionId: id },
+          data: { lastWording: edited },
+        });
       // A wording keeps its record while its place in the list stays the same.
       for (const [index, text] of wordings.entries()) {
         const position = index + 1;
@@ -189,7 +202,7 @@ export class QuestionsService {
           throw new BadRequestException(
             'Some questions cannot be imported. Confirm importing the rest.',
           );
-        await insert(tx, ownerId, 'import', questions);
+        await insertQuestions(tx, ownerId, 'import', questions);
         return { created: questions.length, skipped };
       },
       { timeout: 30000 },
@@ -231,10 +244,10 @@ async function checkQuestion(
   if (question.wordings.some((wording) => saved.has(wordingKey(question, wording))))
     throw new ConflictException('This question is already saved.');
 }
-async function insert(
+export async function insertQuestions(
   tx: Transaction,
   ownerId: string,
-  origin: 'manual' | 'import',
+  origin: Question['origin'],
   questions: (QuestionInput & { id: string })[],
 ) {
   await tx.question.createMany({

@@ -149,7 +149,7 @@ describe('plan', () => {
   });
   it('makes no offer that cannot help', () => {
     const learned = Array.from({ length: 10 }, () => card({ last: start + 1 }));
-    const late = plan({ target: start + 10, questions: 11, minutesPerDay: 480 });
+    const late = plan({ target: start + 10, questions: 600, minutesPerDay: 480 });
     // The days for new questions are over, so more minutes a day cannot add one.
     expect(describePlan(late, learned, start + 9, 0, review).offers).toMatchObject({
       minutesPerDay: null,
@@ -172,6 +172,16 @@ describe('plan', () => {
       { fresh: 0, reviews: 10 },
     ]);
   });
+  it('introduces every question despite forgotten answers and missed days', () => {
+    const seen = (answer: (day: number, count: number) => Grade | null) =>
+      study(plan(), answer).cards.length;
+    const mixed: Grade[] = ['good', 'forgot', 'hard', 'good', 'easy', 'good', 'hard', 'good'];
+    expect(seen((day, count) => mixed[(day + count) % mixed.length])).toBe(120);
+    expect(seen(() => 'forgot')).toBe(120);
+    expect(seen((day) => (day === 23 ? null : 'good'))).toBe(120);
+    // After a missed week every day is full, and the plan says that it does not fit.
+    expect(seen((day) => (day >= 18 && day < 25 ? null : 'good'))).toBe(100);
+  });
   it('spreads missed days over the days that are left', () => {
     const { cards, days } = study(plan({ minutesPerDay: 90 }), (day) =>
       day >= 4 && day < 8 ? null : 'good',
@@ -192,7 +202,7 @@ describe('plan', () => {
 });
 describe('work of one day', () => {
   const small = plan({ minutesPerDay: 10, questions: 48 });
-  it('takes repetitions first, keeps to the minutes and counts what is postponed', () => {
+  it('keeps half of the day for new questions, keeps to the minutes and counts the rest', () => {
     const cards = [
       card({ due: start + 3, stability: 9 }),
       card({ due: start + 1, stability: 5 }),
@@ -202,12 +212,9 @@ describe('work of one day', () => {
     const day = start + 3;
     const work = (answered: number, rest = cards) =>
       workFor(small, rest, day, { answered, available: 10 });
-    expect(work(0).reviews).toEqual([cards[1], cards[2], cards[0]]);
-    expect(work(0)).toMatchObject({ fresh: 0, postponed: { reviews: 0, fresh: 3 } });
-    expect(work(2)).toMatchObject({
-      reviews: [cards[1]],
-      postponed: { reviews: 2, fresh: 3 },
-    });
+    expect(work(0).reviews).toEqual([cards[1]]);
+    expect(work(0)).toMatchObject({ fresh: 2, postponed: { reviews: 2, fresh: 1 } });
+    expect(work(2)).toMatchObject({ reviews: [], fresh: 1 });
     expect(work(9)).toMatchObject({ reviews: [], fresh: 0 });
     expect(work(0, cards.slice(3)).fresh).toBe(3);
   });

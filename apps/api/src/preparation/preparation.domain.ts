@@ -4,6 +4,7 @@ export const levels = ['junior', 'middle', 'senior'] as const;
 export const languages = ['en', 'ru', 'uk'] as const;
 export const states = ['draft', 'approved'] as const;
 export const maxWordings = 3;
+export const maxKeyPoints = 12;
 
 // PostgreSQL cannot store the zero character.
 const plain = (value: string) => !value.includes('\0');
@@ -29,7 +30,7 @@ export const questionFields = {
     .min(1)
     .max(maxWordings)
     .refine((items) => new Set(items.map(normalized)).size === items.length),
-  keyPoints: z.array(line(500)).min(1).max(12),
+  keyPoints: z.array(line(500)).min(1).max(maxKeyPoints),
   sourceUrl: z
     .union([
       z

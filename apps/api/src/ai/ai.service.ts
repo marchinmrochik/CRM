@@ -84,6 +84,11 @@ export class AiService {
       ]),
     );
   }
+  /** Throws the reason when a task cannot start now. */
+  async assertReady(ownerId: string, task: AiTaskId) {
+    const { state } = (await this.tasks(ownerId))[task];
+    if (state !== 'ready') throw new BadRequestException(unavailable[state]);
+  }
   /**
    * Runs of a task with the same key are shared until they fail or are cancelled. Without a key every call
    * starts a new run.
@@ -94,8 +99,7 @@ export class AiService {
     input: unknown,
     { targetId = null, key = randomUUID() }: { targetId?: string | null; key?: string } = {},
   ): Promise<AiRunView> {
-    const { state } = (await this.tasks(ownerId))[task];
-    if (state !== 'ready') throw new BadRequestException(unavailable[state]);
+    await this.assertReady(ownerId, task);
     const data = parse<unknown>(aiTasks[task].input, input) as Prisma.InputJsonValue;
     const run = await this.operations.create(ownerId, task, targetId, `${task}:${key}`, data, true);
     return this.view(ownerId, run);

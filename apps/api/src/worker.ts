@@ -20,11 +20,13 @@ import { SettingsService } from './settings.service';
 import { childEnvironment } from './ai/child-environment';
 import { defaultProvider, providers, workerAi } from './ai/providers';
 import { overallState, routeFor } from './ai/routing';
-import type { RetryChoice } from './ai/ai.service';
+import { AiService, type RetryChoice } from './ai/ai.service';
 import { AiError } from './ai/errors';
 import type { Contacts } from './ai/redaction';
 import { runAiTask } from './ai/runner';
 import { aiTasks, isAiTask, type AiTaskId } from './ai/tasks';
+import type { GeneratedQuestion } from './ai/tasks/questions-generate';
+import { GenerationService } from './preparation/generation.service';
 import type { AiTask } from './ai/task';
 import type { OperationRun, Prisma } from './generated/prisma/client';
 
@@ -32,7 +34,8 @@ const workerId = randomUUID(),
   db = new Database(),
   resumes = new ResumeService(db, new CrmService(db)),
   operations = new OperationsService(db, resumes),
-  appSettings = new SettingsService(db);
+  appSettings = new SettingsService(db),
+  generation = new GenerationService(db, operations, new AiService(operations, appSettings));
 /** Jobs in progress; aborted when the owner cancels a run or the worker stops. */
 const active = new Set<AbortController>();
 const connection = {
@@ -103,6 +106,7 @@ async function runAi(
       run.ownerId,
       run.input as { draftId: string; revision: number; profileRevision: number },
     );
+  if (run.kind === 'questions.generate') await generation.assertCurrent(run);
   const [{ value: routing }, profile] = await Promise.all([
     appSettings.get(run.ownerId, 'ai.routing'),
     resumes.profile(run.ownerId),
@@ -118,12 +122,20 @@ async function runAi(
     signal,
   });
   try {
-    await operations.finish(
-      run.id,
-      attemptId,
-      output as Prisma.InputJsonValue,
-      details as unknown as Prisma.InputJsonValue,
-    );
+    if (run.kind === 'questions.generate')
+      await generation.finish(
+        run,
+        attemptId,
+        output as { questions: GeneratedQuestion[] },
+        details,
+      );
+    else
+      await operations.finish(
+        run.id,
+        attemptId,
+        output as Prisma.InputJsonValue,
+        details as unknown as Prisma.InputJsonValue,
+      );
   } catch {
     // The request is spent. Only the owner may decide to spend another one.
     throw new AiError('AI_FAILED');

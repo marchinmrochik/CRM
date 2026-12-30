@@ -17,6 +17,7 @@ import {
   type QuestionPage,
 } from '../../lib/preparation';
 import { isRecordId } from '../../lib/record-id';
+import { useAiState } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
@@ -46,6 +47,7 @@ export function QuestionsPage() {
   const { t } = useLocale();
   const catalog = useCatalog();
   const choice = useStudyChoice();
+  const aiState = useAiState('questions.generate');
   const error = catalog.error ?? choice.error;
   return (
     <>
@@ -53,10 +55,17 @@ export function QuestionsPage() {
         title={t('Questions')}
         subtitle={t('Only approved questions are used for studying.')}
       >
-        <Link className="button primary" href="/preparation/questions/new">
-          <Plus size={17} aria-hidden="true" />
-          {t('Add question')}
-        </Link>
+        <div className="button-row">
+          {aiState === 'ready' && (
+            <Link className="button" href="/preparation/generate">
+              {t('Prepare with AI')}
+            </Link>
+          )}
+          <Link className="button primary" href="/preparation/questions/new">
+            <Plus size={17} aria-hidden="true" />
+            {t('Add question')}
+          </Link>
+        </div>
       </PageHeader>
       <ErrorNotice error={error} />
       {catalog.data && choice.data ? (

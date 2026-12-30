@@ -169,6 +169,7 @@ describe('unsaved changes protection', () => {
 
 it('restores cancelled history changes without the Navigation API and preserves router state', () => {
   vi.stubGlobal('navigation', undefined);
+  const go = vi.spyOn(history, 'go').mockImplementation(() => {});
   const replace = history.replaceState.bind(history);
   history.replaceState({ router: 'a' }, '', '/today');
   render(page(true));

@@ -25,7 +25,9 @@ import { SettingsService } from './settings.service';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
 import { PreparationController } from './preparation/preparation.controller';
+import { AnswerCheckService } from './preparation/answer-check.service';
 import { CatalogService } from './preparation/catalog.service';
+import { GenerationService } from './preparation/generation.service';
 import { PlanService } from './preparation/plan.service';
 import { StudyService } from './preparation/study.service';
 import { QuestionsService } from './preparation/questions.service';
@@ -85,7 +87,9 @@ class SafeErrors implements ExceptionFilter {
     CatalogService,
     StudyService,
     PlanService,
+    AnswerCheckService,
     QuestionsService,
+    GenerationService,
   ],
 })
 class AppModule {}
@@ -140,7 +144,7 @@ async function bootstrap() {
   app.use(
     rateLimit({
       windowMs: 60000,
-      limit: 600,
+      limit: 3000,
       standardHeaders: 'draft-8',
       legacyHeaders: false,
       skip: (req) => !['GET', 'HEAD', 'OPTIONS'].includes(req.method),

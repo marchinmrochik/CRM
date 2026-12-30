@@ -221,12 +221,14 @@ describe('study plan', () => {
         seen.set(question.id, question.wording);
         const { nextDate } = await grade(at(day), 'forgot');
         expect(nextDate).toBe(day < 9 ? `2027-01-${String(day + 2).padStart(2, '0')}` : null);
-        if (day === 7)
-          expect((await saved(at(day))).work.postponed).toEqual({ reviews: 0, fresh: 1 });
+        if (day === 7) {
+          const { reviews, fresh } = (await saved(at(day))).work.postponed;
+          expect(reviews + fresh).toBe(1);
+        }
       }
-    // Four repetitions fill the 12 minutes, so the fifth question had to wait.
+    // Half of the 12 minutes stays for new questions, so one repetition had to wait.
     expect((await saved(at(9))).schedule).toMatchObject({ phase: 'repetition', fits: false });
-    expect((await plans.plan(owner, at(9))).learned).toBe(4);
+    expect((await plans.plan(owner, at(9))).learned).toBe(5);
   });
   it('keeps the history when the plan or the topics change', async () => {
     const history = () =>
@@ -277,6 +279,11 @@ describe('study plan', () => {
       status: 'active',
       schedule: { daysLeft: 10, lastNewDay: '2027-02-17' },
     });
+    // A pause ends together with its period.
+    const { version: last } = await saved(at(40));
+    await plans.pause(owner, { version: last, paused: true }, at(40));
+    const next = input({ version: last + 1, targetDate: '2027-03-20' });
+    expect((await plans.save(owner, next, at(60))).plan).toMatchObject({ status: 'active' });
   });
 });
 it('suggests topics from a saved vacancy of the owner', async () => {

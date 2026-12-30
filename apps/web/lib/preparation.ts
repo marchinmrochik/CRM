@@ -17,6 +17,8 @@ export const languages = Object.keys(languageNames) as Locale[];
 export const questionStates = ['draft', 'approved'] as const;
 export type QuestionState = (typeof questionStates)[number];
 export const maxWordings = 3;
+/** How many new questions AI prepares for a topic. */
+export const newQuestions = { usual: 15, most: 50, inOneRequest: 5 };
 
 export interface CatalogEntry {
   id: string;
@@ -159,12 +161,16 @@ export interface StudyPlan extends PlanSettings {
   work: Postponed & { answered: number; postponed: Postponed };
   weak: {
     total: number;
+    /** Weak questions and missed key points of each topic, the weakest topic first. */
+    topics: { technologyId: string; questions: number; missed: number }[];
     questions: {
       id: string;
       technologyId: string;
       language: Locale;
       wording: string;
       grade: Grade;
+      /** Key points that the last answer lacked. */
+      missed: string[];
     }[];
   };
 }
@@ -184,6 +190,33 @@ export interface StudyQuestion {
   wording: string;
   keyPoints: string[];
   sourceUrl: string | null;
+  /** What the owner wrote before leaving the page. */
+  answer: string;
+}
+/** What AI thinks of an answer. Key points are named by their number, counted from 1. */
+export interface AnswerCheck {
+  grade: Grade;
+  covered: number[];
+  missed: number[];
+  advice: string;
+}
+/** Preparation of questions with AI. */
+export interface QuestionJob {
+  id: string;
+  /** Pausing means that the current batch is still being finished. */
+  state: 'running' | 'pausing' | 'paused' | 'finished' | 'cancelled';
+  language: Locale;
+  topics: (StudyTopic & {
+    target: number;
+    created: number;
+    /** Left out because the owner already has such a question. */
+    repeated: number;
+    finished: boolean;
+    subtopics: string[];
+  })[];
+  /** Why the job stopped by itself. */
+  message: string | null;
+  fallback: { id: string; name: string } | null;
 }
 export interface StudySession {
   status: 'none' | StudyPlan['status'];

@@ -5,6 +5,7 @@ import type { StudyState } from '../../lib/preparation';
 import { useAction } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
+import { MoreQuestions } from './more-questions';
 import { useStudyPlan } from './queries';
 import './preparation.css';
 
@@ -85,7 +86,7 @@ export function StudyToday({ study }: { study: StudyState }) {
           t('There is nothing new to learn yet. Questions missing from your plan: {count}.', {
             count: plan.missing,
           }),
-          link('/preparation/questions/new', t('Add question')),
+          <MoreQuestions className="button primary" />,
         );
   return card(t('Nothing to study today'), t('The next questions come in the following days.'));
 }

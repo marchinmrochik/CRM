@@ -8,6 +8,7 @@ import {
 import { parse } from '../crm.service';
 import { Database } from '../database';
 import type { Prisma, QuestionReview, StudyPlan } from '../generated/prisma/client';
+import { checkResult } from './answer-check.service';
 import { lockPreparation } from './owner-lock';
 import {
   answerInput,
@@ -32,19 +33,30 @@ import {
 import { loadReview, nextWording, type Grade } from './repetition';
 import { chosenQuestions, planQuestions, StudyService } from './study.service';
 
-type PlanCard = Card & { questionId: string; technologyId: string; lastGrade: Grade };
+type PlanCard = Card & {
+  questionId: string;
+  technologyId: string;
+  lastGrade: Grade;
+  /** Key points that the last answer lacked and the question still has. */
+  missed: string[];
+};
 const weakGrades: Grade[] = ['forgot', 'hard'];
 const shownWeak = 5;
 
-const planCard = (row: QuestionReview, technologyId: string): PlanCard => ({
+const isWeak = (card: PlanCard) => weakGrades.includes(card.lastGrade) || card.missed.length > 0;
+const planCard = (
+  row: QuestionReview,
+  question: { technologyId: string; keyPoints: string[] },
+): PlanCard => ({
   questionId: row.questionId,
-  technologyId,
+  technologyId: question.technologyId,
   stability: row.stability,
   difficulty: row.difficulty,
   introduced: dateDay(row.introducedOn),
   last: dateDay(row.lastOn),
   due: dateDay(row.dueOn),
   lastGrade: row.lastGrade,
+  missed: row.lastMissed.filter((point) => question.keyPoints.includes(point)),
 });
 const savedPlan = (row: StudyPlan): Plan => ({
   start: dateDay(row.startedOn),
@@ -84,9 +96,7 @@ export class PlanService {
     if (!row) return { available, drafts, learned: cards.length, plan: null };
     const plan = savedPlan(row);
     const status = planStatus(row, day);
-    const weak = cards
-      .filter((card) => weakGrades.includes(card.lastGrade))
-      .sort((a, b) => a.stability - b.stability);
+    const weak = cards.filter(isWeak).sort((a, b) => a.stability - b.stability);
     const { reviews, fresh, postponed } = workFor(plan, cards, day, {
       answered,
       available: unseen.length,
@@ -112,6 +122,7 @@ export class PlanService {
             : { answered, reviews: 0, fresh: 0, postponed: { reviews: 0, fresh: 0 } },
         weak: {
           total: weak.length,
+          topics: weakTopics(weak),
           questions: await this.weakQuestions(ownerId, weak.slice(0, shownWeak)),
         },
       },
@@ -147,7 +158,12 @@ export class PlanService {
       await tx.studyPlan.upsert({
         where: { ownerId },
         create: { ownerId, ...data },
-        update: { ...data, version: { increment: 1 } },
+        update: {
+          ...data,
+          version: { increment: 1 },
+          // A pause belongs to the period that ended.
+          ...(row && planStatus(row, day) === 'finished' ? { paused: false } : {}),
+        },
       });
     });
     return this.plan(ownerId, now);
@@ -184,7 +200,8 @@ export class PlanService {
   }
   /** Records one repetition once: a second request for it changes nothing. */
   async answer(ownerId: string, body: unknown, now = new Date()) {
-    const { questionId, version, repetition, answer, grade } = parse(answerInput, body);
+    const input = parse(answerInput, body);
+    const { questionId, version, repetition, answer, grade } = input;
     const review = await loadReview();
     const recorded = await this.db.$transaction(async (tx) => {
       await lockPreparation(tx, ownerId);
@@ -206,6 +223,7 @@ export class PlanService {
         question.variants.map((variant) => variant.text),
         before?.lastWording ?? null,
       );
+      const { gradedBy, missed } = await checkResult(tx, ownerId, input);
       const data = {
         ...memory,
         lastOn: dayDate(day),
@@ -213,6 +231,7 @@ export class PlanService {
         repetitions: repetition + 1,
         lastGrade: grade,
         lastWording: wording,
+        lastMissed: missed,
       };
       await tx.questionReview.upsert({
         where: { questionId },
@@ -227,10 +246,13 @@ export class PlanService {
           wording,
           answer: answer || null,
           grade,
+          gradedBy,
+          missed,
           answeredOn: dayDate(day),
           answeredAt: now,
         },
       });
+      await tx.answerDraft.deleteMany({ where: { questionId } });
       return true;
     });
     return {
@@ -244,10 +266,10 @@ export class PlanService {
   private async cards(ownerId: string, inPlan: Prisma.QuestionWhereInput) {
     const rows = await this.db.questionReview.findMany({
       where: { ownerId, question: inPlan },
-      include: { question: { select: { technologyId: true } } },
+      include: { question: { select: { technologyId: true, keyPoints: true } } },
       orderBy: [{ introducedOn: 'asc' }, { questionId: 'asc' }],
     });
-    return rows.map((row) => planCard(row, row.question.technologyId));
+    return rows.map((row) => planCard(row, row.question));
   }
   private async progress(ownerId: string, day: Day) {
     const choice = await this.study.choice(ownerId);
@@ -267,8 +289,9 @@ export class PlanService {
   private async studyQuestion(ownerId: string, id: string) {
     const row = await this.db.question.findFirst({
       where: { id, ownerId },
-      include: { variants: { orderBy: { position: 'asc' } }, review: true },
+      include: { variants: { orderBy: { position: 'asc' } }, review: true, draft: true },
     });
+    const repetition = row?.review?.repetitions ?? 0;
     return (
       row && {
         id: row.id,
@@ -276,13 +299,15 @@ export class PlanService {
         technologyId: row.technologyId,
         level: row.level,
         language: row.language,
-        repetition: row.review?.repetitions ?? 0,
+        repetition,
         wording: nextWording(
           row.variants.map((variant) => variant.text),
           row.review?.lastWording ?? null,
         ),
         keyPoints: row.keyPoints,
         sourceUrl: row.sourceUrl,
+        /** What the owner wrote before leaving the page. */
+        answer: row.draft?.repetition === repetition ? row.draft.answer : '',
       }
     );
   }
@@ -314,11 +339,23 @@ export class PlanService {
               language: row.language,
               wording: row.variants[0].text,
               grade: card.lastGrade,
+              missed: card.missed,
             },
           ]
         : [];
     });
   }
+}
+/** Weak questions and missed key points of each topic, the weakest topic first. */
+function weakTopics(cards: readonly PlanCard[]) {
+  const topics = new Map<string, { technologyId: string; questions: number; missed: number }>();
+  for (const { technologyId, missed } of cards) {
+    const topic = topics.get(technologyId) ?? { technologyId, questions: 0, missed: 0 };
+    topic.questions++;
+    topic.missed += missed.length;
+    topics.set(technologyId, topic);
+  }
+  return [...topics.values()].sort((a, b) => b.questions - a.questions || b.missed - a.missed);
 }
 const changedElsewhere = () =>
   new ConflictException('The plan changed in another window. Reload the page.');

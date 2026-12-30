@@ -1,21 +1,13 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import {
-  gradeNames,
-  grades,
-  levelNames,
-  type AnswerResult,
-  type Grade,
-  type StudyQuestion,
-  type StudySession,
-} from '../../lib/preparation';
+import type { AnswerResult, StudySession } from '../../lib/preparation';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
-import { Empty, ErrorNotice, Field } from '../../components/ui';
-import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { Empty, ErrorNotice } from '../../components/ui';
+import { QuestionCard } from './question-card';
 import { useCatalog, useStudyPlan } from './queries';
 import { StudyToday } from './study-today';
 import './preparation.css';
@@ -62,6 +54,10 @@ export function SessionPage() {
           question={next}
           topic={topic?.names[locale] ?? ''}
           focus={!!last}
+          onSkip={() => {
+            setLast(null);
+            void session.refetch();
+          }}
           onAnswered={(result) => {
             setLast(result);
             client.setQueryData(sessionKey, result.session);
@@ -70,110 +66,6 @@ export function SessionPage() {
       )}
       {session.data && !next && <SessionEnd />}
     </>
-  );
-}
-function QuestionCard({
-  question,
-  topic,
-  focus,
-  onAnswered,
-}: {
-  question: StudyQuestion;
-  topic: string;
-  /** Moves the reader to the question when it replaces the previous one. */
-  focus: boolean;
-  onAnswered: (result: AnswerResult) => void;
-}) {
-  const { t } = useLocale();
-  const [answer, setAnswer] = useState('');
-  const [open, setOpen] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const points = useRef<HTMLHeadingElement>(null);
-  useUnsavedChanges(!!answer.trim());
-  useEffect(() => {
-    if (focus) title.current?.focus();
-  }, [focus]);
-  useEffect(() => {
-    if (open) points.current?.focus();
-  }, [open]);
-  const grade = async (value: Grade) => {
-    setPending(true);
-    setError(null);
-    try {
-      onAnswered(
-        await api<AnswerResult>('preparation/session/answers', {
-          questionId: question.id,
-          version: question.version,
-          repetition: question.repetition,
-          answer,
-          grade: value,
-        }),
-      );
-    } catch (error) {
-      setError(error instanceof Error ? error : new Error(t('Request failed.')));
-      setPending(false);
-    }
-  };
-  return (
-    <section className="panel study-question">
-      <p className="question-meta">
-        <span className="badge">{question.repetition ? t('Repetition') : t('New question')}</span>
-        <span>{topic}</span>
-        <span>{levelNames[question.level]}</span>
-      </p>
-      <h2 ref={title} tabIndex={-1} lang={question.language}>
-        {question.wording}
-      </h2>
-      <Field label={t('Your answer (optional)')}>
-        <textarea
-          rows={5}
-          maxLength={10000}
-          value={answer}
-          disabled={pending}
-          onChange={(event) => setAnswer(event.target.value)}
-        />
-      </Field>
-      <p className="hint">{t('Write it here, or answer aloud or in your head.')}</p>
-      {!open ? (
-        <button className="button primary" onClick={() => setOpen(true)}>
-          {t('Show key points')}
-        </button>
-      ) : (
-        <>
-          <h3 ref={points} tabIndex={-1}>
-            {t('Key points')}
-          </h3>
-          <ul lang={question.language}>
-            {question.keyPoints.map((point, index) => (
-              <li key={index}>{point}</li>
-            ))}
-          </ul>
-          {question.sourceUrl && (
-            <p>
-              <a href={question.sourceUrl} target="_blank" rel="noreferrer">
-                {t('Open source')}
-              </a>
-            </p>
-          )}
-          <ErrorNotice error={error} />
-          <div className="grades" role="group" aria-label={t('How well did you know it?')}>
-            <h3 aria-hidden="true">{t('How well did you know it?')}</h3>
-            {grades.map((value) => (
-              <button
-                key={value}
-                className="button"
-                disabled={pending}
-                onClick={() => void grade(value)}
-              >
-                {t(gradeNames[value])}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
   );
 }
 function SessionEnd() {

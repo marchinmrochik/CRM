@@ -31,6 +31,22 @@
   margin-left: auto;
   color: var(--muted);
 }
+.job-topics {
+  margin-bottom: 16px;
+}
+.more-questions {
+  margin: 14px 0 0;
+}
+.badge-missed {
+  background: #fbf0d6;
+  color: #74540d;
+}
+.answer-check p {
+  margin: 0;
+}
+.answer-check p + p {
+  margin-top: 6px;
+}
 .topic-others {
   flex-basis: 100%;
   font-size: 13px;
@@ -266,7 +282,7 @@ details[open] > summary {
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
-.grades h3 {
+.grades :is(h3, p) {
   flex-basis: 100%;
   margin: 0;
 }

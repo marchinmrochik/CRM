@@ -48,7 +48,8 @@ export const pauseInput = z.strictObject({
   version: z.number().int().positive(),
   paused: z.boolean(),
 });
-export const answerInput = z.strictObject({
+export const maxAnswer = 10000;
+const shownQuestion = {
   questionId: z.uuid(),
   /** The revision of the question that was on the screen. */
   version: z.number().int().positive(),
@@ -57,10 +58,16 @@ export const answerInput = z.strictObject({
   answer: z
     .string()
     .trim()
-    .max(10000)
+    .max(maxAnswer)
     .refine((value) => !value.includes('\0'))
     .default(''),
+};
+export const draftInput = z.strictObject(shownQuestion);
+export const answerInput = z.strictObject({
+  ...shownQuestion,
   grade: z.enum(grades),
+  /** The AI check that was on the screen when the owner chose the grade. */
+  checkId: z.uuid().nullable().default(null),
 });
 
 export interface Plan {
@@ -99,17 +106,23 @@ export function dueDay(plan: Plan, card: Card, index: number): Day {
     ? Math.min(card.due, repetitionStart + (index % repetitionDays))
     : card.due;
 }
-/** New questions planned for a day. A missed day is spread over the days that are left. */
+const introducedOn = (cards: readonly Card[], day: Day) =>
+  cards.filter((card) => card.introduced === day).length;
+/**
+ * New questions planned for a day. A missed day is spread over the days that are left. What is still
+ * new in the last part of the period comes as soon as repetitions leave room for it.
+ */
 function newQuota(plan: Plan, cards: readonly Card[], day: Day) {
-  const daysLeft = phases(plan).repetitionStart - day;
-  if (daysLeft <= 0) return 0;
-  const introducedToday = cards.filter((card) => card.introduced === day).length;
   const unseen = Math.max(0, plan.questions - cards.length);
+  const daysLeft = phases(plan).repetitionStart - day;
+  if (daysLeft <= 0) return unseen;
+  const introducedToday = introducedOn(cards, day);
   return Math.max(0, Math.ceil((unseen + introducedToday) / daysLeft) - introducedToday);
 }
 /**
  * What is left for a day: repetitions first, the most overdue and the weakest ones at the front,
- * then new questions. What does not fit into the minutes of the plan is postponed.
+ * then new questions. While new questions are planned, up to half of the day is kept for them, so
+ * forgotten answers cannot push them out. What does not fit into the minutes is postponed.
  */
 export function workFor<T extends Card>(
   plan: Plan,
@@ -123,8 +136,13 @@ export function workFor<T extends Card>(
     .sort((a, b) => a.due - b.due || a.card.stability - b.card.stability)
     .map((item) => item.card);
   const quota = Math.min(newQuota(plan, cards, day), available);
-  const room = Math.max(0, dailyLimit(plan) - answered);
-  const reviews = due.slice(0, room);
+  const limit = dailyLimit(plan);
+  const room = Math.max(0, limit - answered);
+  const kept =
+    day < phases(plan).repetitionStart
+      ? Math.min(quota, room, Math.max(0, Math.ceil(limit / 2) - introducedOn(cards, day)))
+      : 0;
+  const reviews = due.slice(0, room - kept);
   const fresh = Math.min(quota, room - reviews.length);
   return {
     reviews,

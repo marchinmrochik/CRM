@@ -48,7 +48,7 @@ test('a vacancy becomes a plan and the questions of today are studied once', asy
   });
 
   await page.goto('/today');
-  await expect(page.getByRole('heading', { name: 'Recent applications' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByText('Study today')).toBeHidden();
 
   await page.goto('/preparation/topics');
@@ -67,7 +67,9 @@ test('a vacancy becomes a plan and the questions of today are studied once', asy
   await expect(page.getByLabel('Minutes a day')).toHaveValue('60');
   await expect(page.getByText('New questions a day: 5')).toBeVisible();
   await expect(page.getByText('Then days for repetition: 6.')).toBeVisible();
-  await expect(page.getByText('The plan fits into your time.')).toBeVisible();
+  await expect(
+    page.getByText('The plan fits into your time if you remember most answers.'),
+  ).toBeVisible();
   const day = new Date();
   day.setDate(day.getDate() + 2);
   const pad = (value: number) => String(value).padStart(2, '0');

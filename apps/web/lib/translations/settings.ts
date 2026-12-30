@@ -97,6 +97,8 @@ export const settings: Message[] = [
   ['Worker instance: {id}', 'Процесс worker: {id}', 'Процес worker: {id}'],
   ['PDF publication', 'Публикация PDF', 'Публікація PDF'],
   ['Resume analysis', 'Анализ резюме', 'Аналіз резюме'],
+  ['Preparing questions', 'Подготовка вопросов', 'Підготовка запитань'],
+  ['Answer check', 'Проверка ответа', 'Перевірка відповіді'],
   ['queued', 'В очереди', 'У черзі'],
   ['running', 'Выполняется', 'Виконується'],
   ['retrying', 'Повторная попытка', 'Повторна спроба'],

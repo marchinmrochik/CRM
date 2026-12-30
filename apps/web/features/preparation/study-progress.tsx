@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { gradeNames, type StudyPlan, type StudyState } from '../../lib/preparation';
 import { useLocale } from '../../components/locale';
+import { MoreQuestions } from './more-questions';
 
 export function StudyProgress({ study, plan }: { study: StudyState; plan: StudyPlan }) {
   const { t, day } = useLocale();
@@ -43,7 +44,7 @@ export function StudyProgress({ study, plan }: { study: StudyState; plan: StudyP
               {t('Check drafts: {count}', { count: study.drafts })}
             </Link>
           ) : (
-            <Link href="/preparation/questions/new">{t('Add question')}</Link>
+            <MoreQuestions />
           )}
         </p>
       )}
@@ -65,6 +66,15 @@ export function WeakQuestions({
         <h2>{t('Weak questions')}</h2>
         <span className="muted">{t('Total: {count}', { count: weak.total })}</span>
       </div>
+      <p className="study-facts">
+        {weak.topics.map((topic) => (
+          <span key={topic.technologyId}>
+            <strong>{name(topic.technologyId)}</strong>{' '}
+            {t('questions: {count}', { count: topic.questions })}
+            {topic.missed > 0 && ` · ${t('missed key points: {count}', { count: topic.missed })}`}
+          </span>
+        ))}
+      </p>
       <ul className="topic-list">
         {weak.questions.map((question) => (
           <li key={question.id}>
@@ -75,6 +85,12 @@ export function WeakQuestions({
               <span>{name(question.technologyId)}</span>
               <span>{t(gradeNames[question.grade])}</span>
             </span>
+            {!!question.missed.length && (
+              <span className="topic-others muted">
+                {t('Missed last time:')}{' '}
+                <span lang={question.language}>{question.missed.join(' · ')}</span>
+              </span>
+            )}
           </li>
         ))}
       </ul>

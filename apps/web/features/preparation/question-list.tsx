@@ -95,6 +95,9 @@ export function QuestionList({
         )}
       </div>
       <ErrorNotice error={error} />
+      {items.some((question) => question.origin === 'ai' && question.state === 'draft') && (
+        <p className="muted">{t('AI can be wrong. Check the key points before you approve.')}</p>
+      )}
       <ul className="question-list">
         {items.map((question) => (
           <QuestionRow
@@ -143,6 +146,7 @@ function QuestionRow({
           <span>{topic}</span>
           <span>{levelNames[question.level]}</span>
           <span>{languageNames[question.language]}</span>
+          {question.origin === 'ai' && <span>{t('Prepared by AI')}</span>}
         </p>
         <details>
           <summary>{t('Key points')}</summary>

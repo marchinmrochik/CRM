@@ -1,12 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '../../lib/api';
 import { languageNames, levelNames, type PreparationOverview } from '../../lib/preparation';
+import { useAiState } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
-import { useCatalog, useStudyPlan } from './queries';
+import { ManualWays } from './generate-page';
+import { GenerationStatus, isUnfinished, useQuestionJob } from './generation-status';
+import { overviewQuery, useCatalog, useStudyPlan } from './queries';
 import { StudyProgress, WeakQuestions } from './study-progress';
 import { StudyToday } from './study-today';
 import './preparation.css';
@@ -14,13 +16,11 @@ import './preparation.css';
 export function PreparationPage() {
   const { t, locale } = useLocale();
   const catalog = useCatalog();
-  const overview = useQuery({
-    queryKey: ['preparation-overview'],
-    queryFn: () => api<PreparationOverview>('preparation/overview'),
-  });
+  const overview = useQuery(overviewQuery);
+  const { job, send, loading, error: jobError } = useQuestionJob();
   const study = useStudyPlan();
   const plan = study.data?.plan;
-  const error = catalog.error ?? overview.error ?? study.error;
+  const error = catalog.error ?? overview.error ?? study.error ?? jobError;
   const names = new Map(catalog.data?.technologies.map((item) => [item.id, item.names[locale]]));
   const name = (id: string) => names.get(id) ?? '';
   return (
@@ -30,11 +30,19 @@ export function PreparationPage() {
         subtitle={t('Get ready for interviews at your own pace.')}
       />
       <ErrorNotice error={error} />
-      {!error && !(catalog.data && overview.data && study.data) && (
+      {!error && !(catalog.data && overview.data && study.data && !loading) && (
         <p role="status">{t('Loading your preparation…')}</p>
       )}
-      {catalog.data && overview.data && study.data && (
+      {catalog.data && overview.data && study.data && !loading && (
         <>
+          {job && isUnfinished(job) && (
+            <GenerationStatus
+              job={job}
+              send={send}
+              name={name}
+              drafts={overview.data.topics.reduce((sum, topic) => sum + topic.drafts, 0)}
+            />
+          )}
           {plan && overview.data.topics.length ? (
             <>
               <StudyToday study={study.data} />
@@ -42,7 +50,7 @@ export function PreparationPage() {
               <WeakQuestions weak={plan.weak} name={name} />
             </>
           ) : (
-            <NextStep overview={overview.data} name={name} />
+            !isUnfinished(job) && <NextStep overview={overview.data} name={name} />
           )}
           {!!overview.data.topics.length && <Topics overview={overview.data} name={name} />}
         </>
@@ -57,6 +65,7 @@ interface Props {
 function NextStep({ overview, name }: Props) {
   const { t } = useLocale();
   const { topics } = overview;
+  const aiState = useAiState('questions.generate');
   const ready = topics.reduce((sum, topic) => sum + topic.ready, 0);
   const step = (title: string, text: string, children: React.ReactNode) => (
     <section className="panel next-step">
@@ -88,14 +97,17 @@ function NextStep({ overview, name }: Props) {
       t('No questions in your language and at your level yet for: {topics}', {
         topics: topics.map((topic) => name(topic.technologyId)).join(', '),
       }),
-      <>
-        <Link className="button primary" href="/preparation/questions/new">
-          {t('Add question')}
-        </Link>
-        <Link className="button" href="/preparation/import">
-          {t('Import from a file')}
-        </Link>
-      </>,
+      // The main button is known only together with the state of AI.
+      aiState && (
+        <>
+          {aiState === 'ready' && (
+            <Link className="button primary" href="/preparation/generate">
+              {t('Prepare questions with AI')}
+            </Link>
+          )}
+          <ManualWays primary={aiState !== 'ready'} />
+        </>
+      ),
     );
   return step(
     t('Make a study plan'),
@@ -109,6 +121,7 @@ function NextStep({ overview, name }: Props) {
 }
 function Topics({ overview, name }: Props) {
   const { t } = useLocale();
+  const aiState = useAiState('questions.generate');
   return (
     <section className="panel">
       <div className="section-title">
@@ -142,6 +155,11 @@ function Topics({ overview, name }: Props) {
           </li>
         ))}
       </ul>
+      {aiState === 'ready' && (
+        <p className="more-questions">
+          <Link href="/preparation/generate">{t('Prepare more questions with AI')}</Link>
+        </p>
+      )}
     </section>
   );
 }

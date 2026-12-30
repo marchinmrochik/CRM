@@ -135,7 +135,7 @@ function Preview({
             : t('One day leaves no time for repetition.'))}
       </p>
       {fits ? (
-        <p>{t('The plan fits into your time.')}</p>
+        <p>{t('The plan fits into your time if you remember most answers.')}</p>
       ) : (
         <div className="info-banner">
           <p>

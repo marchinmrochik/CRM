@@ -343,6 +343,7 @@ model Technology {
   directions DirectionTechnology[]
   studyTopics StudyTopic[]
   questions Question[]
+  jobTopics QuestionJobTopic[]
   @@unique([ownerId, key])
 }
 
@@ -390,6 +391,7 @@ model Question {
   variants QuestionVariant[]
   review QuestionReview?
   attempts AnswerAttempt[]
+  draft AnswerDraft?
   @@index([ownerId, createdAt])
   @@index([ownerId, technologyId, language, level, state])
   @@index([technologyId])
@@ -430,6 +432,8 @@ model QuestionReview {
   repetitions Int
   lastGrade StudyGrade
   lastWording String
+  /// Key points that the last answer lacked according to its check.
+  lastMissed String[] @default([])
   @@index([ownerId, introducedOn])
 }
 
@@ -443,8 +447,57 @@ model AnswerAttempt {
   answer String?
   grade StudyGrade
   gradedBy StudyGrader @default(owner)
+  missed String[] @default([])
   answeredOn DateTime @db.Date
   answeredAt DateTime @default(now())
   @@unique([questionId, repetition])
   @@index([ownerId, answeredOn])
+}
+/// An answer that is written but not graded yet.
+model AnswerDraft {
+  questionId String @id
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  ownerId String
+  repetition Int
+  answer String
+  updatedAt DateTime @updatedAt
+  @@index([ownerId])
+}
+enum QuestionJobState {
+  running
+  paused
+  finished
+  cancelled
+}
+/// Preparation of questions with AI. Every batch is one OperationRun with the job as its target.
+model QuestionJob {
+  id String @id @default(uuid())
+  ownerId String
+  language StudyLanguage
+  state QuestionJobState @default(running)
+  /// The current or the last batch. A failed run stops the job until the owner continues it.
+  runId String?
+  /// The fallback provider that the owner chose for the rest of the job.
+  fallback String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  completedAt DateTime?
+  topics QuestionJobTopic[]
+  @@index([ownerId, createdAt])
+}
+model QuestionJobTopic {
+  jobId String
+  job QuestionJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  technologyId String
+  technology Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+  level StudyLevel
+  position Int
+  target Int
+  created Int @default(0)
+  repeated Int @default(0)
+  batches Int @default(0)
+  finished Boolean @default(false)
+  subtopics String[] @default([])
+  @@id([jobId, technologyId])
+  @@index([technologyId])
 }

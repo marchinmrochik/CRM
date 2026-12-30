@@ -25,6 +25,13 @@ export class OperationsService {
     @Inject(Database) public readonly db: Database,
     @Inject(ResumeService) private readonly resumes: ResumeService,
   ) {}
+  /** Joins the transaction of a feature that changes its own records together with a run. */
+  private within<T>(
+    transaction: Prisma.TransactionClient | undefined,
+    work: (tx: Prisma.TransactionClient) => Promise<T>,
+  ) {
+    return transaction ? work(transaction) : this.db.$transaction(work);
+  }
   async get(ownerId: string, id: string) {
     const row = await this.db.operationRun.findFirst({
       where: { id, ownerId },
@@ -140,8 +147,8 @@ export class OperationsService {
     });
   }
   /** The worker notices with its next heartbeat; a late result is not stored. */
-  async cancel(ownerId: string, id: string) {
-    return this.db.$transaction(async (tx) => {
+  async cancel(ownerId: string, id: string, transaction?: Prisma.TransactionClient) {
+    return this.within(transaction, async (tx) => {
       await tx.$queryRaw`SELECT id FROM "OperationRun" WHERE id=${id} AND "ownerId"=${ownerId} FOR UPDATE`;
       const run = await tx.operationRun.findFirst({ where: { id, ownerId } });
       if (!run) throw new NotFoundException('Operation not found.');
@@ -216,8 +223,9 @@ export class OperationsService {
     attemptId: string,
     output: Prisma.InputJsonValue,
     details?: Prisma.InputJsonValue,
+    transaction?: Prisma.TransactionClient,
   ) {
-    return this.db.$transaction(async (tx) => {
+    return this.within(transaction, async (tx) => {
       const changed = await tx.operationRun.updateMany({
         where: {
           id,

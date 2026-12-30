@@ -64,11 +64,13 @@ describe('PostgreSQL integrity', () => {
     const input = { companyId: archived.id, title: 'Role', description: 'Description' };
     const { id } = await crm.saveVacancy(owner, input);
     await db.company.update({ where: { id: archived.id }, data: { archived: true } });
-    const saved = await crm.saveVacancy(owner, { ...input, title: 'Edited role' }, id);
+    const saved = await crm.saveVacancy(owner, { ...input, title: 'Edited role', revision: 0 }, id);
     expect(saved).toMatchObject({ companyId: archived.id, title: 'Edited role' });
     const refusal = 'Cannot add a vacancy to an archived company.';
     await expect(crm.saveVacancy(owner, input)).rejects.toThrow(refusal);
-    await expect(crm.saveVacancy(owner, input, vacancyId)).rejects.toThrow(refusal);
+    await expect(crm.saveVacancy(owner, { ...input, revision: 0 }, vacancyId)).rejects.toThrow(
+      refusal,
+    );
   });
   it('rejects duplicate drafts unless explicitly confirmed', async () => {
     await expect(crm.createApplication(owner, { vacancyId })).rejects.toThrow('already exists');
