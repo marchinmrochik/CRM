@@ -86,7 +86,16 @@ export class CrmController {
   @Get('vacancies') vacancies() {
     return this.crm.db.vacancy.findMany({
       where: { ownerId },
-      include: { company: true, _count: { select: { applications: true } } },
+      include: {
+        company: true,
+        _count: { select: { applications: true } },
+        applications: {
+          where: { ownerId, status: 'draft', stopConditions: { not: null } },
+          select: { stopConditions: true },
+          orderBy: { updatedAt: 'desc' },
+          take: 1,
+        },
+      },
       orderBy: { createdAt: 'desc' },
       take: 500,
     });
@@ -138,8 +147,11 @@ export class CrmController {
   @Get('applications') applications(@Query() query: Record<string, unknown>) {
     return this.crm.list(ownerId, query);
   }
-  @Post('applications/quick') quickEntry(@Body() body: unknown) {
-    return saveQuickEntry(this.crm.db, ownerId, parse(quickInput, body));
+  @Post('applications/quick') async quickEntry(@Body() body: unknown) {
+    const input = parse(quickInput, body);
+    if (input.submission?.resumeId)
+      await this.crm.checkGenerated(ownerId, input.submission.resumeId);
+    return saveQuickEntry(this.crm.db, ownerId, input);
   }
   @Post('applications') addApplication(@Body() body: unknown) {
     return this.crm.createApplication(ownerId, body);

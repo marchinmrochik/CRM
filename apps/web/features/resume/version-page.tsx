@@ -7,6 +7,7 @@ import type { Draft, Version } from '../../lib/resume';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Form } from '../../components/ui';
+import { PdfReport } from './pdf-report';
 import { ChangeList } from './change-list';
 import { useResumeHref } from './links';
 import { RecordPage } from './record-page';
@@ -43,6 +44,7 @@ function PublishedVersion({ version: v }: { version: Version }) {
           {t('Download PDF ↓')}
         </a>
       </PageHeader>
+      <PdfReport version={v} />
       <section className="panel">
         <p className="eyebrow">{t('Immutable published version')}</p>
         <p>{t('Select this PDF when marking an application as submitted.')}</p>

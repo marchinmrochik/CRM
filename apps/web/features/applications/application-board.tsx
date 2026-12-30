@@ -166,7 +166,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
                   />
                 </Field>
                 <Field label={t('Resume actually sent')}>
-                  <select name="resume" required defaultValue="">
+                  <select name="resume" required defaultValue={move.row.resumeId ?? ''}>
                     <option value="">{t('Select a resume')}</option>
                     <option value="none">{t('No resume was used for this application')}</option>
                     {resumes.map((r) => (

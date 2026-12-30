@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { Database } from './database';
 import { CrmService } from './crm.service';
+import { ReadbackError } from './resume-readback';
 import { ResumeService } from './resume.service';
 import { OperationsService, workerInterrupted } from './operations.service';
 import { scheduleBackup, runBackup } from './backups';
@@ -202,21 +203,23 @@ const worker = new Worker(
         ? workerInterrupted()
         : error instanceof OperationError
           ? error
-          : error instanceof HttpException && error.getStatus() === 400
-            ? new OperationError(
-                'INVALID_INPUT',
-                'Document validation failed. Review the saved draft.',
-              )
-            : error instanceof Error && /changed|lease/.test(error.message)
+          : error instanceof ReadbackError
+            ? new OperationError('PDF_READBACK', error.message)
+            : error instanceof HttpException && error.getStatus() === 400
               ? new OperationError(
-                  'STALE_INPUT',
-                  'Profile, draft or operation lease changed; review the current draft.',
+                  'INVALID_INPUT',
+                  'Document validation failed. Review the saved draft.',
                 )
-              : new OperationError(
-                  'EXECUTION_FAILED',
-                  'Execution failed. Check worker service health and retry.',
-                  true,
-                );
+              : error instanceof Error && /changed|lease/.test(error.message)
+                ? new OperationError(
+                    'STALE_INPUT',
+                    'Profile, draft or operation lease changed; review the current draft.',
+                  )
+                : new OperationError(
+                    'EXECUTION_FAILED',
+                    'Execution failed. Check worker service health and retry.',
+                    true,
+                  );
       await operations.fail(run.id, attempt.id, safe);
     } finally {
       clearInterval(timer);

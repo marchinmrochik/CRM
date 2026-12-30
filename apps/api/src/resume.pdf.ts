@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
 import type { ProfileContent, ResumeContent } from './resume.domain';
 
-const headings = {
+export const headings = {
   summary: 'Summary',
   skill: 'Skills',
   experience: 'Experience',

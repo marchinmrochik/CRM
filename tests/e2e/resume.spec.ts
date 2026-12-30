@@ -99,6 +99,7 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   const name = `React tailoring ${Date.now()}`;
   await page.getByLabel('Resume name').fill(name);
   await page.getByLabel('Target vacancy').selectOption(vacancy.id);
+  await expect(page.locator('.vacancy-checks')).toContainText('Remote work from Europe.');
   await page.getByRole('button', { name: 'Create draft', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Resume content', exact: true })).toBeVisible();
   const draftUrl = page.url();
@@ -152,11 +153,26 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   const app = await (
     await page.request.post('/api/v1/applications', { headers, data: { vacancyId: vacancy.id } })
   ).json();
-  await page.goto(`/applications/${app.id}`);
+  await page.goto(versionUrl);
+  const report = page.locator('.pdf-report');
+  await expect(report.getByText('Vacancy terms found')).toBeVisible({ timeout: 15000 });
+  await expect(report.locator('.resume-version-grid > div').first()).toContainText('React');
+  await expect(report.locator('.resume-version-grid > div').last()).toContainText('Kubernetes');
+  await page.screenshot({ path: 'test-results/pdf-desktop.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await report.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: 'test-results/pdf-phone.png' });
+  await report.getByRole('button', { name: 'Attach this PDF' }).click();
+  await expect(page).toHaveURL(new RegExp('/applications/' + app.id + '$'), { timeout: 15000 });
+  await expect(page.getByLabel('Resume actually sent')).toHaveValue(version.artifactId);
+  await expect(page.getByLabel('New status')).toHaveValue('draft');
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel('New status').selectOption('applied');
-  await page.getByLabel('Resume actually sent').selectOption(version.artifactId);
+
   await page.getByRole('button', { name: 'Update status' }).click();
   await expect(page.getByRole('link', { name: 'Published version 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Submitted document' })).toBeVisible();
   await page.goto(draftUrl);
   await page
     .getByLabel('Resume wording')

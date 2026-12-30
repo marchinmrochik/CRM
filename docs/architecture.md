@@ -49,6 +49,8 @@ Profile JSON format 2 keeps ordered facts with stable identifiers and approval. 
 
 The API reads older employment facts as one bullet with the original identifier and preserves the entire free-form context. Reading does not write a revision. The next explicit save stores the structured fields. Profile edits leave draft snapshots untouched until the owner applies updates. Each update checks both revisions. A partial update keeps the old profile revision until all approved sources and contacts are reconciled. Removed evidence is dropped, changed mappings need confirmation and retained wording is checked against the new source. Published versions always keep their captured profile and PDF.
 
+Generated resumes use one column of real text and embedded Noto Sans fonts. A bounded local reader compares the complete text in order before storage. It normalizes spacing, Unicode compatibility forms and nonbreaking hyphens. Opening the report and attaching a generated PDF recheck the checksum and text. An application draft may reference a prepared PDF. Only an explicit submission records the sent document. Submitted applications cannot replace it. Vacancy conditions are prompts for review and term matching is lexical, with no prediction of hiring outcomes.
+
 ## Web application
 
 1. Every section and every opened record has its own address. Files in `apps/web/app` only connect an address to a page from `apps/web/features/<section>`.

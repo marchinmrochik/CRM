@@ -124,7 +124,11 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                     />
                   </Field>
                   <Field label={t('Resume actually sent')}>
-                    <select name="resumeId">
+                    <select
+                      key={resumes.data ? 'loaded' : 'loading'}
+                      name="resumeId"
+                      defaultValue={a.resume?.id ?? ''}
+                    >
                       <option value="">{t('Select a resume')}</option>
                       {resumes.data?.map((r) => (
                         <option value={r.id} key={r.id}>
@@ -159,7 +163,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
             </Form>
           </section>
           <section className="panel">
-            <h2>{t('Submitted document')}</h2>
+            <h2>{t(a.submittedAt ? 'Submitted document' : 'Application draft PDF')}</h2>
             {a.resume?.version && (
               <p>
                 <Link href={`/resume/versions/${a.resume.version.id}`}>

@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
 import { randomUUID, createHash } from 'node:crypto';
 import { unlink } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -142,6 +142,15 @@ describe('Structured resume integrity in PostgreSQL', () => {
   });
   it('serializes concurrent publication and rolls back the losing artifact', async () => {
     const d = await resumes.draft(owner, draftId);
+    await expect(
+      resumes.publish(
+        owner,
+        draftId,
+        { revision: d.revision, approved: true },
+        { runId: randomUUID(), attemptId: randomUUID(), buffer: Buffer.from('broken') },
+      ),
+    ).rejects.toThrow('could not be read');
+    expect(await db.resumeArtifact.count({ where: { ownerId: owner } })).toBe(0);
     const result = await Promise.allSettled([
       resumes.publish(owner, draftId, { revision: d.revision, approved: true }),
       resumes.publish(owner, draftId, { revision: d.revision, approved: true }),
@@ -159,14 +168,38 @@ describe('Structured resume integrity in PostgreSQL', () => {
     await expect(crm.download('another-owner', artifactId)).rejects.toThrow('not found');
   });
   it('pins the exact version to submission and preserves it across profile/vacancy/draft changes', async () => {
-    const a = await crm.createApplication(owner, { vacancyId });
+    const report = await resumes.readability(owner, versionId);
+    expect(report.canCreate).toBe(true);
+    expect(report.missing).toContain('Kubernetes');
+    const valid = await crm.download(owner, artifactId);
+    const spy = vi
+      .spyOn(crm, 'download')
+      .mockResolvedValueOnce({ ...valid, buffer: Buffer.from('broken') });
+    try {
+      await expect(resumes.attach(owner, versionId, { create: true })).rejects.toThrow(
+        'could not be read',
+      );
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await db.application.count({ where: { ownerId: owner } })).toBe(0);
+    const a = await resumes.attach(owner, versionId, { create: true });
     appId = a.id;
+    const draft = await crm.application(owner, appId);
+    expect(draft.resume?.id).toBe(artifactId);
+    expect(draft.submittedAt).toBeNull();
+    await expect(
+      resumes.attach('other-owner', versionId, { applicationId: appId, revision: 0 }),
+    ).rejects.toThrow('not found');
     await crm.transition(owner, appId, {
       revision: 0,
       status: 'applied',
       submittedAt: new Date().toISOString(),
       resumeId: artifactId,
     });
+    await expect(
+      resumes.attach(owner, versionId, { applicationId: appId, revision: 1 }),
+    ).rejects.toThrow('Application changed');
     const original = await crm.vacancy(owner, vacancyId);
     await crm.saveVacancy(
       owner,
@@ -220,7 +253,7 @@ describe('Structured resume integrity in PostgreSQL', () => {
     expect(contentSchema.parse(refreshed.content).blocks[0].text).toBe('Later draft wording.');
     await expect(resumes.refresh(owner, draftId, body)).rejects.toThrow('Profile or draft changed');
     expect((await resumes.version(owner, versionId)).content).toEqual(version.content);
-  });
+  }, 30000);
   it('forks with lineage and rechecks facts against the current approved profile', async () => {
     const d = await resumes.fork(owner, versionId);
     expect(d.parentVersionId).toBe(versionId);

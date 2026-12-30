@@ -50,6 +50,7 @@ export interface Company {
   archived: boolean;
 }
 export interface Vacancy {
+  applications?: { stopConditions: string | null }[];
   revision: number;
   id: string;
   title: string;
@@ -134,7 +135,10 @@ export interface Application {
 export type ApplicationRow = Pick<
   Application,
   'id' | 'revision' | 'status' | 'submittedAt' | 'actions'
-> & { vacancy: { title: string; source: string; company: { name: string } } };
+> & {
+  resumeId?: string | null;
+  vacancy: { title: string; source: string; company: { name: string } };
+};
 export interface List {
   sources: string[];
   items: ApplicationRow[];

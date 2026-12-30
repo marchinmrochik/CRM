@@ -93,6 +93,12 @@ export class ResumeController {
   @Get('resume-versions/:id') version(@Param('id') id: string) {
     return this.resumes.version(ownerId, id);
   }
+  @Get('resume-versions/:id/readability') readability(@Param('id') id: string) {
+    return this.resumes.readability(ownerId, id);
+  }
+  @Post('resume-versions/:id/attach') attach(@Param('id') id: string, @Body() body: unknown) {
+    return this.resumes.attach(ownerId, id, body);
+  }
   @Post('resume-versions/:id/fork') fork(@Param('id') id: string) {
     return this.resumes.fork(ownerId, id);
   }

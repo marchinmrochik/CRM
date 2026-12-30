@@ -15,6 +15,8 @@ import { Database } from './database';
 import { applicationDetails } from './application-details';
 import { statuses, companyInput, vacancyInput, transitionInput, transitionProblem } from './domain';
 import { storagePath } from './config';
+import { checkResumePdf } from './resume-readback';
+import { profileSchema, contentSchema } from './resume.domain';
 import { validateUploadedPdf } from './pdf-validation';
 
 export function parse<T>(schema: z.ZodType<T>, body: unknown): T {
@@ -96,7 +98,7 @@ export class CrmService {
     }
     return this.db.vacancy.create({ data: { ...data, ownerId } });
   }
-  async createApplication(ownerId: string, body: unknown) {
+  async createApplication(ownerId: string, body: unknown, preparedResumeId?: string) {
     const data = parse(
       z.object({ vacancyId: z.uuid(), allowRepeat: z.boolean().default(false) }),
       body,
@@ -116,6 +118,7 @@ export class CrmService {
         data: {
           ownerId,
           vacancyId: vacancy.id,
+          resumeId: preparedResumeId,
           location: vacancy.location,
           workMode: vacancy.workMode,
           url: vacancy.url,
@@ -134,7 +137,7 @@ export class CrmService {
               type: 'created',
               label: 'Application draft created',
               actor: ownerId,
-              metadata: {},
+              metadata: preparedResumeId ? { resumeId: preparedResumeId } : {},
             },
           },
         },
@@ -183,6 +186,8 @@ export class CrmService {
   }
   async transition(ownerId: string, id: string, body: unknown) {
     const data = parse(transitionInput, body);
+    if (data.resumeId && data.status === 'applied')
+      await this.checkGenerated(ownerId, data.resumeId);
     return this.db.$transaction(async (tx) => {
       const row = await tx.application.findFirst({ where: { id, ownerId } });
       if (!row) throw new NotFoundException('Application not found.');
@@ -327,6 +332,7 @@ export class CrmService {
             status: true,
             revision: true,
             submittedAt: true,
+            resumeId: true,
             vacancy: { select: { title: true, source: true, company: { select: { name: true } } } },
             actions: {
               where: { completedAt: null },
@@ -492,6 +498,18 @@ export class CrmService {
       await unlink(join(storagePath, storageKey));
       throw error;
     }
+  }
+  async checkGenerated(ownerId: string, artifactId: string) {
+    const version = await this.db.resumeVersion.findFirst({ where: { ownerId, artifactId } });
+    if (!version) return null;
+    const { buffer } = await this.download(ownerId, artifactId);
+    const vacancy = version.vacancySnapshot as { title: string; description: string };
+    return checkResumePdf(
+      buffer,
+      parse(profileSchema, version.profileSnapshot),
+      parse(contentSchema, version.content),
+      vacancy.title + '\n' + vacancy.description,
+    );
   }
   async download(ownerId: string, id: string) {
     const row = await this.db.resumeArtifact.findFirst({ where: { id, ownerId } });

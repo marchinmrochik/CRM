@@ -23,6 +23,7 @@ import {
 } from './resume.domain';
 import { profileChanges, refreshDraft } from './resume-refresh';
 import { verifyFacts } from './resume-verification';
+import { checkResumePdf } from './resume-readback';
 import { renderResume } from './resume.pdf';
 const vacancySnapshotSchema = z.object({
   id: z.uuid(),
@@ -239,6 +240,71 @@ export class ResumeService {
     if (!row) throw new NotFoundException('Resume version not found.');
     return row;
   }
+  async readability(ownerId: string, id: string) {
+    const version = await this.version(ownerId, id);
+    const vacancyId = parse(vacancySnapshotSchema, version.vacancySnapshot).id;
+    const report = await this.crm.checkGenerated(ownerId, version.artifactId);
+    if (!report) throw new NotFoundException('Resume version not found.');
+    const vacancy = await this.db.vacancy.findFirst({
+      where: { ownerId, id: vacancyId },
+      select: {
+        _count: { select: { applications: { where: { ownerId } } } },
+        applications: {
+          where: { ownerId, status: 'draft', submittedAt: null },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true, createdAt: true, revision: true, resumeId: true },
+        },
+      },
+    });
+    return {
+      ...report,
+      applications: vacancy?.applications ?? [],
+      canCreate: vacancy?._count.applications === 0,
+    };
+  }
+  async attach(ownerId: string, id: string, body: unknown) {
+    const data = parse(
+      z.union([
+        z.object({ create: z.literal(true) }).strict(),
+        z.object({ applicationId: z.uuid(), revision }).strict(),
+      ]),
+      body,
+    );
+    const version = await this.version(ownerId, id);
+    const vacancyId = parse(vacancySnapshotSchema, version.vacancySnapshot).id;
+    const resumeId = version.artifactId;
+    if (!(await this.crm.checkGenerated(ownerId, resumeId)))
+      throw new NotFoundException('Resume version not found.');
+    if ('create' in data) {
+      const application = await this.crm.createApplication(ownerId, { vacancyId }, resumeId);
+      return { id: application.id };
+    }
+    return this.db.$transaction(async (tx) => {
+      const update = await tx.application.updateMany({
+        where: {
+          id: data.applicationId,
+          ownerId,
+          vacancyId,
+          revision: data.revision,
+          status: 'draft',
+          submittedAt: null,
+        },
+        data: { resumeId, noResume: false, revision: { increment: 1 } },
+      });
+      if (!update.count)
+        throw new ConflictException('Application changed. Reload before retrying.');
+      await tx.applicationEvent.create({
+        data: {
+          applicationId: data.applicationId,
+          type: 'resume_attached',
+          actor: ownerId,
+          label: 'PDF attached to application draft',
+          metadata: { resumeId, versionId: id },
+        },
+      });
+      return { id: data.applicationId };
+    });
+  }
   async fork(ownerId: string, id: string) {
     const [version, profile] = await Promise.all([
       this.version(ownerId, id),
@@ -306,6 +372,12 @@ export class ResumeService {
     if (row.issues.length)
       throw new BadRequestException('Resolve unverified facts before publishing.');
     const buffer = operation?.buffer ?? (await renderResume(profile, content));
+    await checkResumePdf(
+      buffer,
+      profile,
+      content,
+      parse(vacancySnapshotSchema, row.vacancySnapshot).description,
+    );
     const storageKey = `${randomUUID()}.pdf`;
     await mkdir(storagePath, { recursive: true });
     await writeFile(join(storagePath, storageKey), buffer, { flag: 'wx' });

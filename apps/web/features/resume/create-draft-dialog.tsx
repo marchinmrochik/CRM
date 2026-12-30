@@ -1,4 +1,6 @@
 'use client';
+import { useState } from 'react';
+import { VacancyChecks } from '../../components/vacancy-checks';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Vacancy } from '../../lib/api';
@@ -22,6 +24,8 @@ export function CreateDraftDialog({
     queryKey: ['vacancies'],
     queryFn: () => api<Vacancy[]>('vacancies'),
   });
+  const [selected, setSelected] = useState(vacancyId);
+  const target = vacancies.data?.find((v) => v.id === selected);
   return (
     <Dialog title={t('Create tailored resume')} onClose={onClose}>
       <ErrorNotice error={vacancies.error} />
@@ -33,6 +37,7 @@ export function CreateDraftDialog({
             const draft = await api<Draft>('resume-drafts', {
               name: data.get('name'),
               vacancyId: data.get('vacancyId'),
+              vacancyRevision: target?.revision,
             });
             await client.invalidateQueries({ queryKey: ['resume-drafts'] });
             router.push(resumeHref(`drafts/${draft.id}`));
@@ -42,7 +47,12 @@ export function CreateDraftDialog({
             <input required name="name" maxLength={160} />
           </Field>
           <Field label={t('Target vacancy')}>
-            <select name="vacancyId" required defaultValue={vacancyId}>
+            <select
+              name="vacancyId"
+              required
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+            >
               <option value="">{t('Select a vacancy')}</option>
               {vacancies.data.map((vacancy) => (
                 <option key={vacancy.id} value={vacancy.id}>
@@ -51,6 +61,7 @@ export function CreateDraftDialog({
               ))}
             </select>
           </Field>
+          {target && <VacancyChecks vacancy={target} />}
           <p className="muted">
             {t('The current profile and vacancy description are captured in this draft.')}
           </p>

@@ -8,6 +8,7 @@ import { ErrorNotice } from '../../components/ui';
 import { api } from '../../lib/api';
 import { compareProposal, type Proposal } from '../../lib/proposal';
 import type { Draft } from '../../lib/resume';
+import { VacancyChecks } from '../../components/vacancy-checks';
 import { FactIssues } from './fact-issues';
 import { Comparison } from './change-list';
 
@@ -109,6 +110,7 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
   }
   return (
     <section className="panel proposal">
+      {!current && ai.state === 'ready' && <VacancyChecks vacancy={draft.vacancySnapshot} />}
       <div className="section-title">
         <h2>{t('Resume proposal')}</h2>
         {ai.state === 'ready' &&

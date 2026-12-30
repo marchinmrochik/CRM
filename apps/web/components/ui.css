@@ -389,3 +389,13 @@ tbody tr:last-child > * {
     font-size: 16px;
   }
 }
+
+.vacancy-checks {
+  overflow-wrap: anywhere;
+  max-height: 12rem;
+  overflow: auto;
+}
+.vacancy-checks ul {
+  padding-left: 20px;
+  margin: 6px 0 0;
+}

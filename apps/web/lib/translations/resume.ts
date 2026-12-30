@@ -1,6 +1,77 @@
 import type { Message } from './message';
 
 export const resume: Message[] = [
+  [
+    'The exported PDF could not be read. Check its text and try again.',
+    'Не удалось прочитать созданный PDF. Проверьте текст и повторите попытку.',
+    'Не вдалося прочитати створений PDF. Перевірте текст і повторіть спробу.',
+  ],
+  [
+    'The name or headline did not survive PDF export.',
+    'При экспорте PDF изменилось имя или заголовок.',
+    'Під час експорту PDF змінилося ім’я або заголовок.',
+  ],
+  [
+    'The contact details did not survive PDF export.',
+    'При экспорте PDF изменились контактные данные.',
+    'Під час експорту PDF змінилися контактні дані.',
+  ],
+  [
+    'The section order or a heading changed during PDF export.',
+    'При экспорте PDF изменился заголовок или порядок разделов.',
+    'Під час експорту PDF змінився заголовок або порядок розділів.',
+  ],
+  [
+    'A date or section context changed during PDF export.',
+    'При экспорте PDF изменилась дата или описание раздела.',
+    'Під час експорту PDF змінилася дата або опис розділу.',
+  ],
+  [
+    'The PDF text differs from the approved wording. Check for unsupported characters.',
+    'Текст PDF отличается от утверждённого. Проверьте, нет ли неподдерживаемых символов.',
+    'Текст PDF відрізняється від затвердженого. Перевірте, чи немає непідтримуваних символів.',
+  ],
+  [
+    'Replace the PDF attached to this draft?',
+    'Заменить PDF в этом черновике отклика?',
+    'Замінити PDF у цій чернетці відгуку?',
+  ],
+  ['PDF readability', 'Проверка PDF', 'Перевірка PDF'],
+  ['Reading the saved PDF…', 'Проверяем сохранённый PDF…', 'Перевіряємо збережений PDF…'],
+  [
+    'The saved PDF matches the approved name, contacts, dates, section order and wording.',
+    'В сохранённом PDF имя, контакты, даты, порядок разделов и текст совпадают с утверждённым резюме.',
+    'У збереженому PDF ім’я, контакти, дати, порядок розділів і текст збігаються із затвердженим резюме.',
+  ],
+  ['Vacancy terms found', 'Найденные слова из вакансии', 'Знайдені слова з вакансії'],
+  ['Terms not found', 'Слова, которых нет в резюме', 'Слова, яких немає в резюме'],
+  [
+    'Exact terms from the vacancy, up to 60. This check cannot predict how a hiring system will rank a resume.',
+    'Сравниваем до 60 слов из вакансии по точному совпадению. Проверка не предсказывает оценку системы отбора.',
+    'Порівнюємо до 60 слів із вакансії за точним збігом. Перевірка не передбачає оцінку системи відбору.',
+  ],
+  [
+    'Create application draft with this PDF',
+    'Создать черновик отклика с этим PDF',
+    'Створити чернетку відгуку з цим PDF',
+  ],
+  ['Application draft', 'Черновик отклика', 'Чернетка відгуку'],
+  ['Current application', 'Текущий отклик', 'Поточний відгук'],
+  ['PDF attached', 'PDF прикреплён', 'PDF прикріплено'],
+  ['Attach this PDF', 'Прикрепить этот PDF', 'Прикріпити цей PDF'],
+  [
+    'Attaching a PDF does not submit the application.',
+    'Прикрепление PDF не отправляет отклик.',
+    'Прикріплення PDF не надсилає відгук.',
+  ],
+  [
+    'PDF attached to application draft',
+    'PDF прикреплён к черновику отклика',
+    'PDF прикріплено до чернетки відгуку',
+  ],
+  ['Application draft PDF', 'PDF для отклика', 'PDF для відгуку'],
+  ['Check before tailoring', 'Проверьте перед адаптацией', 'Перевірте перед адаптацією'],
+
   ['Profile updates', 'Изменения профиля', 'Зміни профілю'],
   [
     'Review changes before exporting. Updating replaces the wording in the draft. New facts become available under Add approved fact.',

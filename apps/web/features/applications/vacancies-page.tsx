@@ -9,6 +9,7 @@ import { useAction } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Badge, Empty, ErrorNotice } from '../../components/ui';
+import { VacancyChecks } from '../../components/vacancy-checks';
 import { VacancyDialog } from './vacancy-dialog';
 import './applications.css';
 
@@ -100,6 +101,7 @@ export function VacanciesPage() {
             <Badge value={vacancy.disposition} />
           </div>
           <p className="vacancy-excerpt">{vacancy.description}</p>
+          <VacancyChecks vacancy={vacancy} />
           <div className="vacancy-footer">
             <span>
               {t('Eligibility:')} <strong>{label(vacancy.eligibility)}</strong>

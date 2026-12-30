@@ -294,3 +294,11 @@
   margin-bottom: 20px;
   overflow-wrap: anywhere;
 }
+
+.pdf-report {
+  overflow-wrap: anywhere;
+}
+.pdf-report .button-row {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
