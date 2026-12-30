@@ -5,6 +5,7 @@ export const providerNames = {
   'codex-cli': 'Codex',
   'openai-api': 'OpenAI',
   fake: 'Test provider',
+  demo: 'Prepared demo answers',
 };
 export type ProviderId = keyof typeof providerNames;
 export const providerIds = Object.keys(providerNames) as [ProviderId, ...ProviderId[]];

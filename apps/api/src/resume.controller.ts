@@ -12,7 +12,7 @@ import { Body, Controller, Get, Inject, Param, Patch, Post, Put, Res } from '@ne
 import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { ResumeService } from './resume.service';
-import { ownerId } from './crm.controller';
+import { Owner } from './owner';
 import { OperationsService } from './operations.service';
 import { ResumeAnalysisService } from './resume-analysis.service';
 @ApiTags('Structured resumes')
@@ -24,10 +24,18 @@ export class ResumeController {
     @Inject(OperationsService) private readonly operations: OperationsService,
     @Inject(ResumeAnalysisService) private readonly analysis: ResumeAnalysisService,
   ) {}
-  @Post('applications/:id/letter/draft') letter(@Param('id') id: string, @Body() body: unknown) {
+  @Post('applications/:id/letter/draft') letter(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return proposeLetter(this.resumes.db, this.ai, ownerId, id, body);
   }
-  @Put('applications/:id/letter') saveLetter(@Param('id') id: string, @Body() body: unknown) {
+  @Put('applications/:id/letter') saveLetter(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return saveLetter(this.resumes.db, ownerId, id, body);
   }
   @Post('profile/extract')
@@ -46,7 +54,7 @@ export class ResumeController {
     return localProfile(await readResumePdf(file.buffer));
   }
   @Post('profile/import')
-  async propose(@Body() body: unknown) {
+  async propose(@Owner() ownerId: string, @Body() body: unknown) {
     const { text, id } = parse(
       z.object({ id: z.uuid(), text: z.string().max(60000), consent: z.literal(true) }).strict(),
       body,
@@ -55,58 +63,94 @@ export class ResumeController {
     const key = createHash('sha256').update(id).update(input.text).digest('hex');
     return this.ai.start(ownerId, 'resume.import', input, { targetId: id, key });
   }
-  @Get('profile') async profile(@Res() res: Response) {
+  @Get('profile') async profile(@Owner() ownerId: string, @Res() res: Response) {
     res.json(await this.resumes.profile(ownerId));
   }
-  @Put('profile') saveProfile(@Body() body: unknown) {
+  @Put('profile') saveProfile(@Owner() ownerId: string, @Body() body: unknown) {
     return this.resumes.saveProfile(ownerId, body);
   }
-  @Get('resume-drafts') list() {
+  @Get('resume-drafts') list(@Owner() ownerId: string) {
     return this.resumes.list(ownerId);
   }
-  @Post('resume-drafts') create(@Body() body: unknown) {
+  @Post('resume-drafts') create(@Owner() ownerId: string, @Body() body: unknown) {
     return this.resumes.create(ownerId, body);
   }
-  @Get('resume-drafts/:id') draft(@Param('id') id: string) {
+  @Get('resume-drafts/:id') draft(@Owner() ownerId: string, @Param('id') id: string) {
     return this.resumes.draft(ownerId, id);
   }
-  @Patch('resume-drafts/:id') save(@Param('id') id: string, @Body() body: unknown) {
+  @Patch('resume-drafts/:id') save(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.resumes.save(ownerId, id, body);
   }
-  @Post('resume-drafts/:id/refresh') refresh(@Param('id') id: string, @Body() body: unknown) {
+  @Post('resume-drafts/:id/refresh') refresh(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.resumes.refresh(ownerId, id, body);
   }
-  @Post('operations/:id/proposal') choose(@Param('id') id: string, @Body() body: unknown) {
+  @Post('operations/:id/proposal') choose(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.analysis.choose(ownerId, id, body);
   }
-  @Post('resume-drafts/:id/publish') publish(@Param('id') id: string, @Body() body: unknown) {
+  @Post('resume-drafts/:id/publish') publish(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.operations.publish(ownerId, id, body);
   }
-  @Post('resume-drafts/:id/tailor') tailor(@Param('id') id: string, @Body() body: unknown) {
+  @Post('resume-drafts/:id/tailor') tailor(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.analysis.tailor(ownerId, id, body);
   }
-  @Post('resume-drafts/:id/analyze') analyze(@Param('id') id: string, @Body() body: unknown) {
+  @Post('resume-drafts/:id/analyze') analyze(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.analysis.analyze(ownerId, id, body);
   }
-  @Post('operations/:id/suggestions') decide(@Param('id') id: string, @Body() body: unknown) {
+  @Post('operations/:id/suggestions') decide(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.analysis.decide(ownerId, id, body);
   }
   @Post('operations/:id/requirements') requirements(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Body() body: unknown,
   ) {
     return this.analysis.adoptRequirements(ownerId, id, body);
   }
-  @Get('resume-versions/:id') version(@Param('id') id: string) {
+  @Get('resume-versions/:id') version(@Owner() ownerId: string, @Param('id') id: string) {
     return this.resumes.version(ownerId, id);
   }
-  @Get('resume-versions/:id/readability') readability(@Param('id') id: string) {
+  @Get('resume-versions/:id/readability') readability(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+  ) {
     return this.resumes.readability(ownerId, id);
   }
-  @Post('resume-versions/:id/attach') attach(@Param('id') id: string, @Body() body: unknown) {
+  @Post('resume-versions/:id/attach') attach(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.resumes.attach(ownerId, id, body);
   }
-  @Post('resume-versions/:id/fork') fork(@Param('id') id: string) {
+  @Post('resume-versions/:id/fork') fork(@Owner() ownerId: string, @Param('id') id: string) {
     return this.resumes.fork(ownerId, id);
   }
 }

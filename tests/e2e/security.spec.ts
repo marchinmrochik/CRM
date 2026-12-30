@@ -108,7 +108,10 @@ test('private API rejects anonymous access, unsafe origins and invalid uploads',
       },
     });
     expect((await request.get('/api/v1/companies')).status()).toBe(401);
-    expect(await (await request.get('/api/v1/auth/me')).json()).toEqual({ authenticated: false });
+    expect(await (await request.get('/api/v1/auth/me')).json()).toEqual({
+      authenticated: false,
+      demo: false,
+    });
   } finally {
     await db.$disconnect();
   }

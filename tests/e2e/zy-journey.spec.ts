@@ -214,6 +214,7 @@ test('the same path works by hand in Russian on a narrow screen', async ({ page 
     }
     for (const path of [
       '/today',
+      '/demo',
       '/applications',
       '/applications/vacancies',
       '/applications/companies',

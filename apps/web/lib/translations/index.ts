@@ -1,6 +1,7 @@
 import { ai } from './ai';
 import { applications } from './applications';
 import { common } from './common';
+import { demo } from './demo';
 import { english } from './english';
 import { interviewHelp } from './interview-help';
 import { preparation } from './preparation';
@@ -25,6 +26,7 @@ export const sections = {
   settings,
   voice,
   ai,
+  demo,
 };
 export const messages = Object.values(sections).flat();
 

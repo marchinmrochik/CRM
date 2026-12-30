@@ -13,10 +13,11 @@ export const preparation: Message[] = [
   ['Loading your preparation…', 'Загрузка подготовки…', 'Завантаження підготовки…'],
   ['Choose what to study', 'Выберите, что учить', 'Виберіть, що вчити'],
   [
-    'Pick a direction, then the technologies and your level in each of them.',
-    'Выберите направление, затем технологии и свой уровень в каждой из них.',
-    'Виберіть напрям, потім технології та свій рівень у кожній із них.',
+    'Take the ready set or pick a direction, then the technologies and your level in each of them.',
+    'Возьмите готовый набор или выберите направление, затем технологии и свой уровень в каждой из них.',
+    'Візьміть готовий набір або виберіть напрям, потім технології та свій рівень у кожній із них.',
   ],
+  ['Full stack, Senior', 'Full stack, Senior', 'Full stack, Senior'],
   ['Choose topics', 'Выбрать темы', 'Вибрати теми'],
   ['Check the draft questions', 'Проверьте черновики вопросов', 'Перевірте чернетки запитань'],
   [
@@ -616,8 +617,6 @@ export const preparation: Message[] = [
   ['{count} of {total}', '{count} из {total}', '{count} з {total}'],
   ['Repeats left out: {count}', 'Повторов пропущено: {count}', 'Повторів пропущено: {count}'],
   ['What the questions cover', 'О чём эти вопросы', 'Про що ці запитання'],
-  ['Continue', 'Продолжить', 'Продовжити'],
-  ['Pause', 'Приостановить', 'Призупинити'],
   [
     'You can add questions by hand or import them from a file.',
     'Вопросы можно добавить вручную или загрузить из файла.',

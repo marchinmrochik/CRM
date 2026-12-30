@@ -11,7 +11,8 @@ import { rateLimit } from 'express-rate-limit';
 import { randomUUID } from 'node:crypto';
 import { passwordVerifier, validOwnerSession, SESSION_MAX_AGE_MS } from './security';
 import type { Request, Response, NextFunction } from 'express';
-import { CrmController, ownerId } from './crm.controller';
+import { CrmController } from './crm.controller';
+import { localOwner } from './owner';
 import { CrmService } from './crm.service';
 import { ResumeController } from './resume.controller';
 import { ResumeService } from './resume.service';
@@ -31,9 +32,12 @@ import { AnswerCheckService } from './preparation/answer-check.service';
 import { CatalogService } from './preparation/catalog.service';
 import { GenerationService } from './preparation/generation.service';
 import { PlanService } from './preparation/plan.service';
+import { StarterService } from './preparation/starter.service';
 import { StudyService } from './preparation/study.service';
 import { QuestionsService } from './preparation/questions.service';
 import { Database } from './database';
+import { DemoController, isClosedInDemo } from './demo/demo.controller';
+import { DemoService } from './demo/demo.service';
 import { EnglishController } from './english/english.controller';
 import { EnglishService } from './english/english.service';
 import { InterviewHelpController } from './interview-help/interview-help.controller';
@@ -89,6 +93,7 @@ class SafeErrors implements ExceptionFilter {
     SpeechController,
     EnglishController,
     InterviewHelpController,
+    DemoController,
   ],
   providers: [
     Database,
@@ -100,6 +105,7 @@ class SafeErrors implements ExceptionFilter {
     AiService,
     ResumeAnalysisService,
     CatalogService,
+    StarterService,
     StudyService,
     PlanService,
     AnswerCheckService,
@@ -109,6 +115,7 @@ class SafeErrors implements ExceptionFilter {
     EnglishService,
     BriefService,
     DebriefService,
+    DemoService,
     {
       provide: SpeechService,
       useFactory: () =>
@@ -125,7 +132,12 @@ async function bootstrap() {
   app.useBodyParser('json', { limit: '256kb' });
   const db = app.get(Database);
   await db.$connect();
-  await app.get(CatalogService).fill(ownerId);
+  await app.get(CatalogService).fill(localOwner);
+  const starter = await app.get(StarterService).fill(localOwner);
+  if (starter.unreadable.length)
+    console.error(
+      JSON.stringify({ level: 'error', event: 'question_files_unreadable', ...starter }),
+    );
   if (!settings.OWNER_PASSWORD || !settings.SESSION_SECRET)
     throw new Error('API authentication configuration is missing.');
   const verifyPassword = await passwordVerifier(settings.OWNER_PASSWORD);
@@ -184,7 +196,7 @@ async function bootstrap() {
     }),
   );
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (req.session.ownerId && !validOwnerSession(req.session, ownerId)) {
+    if (req.session.ownerId && !validOwnerSession(req.session, localOwner)) {
       req.session.destroy(() => {
         res.clearCookie('jobhunt.sid');
         res
@@ -215,8 +227,12 @@ async function bootstrap() {
       next();
       return;
     }
-    if (!validOwnerSession(req.session, ownerId)) {
+    if (!validOwnerSession(req.session, localOwner)) {
       res.status(401).json({ code: 'UNAUTHORIZED', message: 'Sign in to your private workspace.' });
+      return;
+    }
+    if (req.session.demo && isClosedInDemo(req.method, req.path)) {
+      res.status(403).json({ code: 'DEMO', message: 'This is not available in the demo.' });
       return;
     }
     next();
@@ -243,7 +259,7 @@ async function bootstrap() {
           res.status(503).json({ message: 'Session storage unavailable.' });
           return;
         }
-        req.session.ownerId = ownerId;
+        req.session.ownerId = localOwner;
         req.session.authenticatedAt = Date.now();
         req.session.save((error) => res.status(error ? 503 : 200).json({ authenticated: !error }));
       });

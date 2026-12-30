@@ -20,7 +20,7 @@
 ## Rules
 
 - Business rules live in the API. The web app does not repeat them and has no database access.
-- Every record belongs to an owner, and every query filters by owner.
+- Every record belongs to an owner, and every query filters by owner. A controller gets the owner of a request from `@Owner()`: the person, or `demo` while the demo is open in the session. The demo has its own records, uses prepared AI answers (`demo/demo.provider.ts`) and may not change settings of the computer. Only the database function `erase_demo` may delete published resumes, and only those of the demo.
 - Input is validated with a schema at the API boundary, whatever the interface already checked.
 - A state change and its history event are written in one transaction. Edits that can conflict carry a revision number.
 - A submitted application keeps the vacancy text and the exact PDF that were sent.
@@ -33,6 +33,7 @@
 - Prisma models are not returned as a public contract by new endpoints.
 - Interface text exists in English, Russian and Ukrainian.
 - Built-in study topics live in `preparation/catalog.data.ts`. Every start of the API adds the missing ones by key and changes nothing else, so a key is permanent and the owner's names, order and hidden entries stay.
+- `preparation/starter.service.ts` fills the question bank from `apps/api/questions` and from `storage/questions`, which Git ignores. It remembers what it offered, so a changed or deleted question never comes back.
 - Only approved questions are used for studying. Select them with `planQuestions` from `preparation/study.service.ts`.
 
 ## Record changes

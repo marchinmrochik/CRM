@@ -3,11 +3,13 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { focusManager, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BriefcaseBusiness, LogOut } from 'lucide-react';
+import { BriefcaseBusiness, CirclePlay, LogOut } from 'lucide-react';
 import { api, type Overview } from '../../lib/api';
 import { LanguagePicker, useLocale } from '../locale';
 import { appName } from '../page-header';
 import { QuickEntry } from '../../features/applications/quick-entry';
+import { DemoPlayer } from '../../features/demo/demo-player';
+import { useDemoExit } from '../../features/demo/show';
 import { ErrorNotice } from '../ui';
 import { activeLink, ariaCurrent, sections } from './navigation';
 import { Connecting, SignIn, SignInAgain } from './sign-in';
@@ -17,6 +19,8 @@ import './shell.css';
 /** `expired`: the session ended by itself while the workspace was open. */
 interface Access {
   authenticated: boolean;
+  /** The demo is open: every page shows invented data. */
+  demo?: boolean;
   expired?: boolean;
 }
 /** `focused`: a screen with its own browser permissions, shown without the navigation. */
@@ -31,9 +35,9 @@ export function WorkspaceShell({
   const auth = useQuery({
     queryKey: ['auth'],
     queryFn: async (): Promise<Access> => {
-      const { authenticated } = await api<Access>('auth/me');
+      const { authenticated, demo } = await api<Access>('auth/me');
       const before = client.getQueryData<Access>(['auth']);
-      return { authenticated, expired: !authenticated && isOpen(before) };
+      return { authenticated, demo, expired: !authenticated && isOpen(before) };
     },
   });
   const expired = !!auth.data?.expired;
@@ -57,13 +61,17 @@ export function WorkspaceShell({
   if (!isOpen(auth.data)) return <SignIn error={auth.error} />;
   return (
     <>
-      {focused ? <Focused>{children}</Focused> : <SignedIn>{children}</SignedIn>}
+      {focused ? (
+        <Focused>{children}</Focused>
+      ) : (
+        <SignedIn demo={!!auth.data?.demo}>{children}</SignedIn>
+      )}
       {expired && <SignInAgain error={auth.error} />}
     </>
   );
 }
 const isOpen = (access?: Access) => !!access && (access.authenticated || !!access.expired);
-function SignedIn({ children }: { children: React.ReactNode }) {
+function SignedIn({ children, demo }: { children: React.ReactNode; demo: boolean }) {
   const { t } = useLocale();
   const pathname = usePathname();
   const main = useRef<HTMLElement>(null);
@@ -93,6 +101,14 @@ function SignedIn({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
+        <Link
+          className="nav-item demo-link"
+          href="/demo"
+          aria-current={pathname === '/demo' ? 'page' : undefined}
+        >
+          <CirclePlay size={18} aria-hidden="true" />
+          <span>{t('Demo')}</span>
+        </Link>
         <button className="nav-item sign-out" onClick={signOut}>
           <LogOut size={18} aria-hidden="true" />
           <span>{t('Sign out')}</span>
@@ -121,9 +137,23 @@ function SignedIn({ children }: { children: React.ReactNode }) {
         </div>
         <main className="content" ref={main} tabIndex={-1}>
           <ErrorNotice error={error} />
+          {demo && <DemoBanner />}
           {children}
         </main>
       </div>
+      {demo && <DemoPlayer />}
+    </div>
+  );
+}
+function DemoBanner() {
+  const { t } = useLocale();
+  const exit = useDemoExit();
+  return (
+    <div className="demo-banner">
+      <span>{t('Demo: all data here is invented.')}</span>
+      <button className="text-button" onClick={() => void exit()}>
+        {t('Leave the demo')}
+      </button>
     </div>
   );
 }

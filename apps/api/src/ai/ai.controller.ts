@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { parse } from '../crm.service';
 import { Body, Controller, Get, Inject, Param, Post, Query } from '@nestjs/common';
-import { ownerId } from '../crm.controller';
+import { Owner } from '../owner';
 import { AiService } from './ai.service';
 
 @Controller('api/v1/ai')
 export class AiController {
   constructor(@Inject(AiService) private readonly ai: AiService) {}
-  @Post('vacancy/parse') parseVacancy(@Body() body: unknown) {
+  @Post('vacancy/parse') parseVacancy(@Owner() ownerId: string, @Body() body: unknown) {
     const { description, targetId } = parse(
       z
         .object({
@@ -20,25 +20,29 @@ export class AiController {
     );
     return this.ai.start(ownerId, 'vacancy.parse', { description }, { targetId });
   }
-  @Get() overview() {
+  @Get() overview(@Owner() ownerId: string) {
     return this.ai.overview(ownerId);
   }
-  @Post('check') check(@Body() body: unknown) {
+  @Post('check') check(@Owner() ownerId: string, @Body() body: unknown) {
     return this.ai.check(ownerId, body);
   }
-  @Get('tasks') tasks() {
+  @Get('tasks') tasks(@Owner() ownerId: string) {
     return this.ai.tasks(ownerId);
   }
-  @Get('runs') latest(@Query() query: unknown) {
+  @Get('runs') latest(@Owner() ownerId: string, @Query() query: unknown) {
     return this.ai.latest(ownerId, query);
   }
-  @Get('runs/:id') run(@Param('id') id: string) {
+  @Get('runs/:id') run(@Owner() ownerId: string, @Param('id') id: string) {
     return this.ai.get(ownerId, id);
   }
-  @Post('runs/:id/retry') retry(@Param('id') id: string, @Body() body: unknown) {
+  @Post('runs/:id/retry') retry(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.ai.retry(ownerId, id, body);
   }
-  @Post('runs/:id/cancel') cancel(@Param('id') id: string) {
+  @Post('runs/:id/cancel') cancel(@Owner() ownerId: string, @Param('id') id: string) {
     return this.ai.cancel(ownerId, id);
   }
 }

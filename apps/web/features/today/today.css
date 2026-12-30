@@ -48,3 +48,13 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.first-steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.first-steps li {
+  margin-bottom: 10px;
+}
+.first-steps a {
+  display: block;
+}

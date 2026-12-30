@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 vi.mock('../apps/api/src/database', () => ({ Database: class {} }));
-import { CrmController, ownerId } from '../apps/api/src/crm.controller';
+import { CrmController } from '../apps/api/src/crm.controller';
+import { localOwner as ownerId } from '../apps/api/src/owner';
 import type { CrmService } from '../apps/api/src/crm.service';
 afterEach(() => vi.useRealTimers());
 describe('Today ownership and scheduling boundary', () => {
@@ -13,7 +14,7 @@ describe('Today ownership and scheduling boundary', () => {
       application: { count: vi.fn().mockResolvedValue(2) },
       $transaction: vi.fn((queries: Promise<unknown>[]) => Promise.all(queries)),
     };
-    expect(await new CrmController({ db } as unknown as CrmService).today()).toEqual({
+    expect(await new CrmController({ db } as unknown as CrmService).today(ownerId)).toEqual({
       actions: [{ id: 'action' }],
       interviews: [{ id: 'interview' }],
       drafts: 2,

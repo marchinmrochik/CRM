@@ -41,6 +41,7 @@ Run `node scripts/test-backup.mjs` with the pinned PostgreSQL image available lo
 - **Navigation:** direct links, reload, Back/Forward, opened records, not-found pages, unsaved changes, keyboard and mobile menu.
 - **Questions and answers with AI:** batches, pause, cancel, usage limit, repeats in other words, an answer saved before its check, and the owner's final grade.
 - **Mock interview:** question limit and time, one follow-up in a row, pause, a late AI question, no key points before the end, questions without AI, review and chosen questions to study.
+- **Ready questions and demo:** every question of the project, one offer of each question, files that cannot be read, prepared answers under the usual checks, separate data and its removal, the whole tour in a browser.
 - **Whole path:** `zy-journey.spec.ts` goes from a pasted vacancy to statistics by the interface only, and by hand in Russian at 390 px. It fails on console errors, refused requests and English texts. `zz-accessibility.spec.ts` runs axe on every section, `zz-api-boundaries.spec.ts` calls every address without a session.
 - **Command-line AI:** missing program, sign-in, limits, unusable and oversized answers, dangerous tools, stopped child processes, no private text in arguments or environment, batch files of npm.
 - **Interview helper:** requirements in three languages, approved examples without contacts, printing without cut text, entry by keyboard, reviews of changed words, drafts and other wordings.

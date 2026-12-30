@@ -22,6 +22,12 @@ After an update of the project files, double-click `stop.cmd` and then `start.cm
 
 The app belongs to one folder: a second copy of the project refuses to use or erase the database of the first one.
 
+## Demo and ready questions
+
+- **Demo** in the menu shows the whole app by itself on an invented person and three vacancies. It uses its own data and prepared answers instead of AI, and erases them when it ends.
+- **Questions** for a senior full stack developer in three languages come with the app (`apps/api/questions`) and are added at the start. A question that was deleted or changed never comes back.
+- **More questions** from files in `storage/questions` are added at the next start. The format is the one of Preparation, Import and export. Git ignores this folder: put collections there whose licence does not allow them in a public repository.
+
 ## AI and voice
 
 Both are optional; everything also works by hand.

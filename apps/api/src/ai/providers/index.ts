@@ -1,5 +1,6 @@
 import { settings, testRun } from '../../config';
 import type { AiProviders, ProviderId } from '../provider';
+import { demoProvider } from '../../demo/demo.provider';
 import { AiError } from '../errors';
 import { usable, type WorkerAi } from '../routing';
 import { ClaudeCliProvider } from './cli/claude-cli';
@@ -15,6 +16,7 @@ export const providers: AiProviders = {
   'claude-cli': new ClaudeCliProvider(surroundings),
   'codex-cli': new CodexCliProvider(surroundings),
   'openai-api': new OpenAiProvider(settings.OPENAI_API_KEY ?? '', settings.OPENAI_MODEL),
+  demo: demoProvider,
   ...(testRun ? { fake: fakeProvider } : {}),
 };
 export const defaultProvider: ProviderId = (

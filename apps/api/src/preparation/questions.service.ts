@@ -176,7 +176,7 @@ export class QuestionsService {
   }
   /** Reports what an import would do. Saves nothing. */
   async preview(ownerId: string, file?: Express.Multer.File) {
-    const records = await check(this.db, ownerId, readQuestionFile(fileContent(file)));
+    const records = await checkQuestions(this.db, ownerId, readQuestionFile(fileContent(file)));
     return records.map(({ question, ...record }) => ({
       ...record,
       technologyId: question?.technologyId ?? null,
@@ -191,7 +191,7 @@ export class QuestionsService {
     return this.db.$transaction(
       async (tx) => {
         await lockPreparation(tx, ownerId);
-        const records = await check(tx, ownerId, content);
+        const records = await checkQuestions(tx, ownerId, content);
         const questions = records.flatMap(({ status, question }) =>
           status === 'new' && question ? [{ id: randomUUID(), ...question }] : [],
         );
@@ -213,7 +213,8 @@ function fileContent(file?: Express.Multer.File) {
   if (!file) throw new BadRequestException('Choose a JSON file.');
   return file.buffer;
 }
-async function check(db: Transaction, ownerId: string, records: unknown[]) {
+/** Compares records of a file with the catalog and the bank of the owner. */
+export async function checkQuestions(db: Transaction, ownerId: string, records: unknown[]) {
   const technologies = await db.technology.findMany({
     where: { ownerId },
     select: { id: true, key: true },
@@ -250,8 +251,9 @@ export async function insertQuestions(
   origin: Question['origin'],
   questions: (QuestionInput & { id: string })[],
 ) {
+  const now = Date.now();
   await tx.question.createMany({
-    data: questions.map(({ id, technologyId, level, language, state, keyPoints, sourceUrl }) => ({
+    data: questions.map(({ id, technologyId, level, language, state, ...rest }, index) => ({
       id,
       ownerId,
       technologyId,
@@ -259,8 +261,10 @@ export async function insertQuestions(
       language,
       state,
       origin,
-      keyPoints,
-      sourceUrl,
+      keyPoints: rest.keyPoints,
+      sourceUrl: rest.sourceUrl,
+      // Studying follows this order inside a topic.
+      createdAt: new Date(now + index),
     })),
   });
   await tx.questionVariant.createMany({

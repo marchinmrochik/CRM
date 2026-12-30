@@ -43,6 +43,7 @@ it('neutralizes spreadsheet formulas and escapes CSV quotes/newlines', async () 
     }),
   };
   await new CrmController({ exportData } as unknown as CrmService).csv(
+    'local-owner',
     response as unknown as Response,
   );
   for (const name of names.slice(0, 5)) expect(csv).toContain(`"'${name}"`);

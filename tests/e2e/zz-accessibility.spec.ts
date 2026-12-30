@@ -5,6 +5,7 @@ const root = '/api/v1/';
 const headers = { 'X-Jobhunt-Client': 'web', Origin: 'http://127.0.0.1:43170' };
 const pages = [
   '/today',
+  '/demo',
   '/applications',
   '/applications/vacancies',
   '/applications/companies',

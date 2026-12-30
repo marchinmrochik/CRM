@@ -9,7 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { ownerId } from './crm.controller';
+import { Owner } from './owner';
 import { parse } from './crm.service';
 import { Database } from './database';
 import { SettingsService } from './settings.service';
@@ -53,7 +53,7 @@ export class RemindersController {
     @Inject(Database) private readonly db: Database,
     @Inject(SettingsService) private readonly settings: SettingsService,
   ) {}
-  @Get() async list(@Query() query: unknown) {
+  @Get() async list(@Owner() ownerId: string, @Query() query: unknown) {
     const { zone, id, pending } = parse(filter, query);
     const { value } = await this.settings.get(ownerId, 'application.reminders');
     const reminders = schedule(zone, value, new Date());
@@ -83,7 +83,11 @@ export class RemindersController {
         : [];
     });
   }
-  @Post(':id/dismiss') async dismiss(@Param('id') id: string, @Body() body: unknown) {
+  @Post(':id/dismiss') async dismiss(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     const { zone, revision, kind, eventId } = parse(dismissal, body);
     const { value } = await this.settings.get(ownerId, 'application.reminders');
     return this.db.$transaction(async (tx) => {

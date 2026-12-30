@@ -26,19 +26,19 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { quickInput, saveQuickEntry } from './quick-entry';
 import { CrmService, parse } from './crm.service';
+import { Owner } from './owner';
 
-export const ownerId = 'local-owner';
 @ApiTags('Manual CRM')
 @Controller('api/v1')
 export class CrmController {
   constructor(@Inject(CrmService) private readonly crm: CrmService) {}
   @Get('auth/me') me(@Req() req: Request) {
-    return { authenticated: !!req.session.ownerId };
+    return { authenticated: !!req.session.ownerId, demo: !!req.session.demo };
   }
-  @Get('companies') companies() {
+  @Get('companies') companies(@Owner() ownerId: string) {
     return this.crm.db.company.findMany({ where: { ownerId }, orderBy: { name: 'asc' } });
   }
-  @Get('today') async today() {
+  @Get('today') async today(@Owner() ownerId: string) {
     const until = new Date(Date.now() + 7 * 86400000);
     const include = {
       application: {
@@ -63,13 +63,18 @@ export class CrmController {
     ]);
     return { actions, interviews, drafts };
   }
-  @Post('companies') addCompany(@Body() body: unknown) {
+  @Post('companies') addCompany(@Owner() ownerId: string, @Body() body: unknown) {
     return this.crm.saveCompany(ownerId, body);
   }
-  @Patch('companies/:id') editCompany(@Param('id') id: string, @Body() body: unknown) {
+  @Patch('companies/:id') editCompany(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.saveCompany(ownerId, body, id);
   }
   @Post('companies/:id/archive') async archiveCompany(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Body() body: unknown,
   ) {
@@ -83,7 +88,7 @@ export class CrmController {
       ).count,
     );
   }
-  @Get('vacancies') vacancies() {
+  @Get('vacancies') vacancies(@Owner() ownerId: string) {
     return this.crm.db.vacancy.findMany({
       where: { ownerId },
       include: {
@@ -100,13 +105,18 @@ export class CrmController {
       take: 500,
     });
   }
-  @Post('vacancies') addVacancy(@Body() body: unknown) {
+  @Post('vacancies') addVacancy(@Owner() ownerId: string, @Body() body: unknown) {
     return this.crm.saveVacancy(ownerId, body);
   }
-  @Patch('vacancies/:id') editVacancy(@Param('id') id: string, @Body() body: unknown) {
+  @Patch('vacancies/:id') editVacancy(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.saveVacancy(ownerId, body, id);
   }
   @Post('vacancies/:id/disposition') async disposition(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Body() body: unknown,
   ) {
@@ -125,6 +135,7 @@ export class CrmController {
     );
   }
   @Post(':kind/:id/delete') remove(
+    @Owner() ownerId: string,
     @Param('kind') kind: string,
     @Param('id') id: string,
     @Body() body: unknown,
@@ -138,57 +149,83 @@ export class CrmController {
     );
   }
   @Patch('applications/:id/activity/:itemId') change(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Param('itemId') itemId: string,
     @Body() body: unknown,
   ) {
     return changeActivity(this.crm.db, ownerId, id, itemId, parse(activity, body));
   }
-  @Get('applications') applications(@Query() query: Record<string, unknown>) {
+  @Get('applications') applications(
+    @Owner() ownerId: string,
+    @Query() query: Record<string, unknown>,
+  ) {
     return this.crm.list(ownerId, query);
   }
-  @Post('applications/quick') async quickEntry(@Body() body: unknown) {
+  @Post('applications/quick') async quickEntry(@Owner() ownerId: string, @Body() body: unknown) {
     const input = parse(quickInput, body);
     if (input.submission?.resumeId)
       await this.crm.checkGenerated(ownerId, input.submission.resumeId);
     return saveQuickEntry(this.crm.db, ownerId, input);
   }
-  @Post('applications') addApplication(@Body() body: unknown) {
+  @Post('applications') addApplication(@Owner() ownerId: string, @Body() body: unknown) {
     return this.crm.createApplication(ownerId, body);
   }
-  @Get('applications/:id') application(@Param('id') id: string) {
+  @Get('applications/:id') application(@Owner() ownerId: string, @Param('id') id: string) {
     return this.crm.application(ownerId, id);
   }
-  @Patch('applications/:id/details') updateDetails(@Param('id') id: string, @Body() body: unknown) {
+  @Patch('applications/:id/details') updateDetails(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.updateDetails(ownerId, id, body);
   }
-  @Post('applications/:id/transition') transition(@Param('id') id: string, @Body() body: unknown) {
+  @Post('applications/:id/transition') transition(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.transition(ownerId, id, body);
   }
-  @Post('applications/:id/notes') note(@Param('id') id: string, @Body() body: unknown) {
+  @Post('applications/:id/notes') note(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.addNote(ownerId, id, body);
   }
-  @Post('applications/:id/actions') action(@Param('id') id: string, @Body() body: unknown) {
+  @Post('applications/:id/actions') action(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.addAction(ownerId, id, body);
   }
   @Post('applications/:id/actions/:actionId/complete') complete(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Param('actionId') actionId: string,
     @Body() body: unknown,
   ) {
     return this.crm.completeAction(ownerId, id, actionId, body);
   }
-  @Post('applications/:id/interviews') interview(@Param('id') id: string, @Body() body: unknown) {
+  @Post('applications/:id/interviews') interview(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.crm.addInterview(ownerId, id, body);
   }
   @Patch('applications/:id/interviews/:interviewId') updateInterview(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Param('interviewId') interviewId: string,
     @Body() body: unknown,
   ) {
     return this.crm.updateInterview(ownerId, id, interviewId, body);
   }
-  @Get('resumes') resumes() {
+  @Get('resumes') resumes(@Owner() ownerId: string) {
     return this.crm.db.resumeArtifact.findMany({
       where: { ownerId },
       select: {
@@ -214,10 +251,14 @@ export class CrmController {
       },
     }),
   )
-  upload(@UploadedFile() file?: Express.Multer.File) {
+  upload(@Owner() ownerId: string, @UploadedFile() file?: Express.Multer.File) {
     return this.crm.upload(ownerId, file);
   }
-  @Get('resumes/:id/download') async download(@Param('id') id: string, @Res() res: Response) {
+  @Get('resumes/:id/download') async download(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
     const { row, buffer } = await this.crm.download(ownerId, id);
     res.set({
       'Content-Type': 'application/pdf',
@@ -226,7 +267,7 @@ export class CrmController {
     });
     res.send(buffer);
   }
-  @Get('overview') async overview() {
+  @Get('overview') async overview(@Owner() ownerId: string) {
     const [groups, vacancies, actions, submitted] = await this.crm.db.$transaction([
       this.crm.db.application.groupBy({
         by: ['status'],
@@ -245,12 +286,12 @@ export class CrmController {
     ]);
     return { groups, vacancies, actions, submitted };
   }
-  @Get('export/json') async json(@Res() res: Response) {
+  @Get('export/json') async json(@Owner() ownerId: string, @Res() res: Response) {
     res
       .set('Content-Disposition', 'attachment; filename="jobhunt-export.json"')
       .json(await this.crm.exportData(ownerId));
   }
-  @Get('export/csv') async csv(@Res() res: Response) {
+  @Get('export/csv') async csv(@Owner() ownerId: string, @Res() res: Response) {
     const data = await this.crm.exportData(ownerId);
     const cell = (value: unknown) => {
       let text = String(value ?? '');

@@ -1,0 +1,4599 @@
+{
+  "format": "jobhunt-questions",
+  "version": 1,
+  "questions": [
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем микрозадачи отличаются от макрозадач и как их порядок влияет на интерфейс?",
+        "Может ли цепочка промисов заморозить страницу?"
+      ],
+      "keyPoints": [
+        "После каждой макрозадачи выполняются все микрозадачи, включая новые",
+        "Отрисовка возможна только когда микрозадачи закончились",
+        "Бесконечные микрозадачи блокируют страницу, setTimeout нет",
+        "await продолжает функцию в микрозадаче",
+        "Длинную работу делят на части через scheduler.yield или setTimeout"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Чим мікрозадачі відрізняються від макрозадач і як їхній порядок впливає на інтерфейс?",
+        "Чи може ланцюжок промісів заморозити сторінку?"
+      ],
+      "keyPoints": [
+        "Після кожної макрозадачі виконуються всі мікрозадачі, включно з новими",
+        "Відмальовування можливе лише коли мікрозадачі закінчилися",
+        "Нескінченні мікрозадачі блокують сторінку, setTimeout ні",
+        "await продовжує функцію в мікрозадачі",
+        "Довгу роботу ділять на частини через scheduler.yield або setTimeout"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do microtasks differ from macrotasks and how does their order affect the interface?",
+        "Can a chain of promises freeze a page?"
+      ],
+      "keyPoints": [
+        "After each macrotask all microtasks run, new ones included",
+        "The page can paint only when the microtasks are done",
+        "Endless microtasks block the page, setTimeout does not",
+        "await continues a function in a microtask",
+        "Split long work with scheduler.yield or setTimeout"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как ограничить число одновременных асинхронных операций?",
+        "Нужно загрузить 1000 файлов, но не больше пяти сразу."
+      ],
+      "keyPoints": [
+        "Promise.all запускает всё сразу",
+        "Пять исполнителей берут следующую задачу из общего списка",
+        "Решить, что делать с ошибкой: остановить всё или собрать результаты",
+        "Отмена через AbortSignal",
+        "Порядок результатов хранить по номеру задачи"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як обмежити кількість одночасних асинхронних операцій?",
+        "Треба завантажити 1000 файлів, але не більше п'яти одразу."
+      ],
+      "keyPoints": [
+        "Promise.all запускає все одразу",
+        "П'ять виконавців беруть наступну задачу зі спільного списку",
+        "Вирішити, що робити з помилкою: зупинити все чи зібрати результати",
+        "Скасування через AbortSignal",
+        "Порядок результатів зберігати за номером задачі"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you limit the number of parallel async operations?",
+        "You must load 1000 files, but at most five at once."
+      ],
+      "keyPoints": [
+        "Promise.all starts everything at once",
+        "Five workers take the next task from a shared list",
+        "Decide what an error does: stop everything or collect results",
+        "Cancel with an AbortSignal",
+        "Keep the order of results by task number"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как отменить запрос и не показать устаревший ответ?",
+        "Пользователь быстро печатает в поиске. Почему появляется результат прошлого запроса?"
+      ],
+      "keyPoints": [
+        "Ответы приходят не в том порядке, в каком отправлены",
+        "AbortController отменяет прошлый fetch",
+        "Проверять, что ответ относится к текущему запросу",
+        "Debounce уменьшает число запросов, но гонку не устраняет",
+        "AbortError это не ошибка для пользователя"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як скасувати запит і не показати застарілу відповідь?",
+        "Користувач швидко друкує в пошуку. Чому з'являється результат минулого запиту?"
+      ],
+      "keyPoints": [
+        "Відповіді приходять не в тому порядку, в якому надіслані",
+        "AbortController скасовує минулий fetch",
+        "Перевіряти, що відповідь стосується поточного запиту",
+        "Debounce зменшує кількість запитів, але гонку не усуває",
+        "AbortError це не помилка для користувача"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you cancel a request and never show a stale answer?",
+        "A user types fast in a search box. Why does an older result appear?"
+      ],
+      "keyPoints": [
+        "Answers arrive in a different order than they were sent",
+        "AbortController cancels the previous fetch",
+        "Check that the answer belongs to the current request",
+        "Debounce lowers the number of requests but does not remove the race",
+        "An AbortError is not an error for the user"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как находить утечки памяти в одностраничном приложении?"],
+      "keyPoints": [
+        "Повторить действие несколько раз и сравнить снимки кучи",
+        "Искать отсоединённые элементы DOM",
+        "Причины: слушатели, таймеры, подписки, глобальные кэши",
+        "Цепочка удержания показывает, кто держит объект",
+        "WeakMap и WeakRef не держат объект в памяти"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як знаходити витоки пам'яті в односторінковому застосунку?"],
+      "keyPoints": [
+        "Повторити дію кілька разів і порівняти знімки купи",
+        "Шукати від'єднані елементи DOM",
+        "Причини: слухачі, таймери, підписки, глобальні кеші",
+        "Ланцюжок утримання показує, хто тримає об'єкт",
+        "WeakMap і WeakRef не тримають об'єкт у пам'яті"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you find memory leaks in a single-page app?"],
+      "keyPoints": [
+        "Repeat an action several times and compare heap snapshots",
+        "Look for detached DOM elements",
+        "Causes: listeners, timers, subscriptions, global caches",
+        "The retainer chain shows who keeps an object",
+        "WeakMap and WeakRef do not keep an object in memory"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Страница открывается 8 секунд. План диагностики?",
+        "Что такое LCP, INP и CLS и как их улучшать?"
+      ],
+      "keyPoints": [
+        "Сравнить реальных пользователей и лабораторный замер",
+        "Пройти слои: сервер, сеть, размер JavaScript, отрисовка",
+        "LCP: главная картинка раньше и легче, быстрый первый ответ",
+        "INP: дробить долгие задачи, меньше работы на клик",
+        "CLS: задавать размеры картинок и блоков заранее"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Сторінка відкривається 8 секунд. План діагностики?",
+        "Що таке LCP, INP і CLS і як їх покращувати?"
+      ],
+      "keyPoints": [
+        "Порівняти реальних користувачів і лабораторний замір",
+        "Пройти шари: сервер, мережа, розмір JavaScript, відмальовування",
+        "LCP: головне зображення раніше й легше, швидка перша відповідь",
+        "INP: дробити довгі задачі, менше роботи на клік",
+        "CLS: задавати розміри зображень і блоків заздалегідь"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A page takes 8 seconds to open. What is your plan?",
+        "What are LCP, INP and CLS and how do you improve them?"
+      ],
+      "keyPoints": [
+        "Compare real users with a lab test",
+        "Go through the layers: server, network, size of JavaScript, rendering",
+        "LCP: the main image earlier and lighter, a fast first answer",
+        "INP: split long tasks, do less per click",
+        "CLS: set the size of images and blocks in advance"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["ES-модули и CommonJS: в чём разница и откуда проблемы совместимости?"],
+      "keyPoints": [
+        "ESM: импорты известны до выполнения, поэтому работает tree shaking",
+        "CommonJS: require выполняется в момент вызова",
+        "ESM экспортирует живую связь, CommonJS значение на момент вызова",
+        "Циклические зависимости ведут себя по-разному",
+        "Поле exports в package.json задаёт, что доступно снаружи"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["ES-модулі та CommonJS: у чому різниця і звідки проблеми сумісності?"],
+      "keyPoints": [
+        "ESM: імпорти відомі до виконання, тому працює tree shaking",
+        "CommonJS: require виконується в момент виклику",
+        "ESM експортує живий зв'язок, CommonJS значення на момент виклику",
+        "Циклічні залежності поводяться по-різному",
+        "Поле exports у package.json задає, що доступне ззовні"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["ES modules and CommonJS: what is the difference and why do they clash?"],
+      "keyPoints": [
+        "ESM: imports are known before execution, so tree shaking works",
+        "CommonJS: require runs at the moment of the call",
+        "ESM exports a live binding, CommonJS a value at that moment",
+        "Circular dependencies behave differently",
+        "The exports field in package.json sets what is visible outside"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Когда использовать unknown, any и never?",
+        "Как проверить исчерпывающий switch по union?"
+      ],
+      "keyPoints": [
+        "any отключает проверку и расползается по коду",
+        "unknown требует сузить тип перед использованием",
+        "never: значение невозможно",
+        "Присвоить остаток переменной типа never: новый вариант даст ошибку компиляции",
+        "Данные снаружи приходят как unknown и проверяются схемой"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Коли використовувати unknown, any і never?",
+        "Як перевірити вичерпний switch за union?"
+      ],
+      "keyPoints": [
+        "any вимикає перевірку й розповзається по коду",
+        "unknown вимагає звузити тип перед використанням",
+        "never: значення неможливе",
+        "Присвоїти залишок змінній типу never: новий варіант дасть помилку компіляції",
+        "Дані ззовні приходять як unknown і перевіряються схемою"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "When do you use unknown, any and never?",
+        "How do you check that a switch over a union is exhaustive?"
+      ],
+      "keyPoints": [
+        "any turns checking off and spreads through the code",
+        "unknown forces you to narrow the type first",
+        "never: the value is impossible",
+        "Assign the rest to a never variable: a new variant becomes a compile error",
+        "Outside data arrives as unknown and is checked by a schema"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Что такое discriminated union и как он убирает невозможные состояния?"],
+      "keyPoints": [
+        "Общее поле с литеральным значением, например status",
+        "TypeScript сужает тип по этому полю",
+        "Данные есть только в success, ошибка только в error",
+        "Лучше, чем набор isLoading, error и data с противоречиями",
+        "Удобен для ответов API, событий и действий"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Що таке discriminated union і як він прибирає неможливі стани?"],
+      "keyPoints": [
+        "Спільне поле з літеральним значенням, наприклад status",
+        "TypeScript звужує тип за цим полем",
+        "Дані є лише в success, помилка лише в error",
+        "Краще, ніж набір isLoading, error і data із суперечностями",
+        "Зручний для відповідей API, подій і дій"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["What is a discriminated union and how does it remove impossible states?"],
+      "keyPoints": [
+        "A shared field with a literal value, for example status",
+        "TypeScript narrows the type by this field",
+        "Data exists only in success, an error only in error",
+        "Better than isLoading, error and data that can contradict each other",
+        "Good for API answers, events and actions"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Объясни условные типы и infer на примере ReturnType.",
+        "Почему условный тип распределяется по union?"
+      ],
+      "keyPoints": [
+        "T extends U ? X : Y выбирает тип при проверке",
+        "infer даёт имя части типа: T extends (...args: any[]) => infer R",
+        "Голый параметр типа проверяется для каждого варианта union отдельно",
+        "[T] extends [U] отключает распределение",
+        "Сложные типы замедляют проверку и чтение, держать меру"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Поясни умовні типи та infer на прикладі ReturnType.",
+        "Чому умовний тип розподіляється по union?"
+      ],
+      "keyPoints": [
+        "T extends U ? X : Y обирає тип під час перевірки",
+        "infer дає ім'я частині типу: T extends (...args: any[]) => infer R",
+        "Голий параметр типу перевіряється для кожного варіанта union окремо",
+        "[T] extends [U] вимикає розподіл",
+        "Складні типи сповільнюють перевірку й читання, тримати міру"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Explain conditional types and infer with ReturnType.",
+        "Why does a conditional type distribute over a union?"
+      ],
+      "keyPoints": [
+        "T extends U ? X : Y picks a type during checking",
+        "infer names a part of a type: T extends (...args: any[]) => infer R",
+        "A bare type parameter is checked for each union member separately",
+        "[T] extends [U] turns distribution off",
+        "Complex types slow down checking and reading, so keep it reasonable"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Типы TypeScript исчезают при сборке. Как защититься от неверных данных на входе?"
+      ],
+      "keyPoints": [
+        "Приведение as ничего не проверяет",
+        "Схема на границе: Zod или аналог, тип выводится из неё",
+        "Проверять ответы API, формы, переменные окружения, сообщения очереди",
+        "Внутри границы типам можно верить",
+        "Типы из OpenAPI помогают, но проверку при работе не заменяют"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Типи TypeScript зникають під час збирання. Як захиститися від хибних даних на вході?"
+      ],
+      "keyPoints": [
+        "Приведення as нічого не перевіряє",
+        "Схема на межі: Zod або аналог, тип виводиться з неї",
+        "Перевіряти відповіді API, форми, змінні оточення, повідомлення черги",
+        "Усередині межі типам можна вірити",
+        "Типи з OpenAPI допомагають, але перевірку під час роботи не замінюють"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "TypeScript types vanish in the build. How do you protect from wrong input data?"
+      ],
+      "keyPoints": [
+        "An as cast checks nothing",
+        "A schema at the border: Zod or similar, the type is inferred from it",
+        "Check API answers, forms, environment variables, queue messages",
+        "Inside the border you can trust the types",
+        "Types from OpenAPI help but do not replace the runtime check"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как перевести большой проект с JavaScript на TypeScript?"],
+      "keyPoints": [
+        "allowJs и постепенный перевод файл за файлом",
+        "Начать с общих модулей и типов данных",
+        "Строгость включать по одному флагу",
+        "Временные any помечать и считать их число",
+        "Не переписывать логику одновременно с типами"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як перевести великий проєкт із JavaScript на TypeScript?"],
+      "keyPoints": [
+        "allowJs і поступовий переклад файл за файлом",
+        "Почати зі спільних модулів і типів даних",
+        "Суворість вмикати по одному прапорцю",
+        "Тимчасові any позначати й рахувати їхню кількість",
+        "Не переписувати логіку одночасно з типами"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you move a large project from JavaScript to TypeScript?"],
+      "keyPoints": [
+        "allowJs and a gradual move, file by file",
+        "Start with shared modules and data types",
+        "Turn strictness on one flag at a time",
+        "Mark temporary any and count them",
+        "Do not rewrite logic together with types"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое структурная типизация и какие ошибки она пропускает?",
+        "Как не перепутать UserId и OrderId?"
+      ],
+      "keyPoints": [
+        "Совместимость определяется формой, а не именем",
+        "Два типа из одной строки взаимозаменяемы",
+        "Branded type добавляет метку, которой нет при выполнении",
+        "Лишние поля проверяются только у литерала объекта",
+        "satisfies проверяет форму и сохраняет точный тип"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Що таке структурна типізація і які помилки вона пропускає?",
+        "Як не переплутати UserId і OrderId?"
+      ],
+      "keyPoints": [
+        "Сумісність визначається формою, а не ім'ям",
+        "Два типи з одного рядка взаємозамінні",
+        "Branded type додає мітку, якої немає під час виконання",
+        "Зайві поля перевіряються лише в літерала об'єкта",
+        "satisfies перевіряє форму і зберігає точний тип"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is structural typing and which mistakes does it miss?",
+        "How do you not mix up UserId and OrderId?"
+      ],
+      "keyPoints": [
+        "Compatibility depends on the shape, not on the name",
+        "Two types made of a string can replace each other",
+        "A branded type adds a mark that does not exist at runtime",
+        "Extra fields are checked only on an object literal",
+        "satisfies checks the shape and keeps the exact type"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что заставляет компонент React рендериться и как убрать лишние рендеры?",
+        "Когда memo, useMemo и useCallback вредят?"
+      ],
+      "keyPoints": [
+        "Рендер вызывают своё состояние, родитель и контекст",
+        "Рендер ещё не означает изменение DOM",
+        "Сначала опустить состояние ниже или передать children",
+        "Мемоизация стоит памяти и ломается от нового объекта в props",
+        "Сначала измерить в Profiler; React Compiler делает многое сам"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Що змушує компонент React рендеритися і як прибрати зайві рендери?",
+        "Коли memo, useMemo і useCallback шкодять?"
+      ],
+      "keyPoints": [
+        "Рендер викликають власний стан, батько й контекст",
+        "Рендер ще не означає зміну DOM",
+        "Спочатку опустити стан нижче або передати children",
+        "Мемоізація коштує пам'яті й ламається від нового об'єкта в props",
+        "Спочатку виміряти в Profiler; React Compiler робить багато сам"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What makes a React component render and how do you remove extra renders?",
+        "When do memo, useMemo and useCallback do harm?"
+      ],
+      "keyPoints": [
+        "Its own state, its parent and context cause a render",
+        "A render does not yet mean a change of the DOM",
+        "First move state down or pass children",
+        "Memoisation costs memory and breaks on a new object in props",
+        "Measure in the Profiler first; React Compiler does much of it itself"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Когда useEffect не нужен?", "Какие ошибки чаще всего делают с useEffect?"],
+      "keyPoints": [
+        "Вычислить из props и state можно прямо при рендере",
+        "Реакцию на клик писать в обработчике",
+        "Эффект нужен для связи с внешней системой",
+        "Возвращать очистку: подписки, таймеры, запросы",
+        "Скрытая зависимость даёт старое значение, правило линтера не отключать"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Коли useEffect не потрібен?",
+        "Яких помилок найчастіше припускаються з useEffect?"
+      ],
+      "keyPoints": [
+        "Обчислити з props і state можна прямо під час рендеру",
+        "Реакцію на клік писати в обробнику",
+        "Ефект потрібен для зв'язку із зовнішньою системою",
+        "Повертати очищення: підписки, таймери, запити",
+        "Прихована залежність дає старе значення, правило лінтера не вимикати"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "When do you not need useEffect?",
+        "What are the most common useEffect mistakes?"
+      ],
+      "keyPoints": [
+        "Values from props and state can be computed during render",
+        "React to a click in its handler",
+        "An effect is for connecting to an external system",
+        "Return a cleanup: subscriptions, timers, requests",
+        "A hidden dependency gives a stale value, so keep the lint rule on"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как выбирать, где хранить состояние в большом приложении?",
+        "Нужен ли Redux, если есть TanStack Query?"
+      ],
+      "keyPoints": [
+        "Данные сервера это кэш: TanStack Query или аналог",
+        "Фильтры и вкладки в адресе страницы",
+        "Локальное состояние рядом с местом использования",
+        "Глобальное хранилище только для общего состояния интерфейса",
+        "Контекст рендерит всех читателей при каждом изменении"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як обирати, де зберігати стан у великому застосунку?",
+        "Чи потрібен Redux, якщо є TanStack Query?"
+      ],
+      "keyPoints": [
+        "Дані сервера це кеш: TanStack Query або аналог",
+        "Фільтри й вкладки в адресі сторінки",
+        "Локальний стан поруч із місцем використання",
+        "Глобальне сховище лише для спільного стану інтерфейсу",
+        "Контекст рендерить усіх читачів при кожній зміні"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you decide where state lives in a large app?",
+        "Do you need Redux when you have TanStack Query?"
+      ],
+      "keyPoints": [
+        "Server data is a cache: TanStack Query or similar",
+        "Filters and tabs belong in the address",
+        "Local state stays next to where it is used",
+        "A global store only for shared interface state",
+        "Context renders every reader on each change"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Чем серверные компоненты React отличаются от SSR?", "Что значит 'use client'?"],
+      "keyPoints": [
+        "SSR отдаёт HTML, но код компонента всё равно идёт в браузер",
+        "Серверный компонент выполняется только на сервере, его кода в браузере нет",
+        "'use client' это граница: всё, что оттуда импортировано, попадёт в браузер",
+        "Через границу проходят только сериализуемые данные",
+        "Состояние и обработчики только в клиентских"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Чим серверні компоненти React відрізняються від SSR?",
+        "Що означає 'use client'?"
+      ],
+      "keyPoints": [
+        "SSR віддає HTML, але код компонента все одно йде в браузер",
+        "Серверний компонент виконується лише на сервері, його коду в браузері немає",
+        "'use client' це межа: усе, що звідти імпортовано, потрапить у браузер",
+        "Через межу проходять лише серіалізовані дані",
+        "Стан і обробники лише в клієнтських"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do React server components differ from SSR?",
+        "What does 'use client' mean?"
+      ],
+      "keyPoints": [
+        "SSR sends HTML, but the component code still goes to the browser",
+        "A server component runs only on the server and its code never reaches the browser",
+        "'use client' is a border: everything imported from there goes to the browser",
+        "Only serialisable data crosses the border",
+        "State and handlers live only in client components"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "SSR, SSG, ISR или CSR: как выбрать для страницы?",
+        "Откуда берётся ошибка гидратации?"
+      ],
+      "keyPoints": [
+        "SSG: одинаково для всех и редко меняется",
+        "ISR: статика, которая обновляется по времени или событию",
+        "SSR: личные или свежие данные, важны поисковики",
+        "CSR: закрытый кабинет",
+        "Гидратация ломается, когда сервер и браузер рисуют разное: дата, случайное число, window"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "SSR, SSG, ISR чи CSR: як обрати для сторінки?",
+        "Звідки береться помилка гідратації?"
+      ],
+      "keyPoints": [
+        "SSG: однаково для всіх і рідко змінюється",
+        "ISR: статика, яка оновлюється за часом або подією",
+        "SSR: особисті або свіжі дані, важливі пошуковики",
+        "CSR: закритий кабінет",
+        "Гідратація ламається, коли сервер і браузер малюють різне: дата, випадкове число, window"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "SSR, SSG, ISR or CSR: how do you choose for a page?",
+        "Where does a hydration error come from?"
+      ],
+      "keyPoints": [
+        "SSG: the same for everyone and rarely changes",
+        "ISR: static pages refreshed by time or by event",
+        "SSR: personal or fresh data, search engines matter",
+        "CSR: a private dashboard",
+        "Hydration breaks when server and browser draw different things: a date, a random number, window"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работают ключи в списках и почему индекс опасен?",
+        "Как сбросить состояние компонента через key?"
+      ],
+      "keyPoints": [
+        "Ключ связывает элемент с его состоянием между рендерами",
+        "При вставке в начало индекс отдаёт состояние чужой строке",
+        "Нужен постоянный идентификатор из данных",
+        "Новый key создаёт компонент заново",
+        "Случайный key при каждом рендере уничтожает состояние"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як працюють ключі у списках і чому індекс небезпечний?",
+        "Як скинути стан компонента через key?"
+      ],
+      "keyPoints": [
+        "Ключ пов'язує елемент із його станом між рендерами",
+        "При вставці на початок індекс віддає стан чужому рядку",
+        "Потрібен постійний ідентифікатор із даних",
+        "Новий key створює компонент заново",
+        "Випадковий key при кожному рендері знищує стан"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do list keys work and why is an index dangerous?",
+        "How do you reset component state with a key?"
+      ],
+      "keyPoints": [
+        "A key ties an element to its state between renders",
+        "After an insert at the start an index gives the state to another row",
+        "Use a stable identifier from the data",
+        "A new key creates the component again",
+        "A random key on every render destroys the state"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Что дают useTransition и useDeferredValue?"],
+      "keyPoints": [
+        "Отмечают обновление как несрочное",
+        "Ввод остаётся быстрым, пока считается тяжёлый список",
+        "Несрочный рендер можно прервать и начать заново",
+        "Число вычислений они не уменьшают, для этого виртуализация и memo",
+        "isPending показывает, что экран обновляется"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Що дають useTransition і useDeferredValue?"],
+      "keyPoints": [
+        "Позначають оновлення як нетермінове",
+        "Введення лишається швидким, поки рахується важкий список",
+        "Нетерміновий рендер можна перервати й почати заново",
+        "Кількість обчислень вони не зменшують, для цього віртуалізація і memo",
+        "isPending показує, що екран оновлюється"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["What do useTransition and useDeferredValue give you?"],
+      "keyPoints": [
+        "They mark an update as not urgent",
+        "Typing stays fast while a heavy list is computed",
+        "A non-urgent render can be interrupted and started again",
+        "They do not reduce the work; virtualisation and memo do",
+        "isPending shows that the screen is updating"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как тестировать React-приложение, чтобы тесты не мешали менять код?"],
+      "keyPoints": [
+        "Проверять поведение, как его видит пользователь: роль, подпись, текст",
+        "Не проверять внутреннее состояние и вызовы",
+        "Сеть подменять на границе, например MSW",
+        "Немного e2e на главные пути, больше тестов компонентов",
+        "Нестабильный тест чинить или удалять, а не перезапускать"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як тестувати React-застосунок, щоб тести не заважали змінювати код?"],
+      "keyPoints": [
+        "Перевіряти поведінку, як її бачить користувач: роль, підпис, текст",
+        "Не перевіряти внутрішній стан і виклики",
+        "Мережу підміняти на межі, наприклад MSW",
+        "Небагато e2e на головні шляхи, більше тестів компонентів",
+        "Нестабільний тест лагодити або видаляти, а не перезапускати"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you test a React app so that tests do not block changes?"],
+      "keyPoints": [
+        "Test behaviour as the user sees it: role, label, text",
+        "Do not test inner state and calls",
+        "Replace the network at the border, for example with MSW",
+        "A few e2e tests for the main paths, more component tests",
+        "Fix or delete a flaky test instead of running it again"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как устроен цикл событий Node.js и что его блокирует?",
+        "Почему один тяжёлый запрос замедляет всех пользователей?"
+      ],
+      "keyPoints": [
+        "JavaScript выполняется в одном потоке",
+        "Фазы: таймеры, poll, check; между колбэками очереди nextTick и промисов",
+        "Файлы, DNS lookup и часть crypto идут в пул потоков libuv, по умолчанию 4",
+        "Блокируют: большой JSON, синхронные вызовы, сложные регулярные выражения",
+        "Измерять задержку цикла, тяжёлое выносить в worker_threads или очередь"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як влаштований цикл подій Node.js і що його блокує?",
+        "Чому один важкий запит сповільнює всіх користувачів?"
+      ],
+      "keyPoints": [
+        "JavaScript виконується в одному потоці",
+        "Фази: таймери, poll, check; між колбеками черги nextTick і промісів",
+        "Файли, DNS lookup і частина crypto йдуть у пул потоків libuv, за замовчуванням 4",
+        "Блокують: великий JSON, синхронні виклики, складні регулярні вирази",
+        "Вимірювати затримку циклу, важке виносити у worker_threads або чергу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does the Node.js event loop work and what blocks it?",
+        "Why does one heavy request slow down every user?"
+      ],
+      "keyPoints": [
+        "JavaScript runs in one thread",
+        "Phases: timers, poll, check; the nextTick and promise queues run between callbacks",
+        "Files, DNS lookup and some crypto use the libuv thread pool, 4 by default",
+        "Blockers: big JSON, synchronous calls, complex regular expressions",
+        "Measure loop delay, move heavy work to worker_threads or a queue"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Чем отличаются cluster, worker_threads и child_process?"],
+      "keyPoints": [
+        "cluster: несколько процессов делят один порт",
+        "worker_threads: потоки внутри процесса, для вычислений",
+        "child_process: запуск другой программы",
+        "Память у процессов раздельная, потоки могут делить SharedArrayBuffer",
+        "В Kubernetes чаще запускают больше контейнеров вместо cluster"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Чим відрізняються cluster, worker_threads і child_process?"],
+      "keyPoints": [
+        "cluster: кілька процесів ділять один порт",
+        "worker_threads: потоки всередині процесу, для обчислень",
+        "child_process: запуск іншої програми",
+        "Пам'ять у процесів окрема, потоки можуть ділити SharedArrayBuffer",
+        "У Kubernetes частіше запускають більше контейнерів замість cluster"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do cluster, worker_threads and child_process differ?"],
+      "keyPoints": [
+        "cluster: several processes share one port",
+        "worker_threads: threads inside a process, for computation",
+        "child_process: runs another program",
+        "Processes have separate memory, threads can share a SharedArrayBuffer",
+        "In Kubernetes people usually run more containers instead of cluster"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое backpressure в потоках Node.js?",
+        "Почему при отдаче большого файла растёт память?"
+      ],
+      "keyPoints": [
+        "Источник быстрее получателя, данные копятся в буфере",
+        "write() возвращает false: ждать события drain",
+        "pipeline() сам управляет скоростью и закрывает потоки при ошибке",
+        "pipe() ошибки не передаёт",
+        "highWaterMark это порог, а не жёсткий предел"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Що таке backpressure у потоках Node.js?",
+        "Чому під час віддавання великого файлу росте пам'ять?"
+      ],
+      "keyPoints": [
+        "Джерело швидше за отримувача, дані накопичуються в буфері",
+        "write() повертає false: чекати події drain",
+        "pipeline() сам керує швидкістю і закриває потоки при помилці",
+        "pipe() помилки не передає",
+        "highWaterMark це поріг, а не жорстка межа"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is backpressure in Node.js streams?",
+        "Why does memory grow while you serve a large file?"
+      ],
+      "keyPoints": [
+        "The source is faster than the receiver and data piles up in a buffer",
+        "write() returns false: wait for the drain event",
+        "pipeline() controls the speed and closes streams on an error",
+        "pipe() does not pass errors on",
+        "highWaterMark is a threshold, not a hard limit"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как правильно завершить процесс Node.js при деплое?",
+        "Что должно произойти после SIGTERM?"
+      ],
+      "keyPoints": [
+        "Перестать принимать новые запросы, ответить «не готов» на проверку",
+        "Дать закончить текущим запросам, но с пределом по времени",
+        "Остановить обработчики очередей и вернуть незаконченные задачи",
+        "Закрыть базу и Redis, потом выйти",
+        "Node должен быть первым процессом контейнера или получать сигнал от него"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як правильно завершити процес Node.js під час деплою?",
+        "Що має статися після SIGTERM?"
+      ],
+      "keyPoints": [
+        "Перестати приймати нові запити, відповісти «не готовий» на перевірку",
+        "Дати закінчити поточним запитам, але з межею в часі",
+        "Зупинити обробники черг і повернути незавершені задачі",
+        "Закрити базу й Redis, потім вийти",
+        "Node має бути першим процесом контейнера або отримувати сигнал від нього"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you stop a Node.js process correctly during a deploy?",
+        "What must happen after SIGTERM?"
+      ],
+      "keyPoints": [
+        "Stop taking new requests and answer \"not ready\" to the probe",
+        "Let current requests finish, within a time limit",
+        "Stop queue workers and return unfinished jobs",
+        "Close the database and Redis, then exit",
+        "Node must be the first process in the container or receive the signal from it"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Память процесса Node.js растёт сутками. Как найти утечку?"],
+      "keyPoints": [
+        "Убедиться, что растёт heapUsed после сборки мусора, а не только RSS",
+        "Снять два снимка кучи под нагрузкой и сравнить",
+        "Частые причины: кэш без предела, забытые слушатели и таймеры, замыкания",
+        "Рост вне кучи: Buffer или нативный модуль",
+        "Временно: предел памяти и перезапуск, но причину всё равно найти"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Пам'ять процесу Node.js росте добами. Як знайти витік?"],
+      "keyPoints": [
+        "Переконатися, що росте heapUsed після збирання сміття, а не лише RSS",
+        "Зняти два знімки купи під навантаженням і порівняти",
+        "Часті причини: кеш без межі, забуті слухачі й таймери, замикання",
+        "Зростання поза купою: Buffer або нативний модуль",
+        "Тимчасово: межа пам'яті й перезапуск, але причину все одно знайти"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["A Node.js process grows in memory for days. How do you find the leak?"],
+      "keyPoints": [
+        "Check that heapUsed grows after garbage collection, not only RSS",
+        "Take two heap snapshots under load and compare them",
+        "Common causes: an unlimited cache, forgotten listeners and timers, closures",
+        "Growth outside the heap: Buffer or a native module",
+        "For now set a memory limit and restart, but still find the cause"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как организовать обработку ошибок в сервисе на Node.js?",
+        "Что делать при uncaughtException?"
+      ],
+      "keyPoints": [
+        "Отличать ожидаемые ошибки от ошибок программы",
+        "Один общий обработчик превращает ошибки в ответы единого вида",
+        "Клиенту код и номер запроса, подробности только в журнал",
+        "После uncaughtException состояние неизвестно: записать и завершить процесс",
+        "Каждый промис ждут или явно обрабатывают"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як організувати обробку помилок у сервісі на Node.js?",
+        "Що робити при uncaughtException?"
+      ],
+      "keyPoints": [
+        "Відрізняти очікувані помилки від помилок програми",
+        "Один спільний обробник перетворює помилки на відповіді єдиного вигляду",
+        "Клієнту код і номер запиту, подробиці лише в журнал",
+        "Після uncaughtException стан невідомий: записати й завершити процес",
+        "Кожен проміс чекають або явно обробляють"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you organise error handling in a Node.js service?",
+        "What do you do on uncaughtException?"
+      ],
+      "keyPoints": [
+        "Separate expected errors from programming errors",
+        "One shared handler turns errors into answers of one shape",
+        "The client gets a code and a request number, details go only to the log",
+        "After uncaughtException the state is unknown: log and exit",
+        "Await or explicitly handle every promise"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работает внедрение зависимостей в NestJS и что такое области видимости провайдеров?"
+      ],
+      "keyPoints": [
+        "Контейнер создаёт классы и передаёт зависимости в конструктор",
+        "По умолчанию один экземпляр на приложение",
+        "Request scope создаёт новый на каждый запрос и делает такими же всех, кто от него зависит",
+        "Для интерфейса нужен токен: в JavaScript интерфейсов нет",
+        "В тестах провайдер легко подменить"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як працює впровадження залежностей у NestJS і що таке області видимості провайдерів?"
+      ],
+      "keyPoints": [
+        "Контейнер створює класи й передає залежності в конструктор",
+        "За замовчуванням один екземпляр на застосунок",
+        "Request scope створює новий на кожен запит і робить такими самими всіх, хто від нього залежить",
+        "Для інтерфейсу потрібен токен: у JavaScript інтерфейсів немає",
+        "У тестах провайдер легко підмінити"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How does dependency injection work in NestJS and what are provider scopes?"],
+      "keyPoints": [
+        "The container creates classes and passes dependencies to the constructor",
+        "By default there is one instance per application",
+        "Request scope makes a new one per request and spreads to everything that depends on it",
+        "An interface needs a token, because JavaScript has no interfaces",
+        "In tests a provider is easy to replace"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как надёжно выполнять фоновые задачи в Node.js?",
+        "Почему setTimeout в веб-сервере не годится для важных задач?"
+      ],
+      "keyPoints": [
+        "Задача в памяти пропадёт при перезапуске",
+        "Очередь в Redis или базе: BullMQ, pg-boss",
+        "Повторы с паузой, предел попыток, список упавших",
+        "Задача идемпотентна, потому что может выполниться дважды",
+        "Отдельный процесс, чтобы не мешать запросам"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як надійно виконувати фонові задачі в Node.js?",
+        "Чому setTimeout у вебсервері не годиться для важливих задач?"
+      ],
+      "keyPoints": [
+        "Задача в пам'яті зникне після перезапуску",
+        "Черга в Redis або базі: BullMQ, pg-boss",
+        "Повтори з паузою, межа спроб, список тих, що впали",
+        "Задача ідемпотентна, бо може виконатися двічі",
+        "Окремий процес, щоб не заважати запитам"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you run background jobs reliably in Node.js?",
+        "Why is setTimeout in a web server not enough for important jobs?"
+      ],
+      "keyPoints": [
+        "A job in memory is lost on a restart",
+        "A queue in Redis or the database: BullMQ, pg-boss",
+        "Retries with a pause, a limit of attempts, a list of failures",
+        "A job is idempotent, because it can run twice",
+        "A separate process, so that requests are not disturbed"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Запрос в проде стал медленным. Как будешь искать причину?",
+        "Как читать EXPLAIN ANALYZE?"
+      ],
+      "keyPoints": [
+        "Найти запрос: pg_stat_statements или журнал медленных запросов",
+        "EXPLAIN (ANALYZE, BUFFERS) на похожих данных",
+        "Сравнить ожидаемое и реальное число строк: большая разница означает старую статистику",
+        "Искать лишний Seq Scan, сортировку на диске, вложенный цикл по многим строкам",
+        "Проверить, что изменилось: объём, план, блокировки, релиз"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Запит у проді став повільним. Як шукатимеш причину?",
+        "Як читати EXPLAIN ANALYZE?"
+      ],
+      "keyPoints": [
+        "Знайти запит: pg_stat_statements або журнал повільних запитів",
+        "EXPLAIN (ANALYZE, BUFFERS) на схожих даних",
+        "Порівняти очікувану й реальну кількість рядків: велика різниця означає стару статистику",
+        "Шукати зайвий Seq Scan, сортування на диску, вкладений цикл по багатьох рядках",
+        "Перевірити, що змінилося: обсяг, план, блокування, реліз"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A query became slow in production. How do you find the cause?",
+        "How do you read EXPLAIN ANALYZE?"
+      ],
+      "keyPoints": [
+        "Find the query: pg_stat_statements or the slow query log",
+        "EXPLAIN (ANALYZE, BUFFERS) on similar data",
+        "Compare expected and actual rows: a big gap means old statistics",
+        "Look for a needless Seq Scan, a sort on disk, a nested loop over many rows",
+        "Check what changed: volume, plan, locks, a release"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Когда индекс не поможет или не будет использован?",
+        "Почему в составном индексе важен порядок столбцов?"
+      ],
+      "keyPoints": [
+        "Условие выбирает большую часть таблицы",
+        "К столбцу применена функция или преобразование типа",
+        "LIKE с процентом в начале не использует B-дерево",
+        "Составной индекс работает с первого столбца: сначала равенство, потом диапазон",
+        "Каждый индекс замедляет запись и занимает место"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Коли індекс не допоможе або не буде використаний?",
+        "Чому в складеному індексі важливий порядок стовпців?"
+      ],
+      "keyPoints": [
+        "Умова обирає більшу частину таблиці",
+        "До стовпця застосовано функцію або перетворення типу",
+        "LIKE з відсотком на початку не використовує B-дерево",
+        "Складений індекс працює з першого стовпця: спочатку рівність, потім діапазон",
+        "Кожен індекс сповільнює запис і займає місце"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "When will an index not help or not be used?",
+        "Why does column order matter in a composite index?"
+      ],
+      "keyPoints": [
+        "The condition selects most of the table",
+        "A function or a type cast is applied to the column",
+        "LIKE with a leading percent sign does not use a B-tree",
+        "A composite index works from its first column: equality first, then a range",
+        "Every index slows writes and takes space"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем различаются уровни изоляции транзакций и какие аномалии они допускают?",
+        "Что произойдёт в PostgreSQL на Read Committed и на Serializable?"
+      ],
+      "keyPoints": [
+        "Read Committed: каждый запрос видит свежий снимок, возможно неповторяемое чтение",
+        "Repeatable Read: один снимок на транзакцию, в PostgreSQL без фантомов, но возможен write skew",
+        "Serializable: результат как при последовательном выполнении",
+        "При конфликте транзакция падает, её нужно повторить целиком",
+        "Чем строже уровень, тем больше повторов или ожидания"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Чим різняться рівні ізоляції транзакцій і які аномалії вони допускають?",
+        "Що станеться в PostgreSQL на Read Committed і на Serializable?"
+      ],
+      "keyPoints": [
+        "Read Committed: кожен запит бачить свіжий знімок, можливе неповторюване читання",
+        "Repeatable Read: один знімок на транзакцію, у PostgreSQL без фантомів, але можливий write skew",
+        "Serializable: результат як за послідовного виконання",
+        "При конфлікті транзакція падає, її треба повторити цілком",
+        "Що суворіший рівень, то більше повторів або очікування"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do transaction isolation levels differ and which anomalies do they allow?",
+        "What happens in PostgreSQL on Read Committed and on Serializable?"
+      ],
+      "keyPoints": [
+        "Read Committed: each statement sees a fresh snapshot, non-repeatable reads are possible",
+        "Repeatable Read: one snapshot per transaction; in PostgreSQL no phantoms, but write skew is possible",
+        "Serializable: the result equals some serial order",
+        "On a conflict the transaction fails and must be retried as a whole",
+        "The stricter the level, the more retries or waiting"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Оптимистичная и пессимистичная блокировка: когда какая?",
+        "Двое одновременно правят одну запись. Как не потерять изменения?"
+      ],
+      "keyPoints": [
+        "Оптимистичная: столбец версии и проверка при UPDATE, хороша при редких конфликтах",
+        "Пессимистичная: SELECT … FOR UPDATE, хороша при частых конфликтах",
+        "Держать блокировку как можно меньше, без внешних вызовов внутри",
+        "Блокировать строки в одном порядке, иначе deadlock",
+        "SKIP LOCKED удобен для очереди задач в таблице"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Оптимістичне та песимістичне блокування: коли яке?",
+        "Двоє одночасно правлять один запис. Як не втратити зміни?"
+      ],
+      "keyPoints": [
+        "Оптимістичне: стовпець версії й перевірка під час UPDATE, добре за рідкісних конфліктів",
+        "Песимістичне: SELECT … FOR UPDATE, добре за частих конфліктів",
+        "Тримати блокування якомога менше, без зовнішніх викликів усередині",
+        "Блокувати рядки в одному порядку, інакше deadlock",
+        "SKIP LOCKED зручний для черги задач у таблиці"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Optimistic or pessimistic locking: when do you use each?",
+        "Two people edit one record at once. How do you not lose changes?"
+      ],
+      "keyPoints": [
+        "Optimistic: a version column checked in the UPDATE, good when conflicts are rare",
+        "Pessimistic: SELECT … FOR UPDATE, good when conflicts are frequent",
+        "Hold a lock as briefly as possible, with no external calls inside",
+        "Lock rows in one order, otherwise you get a deadlock",
+        "SKIP LOCKED suits a job queue in a table"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как работает MVCC в PostgreSQL и зачем нужен VACUUM?"],
+      "keyPoints": [
+        "UPDATE создаёт новую версию строки, старая остаётся",
+        "Читатели не блокируют писателей",
+        "VACUUM освобождает место мёртвых версий для новых строк",
+        "Долгая транзакция мешает очистке, таблица раздувается",
+        "VACUUM защищает и от переполнения счётчика транзакций"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як працює MVCC у PostgreSQL і навіщо потрібен VACUUM?"],
+      "keyPoints": [
+        "UPDATE створює нову версію рядка, стара лишається",
+        "Читачі не блокують тих, хто пише",
+        "VACUUM звільняє місце мертвих версій для нових рядків",
+        "Довга транзакція заважає очищенню, таблиця роздувається",
+        "VACUUM захищає і від переповнення лічильника транзакцій"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How does MVCC work in PostgreSQL and why is VACUUM needed?"],
+      "keyPoints": [
+        "UPDATE creates a new row version, the old one stays",
+        "Readers do not block writers",
+        "VACUUM frees the space of dead versions for new rows",
+        "A long transaction stops the cleanup and the table bloats",
+        "VACUUM also protects against transaction id wraparound"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как изменить схему большой таблицы без простоя?",
+        "Что такое expand and contract?"
+      ],
+      "keyPoints": [
+        "Сначала добавить новое, потом перенести, в конце удалить старое",
+        "Старый и новый код должны работать с одной схемой",
+        "Индекс создавать через CREATE INDEX CONCURRENTLY",
+        "Данные переносить небольшими порциями",
+        "lock_timeout, чтобы миграция не остановила всю очередь запросов"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як змінити схему великої таблиці без простою?", "Що таке expand and contract?"],
+      "keyPoints": [
+        "Спочатку додати нове, потім перенести, наприкінці видалити старе",
+        "Старий і новий код мають працювати з однією схемою",
+        "Індекс створювати через CREATE INDEX CONCURRENTLY",
+        "Дані переносити невеликими порціями",
+        "lock_timeout, щоб міграція не зупинила всю чергу запитів"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you change the schema of a large table without downtime?",
+        "What is expand and contract?"
+      ],
+      "keyPoints": [
+        "Add the new part first, then move the data, remove the old part last",
+        "Old and new code must both work with the schema",
+        "Create an index with CREATE INDEX CONCURRENTLY",
+        "Move data in small batches",
+        "Set lock_timeout, so the migration cannot stop all queries"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем отличаются репликация, партиционирование и шардинг?",
+        "Когда базе уже нужен шардинг?"
+      ],
+      "keyPoints": [
+        "Репликация: копии для отказа и чтения, на запись не помогает",
+        "Партиционирование: одна база, таблица разбита на части",
+        "Шардинг: данные на разных серверах, растёт и запись",
+        "Ключ шардинга должен быть в большинстве запросов и делить нагрузку ровно",
+        "Сначала индексы, кэш, реплики и сервер мощнее"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Чим відрізняються реплікація, партиціювання та шардинг?",
+        "Коли базі вже потрібен шардинг?"
+      ],
+      "keyPoints": [
+        "Реплікація: копії для відмови й читання, на запис не допомагає",
+        "Партиціювання: одна база, таблиця розбита на частини",
+        "Шардинг: дані на різних серверах, зростає і запис",
+        "Ключ шардингу має бути в більшості запитів і ділити навантаження рівно",
+        "Спочатку індекси, кеш, репліки й потужніший сервер"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do replication, partitioning and sharding differ?",
+        "When does a database need sharding?"
+      ],
+      "keyPoints": [
+        "Replication: copies for failover and reads, no help for writes",
+        "Partitioning: one database, a table split into parts",
+        "Sharding: data on different servers, writes scale too",
+        "The shard key must be in most queries and spread load evenly",
+        "First try indexes, a cache, replicas and a bigger server"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Пользователь сохранил данные и сразу видит старые. База с репликами. Почему и что делать?"
+      ],
+      "keyPoints": [
+        "Реплика отстаёт от основного сервера",
+        "После записи читать этого пользователя с основного сервера",
+        "Или ждать, пока реплика дойдёт до нужной позиции журнала",
+        "Критичные проверки всегда на основном сервере",
+        "Следить за отставанием и исключать отставшую реплику"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Користувач зберіг дані й одразу бачить старі. База з репліками. Чому і що робити?"
+      ],
+      "keyPoints": [
+        "Репліка відстає від основного сервера",
+        "Після запису читати цього користувача з основного сервера",
+        "Або чекати, поки репліка дійде до потрібної позиції журналу",
+        "Критичні перевірки завжди на основному сервері",
+        "Стежити за відставанням і виключати репліку, що відстала"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A user saved data and sees the old version. The database has replicas. Why, and what do you do?"
+      ],
+      "keyPoints": [
+        "The replica lags behind the primary",
+        "After a write read this user's data from the primary",
+        "Or wait until the replica reaches the needed log position",
+        "Critical checks always use the primary",
+        "Watch the lag and take a late replica out"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Когда выбрать документную базу вместо реляционной?",
+        "PostgreSQL или MongoDB для нового проекта?"
+      ],
+      "keyPoints": [
+        "Реляционная по умолчанию: связи, ограничения, транзакции",
+        "Документная удобна, когда объект читают и пишут целиком",
+        "Схема есть всегда, вопрос лишь в том, кто её проверяет: база или код",
+        "JSONB в PostgreSQL часто закрывает потребность в гибких полях",
+        "Отчёты и связи многие-ко-многим в документной базе даются тяжело"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Коли обрати документну базу замість реляційної?",
+        "PostgreSQL чи MongoDB для нового проєкту?"
+      ],
+      "keyPoints": [
+        "Реляційна за замовчуванням: зв'язки, обмеження, транзакції",
+        "Документна зручна, коли об'єкт читають і пишуть цілком",
+        "Схема є завжди, питання лише в тому, хто її перевіряє: база чи код",
+        "JSONB у PostgreSQL часто закриває потребу в гнучких полях",
+        "Звіти та зв'язки багато-до-багатьох у документній базі даються важко"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "When do you choose a document database over a relational one?",
+        "PostgreSQL or MongoDB for a new project?"
+      ],
+      "keyPoints": [
+        "Relational by default: relations, constraints, transactions",
+        "A document store fits when an object is read and written as a whole",
+        "There is always a schema; the question is who checks it, the database or the code",
+        "JSONB in PostgreSQL often covers the need for flexible fields",
+        "Reports and many-to-many relations are hard in a document store"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Сколько соединений с базой должно быть у приложения?",
+        "Почему увеличение пула может замедлить систему?"
+      ],
+      "keyPoints": [
+        "Каждое соединение PostgreSQL это процесс и память",
+        "Полезная параллельность ограничена ядрами и диском",
+        "Общее число: размер пула умножить на число экземпляров",
+        "PgBouncer в режиме транзакций собирает много клиентов в малое число соединений",
+        "Ожидание соединения нужно измерять и ограничивать таймаутом"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Скільки з'єднань із базою має бути в застосунку?",
+        "Чому збільшення пулу може сповільнити систему?"
+      ],
+      "keyPoints": [
+        "Кожне з'єднання PostgreSQL це процес і пам'ять",
+        "Корисна паралельність обмежена ядрами й диском",
+        "Загальна кількість: розмір пулу помножити на кількість екземплярів",
+        "PgBouncer у режимі транзакцій збирає багато клієнтів у малу кількість з'єднань",
+        "Очікування з'єднання треба вимірювати й обмежувати таймаутом"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How many database connections should an application have?",
+        "Why can a larger pool slow the system down?"
+      ],
+      "keyPoints": [
+        "Each PostgreSQL connection is a process with memory",
+        "Useful parallelism is limited by cores and disk",
+        "The total is the pool size times the number of instances",
+        "PgBouncer in transaction mode folds many clients into few connections",
+        "Measure the wait for a connection and limit it with a timeout"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как менять публичный API, не ломая клиентов?", "Когда нужна новая версия API?"],
+      "keyPoints": [
+        "Добавлять необязательные поля можно, менять смысл и удалять нельзя",
+        "Клиент должен пропускать незнакомые поля",
+        "Новая версия только для несовместимого изменения",
+        "Объявить срок, измерять, кто ещё использует старое",
+        "Контрактные тесты ловят поломку до релиза"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як змінювати публічний API, не ламаючи клієнтів?",
+        "Коли потрібна нова версія API?"
+      ],
+      "keyPoints": [
+        "Додавати необов'язкові поля можна, змінювати зміст і видаляти не можна",
+        "Клієнт має пропускати незнайомі поля",
+        "Нова версія лише для несумісної зміни",
+        "Оголосити строк, вимірювати, хто ще використовує старе",
+        "Контрактні тести ловлять поломку до релізу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you change a public API without breaking clients?",
+        "When do you need a new API version?"
+      ],
+      "keyPoints": [
+        "You may add optional fields, but not change a meaning or remove one",
+        "A client must ignore unknown fields",
+        "A new version only for an incompatible change",
+        "Announce a date and measure who still uses the old one",
+        "Contract tests catch a break before the release"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["REST, GraphQL или gRPC: как выбрать?"],
+      "keyPoints": [
+        "REST: просто, кэшируется, подходит для публичного API",
+        "GraphQL: клиент сам выбирает поля, полезен при многих разных экранах",
+        "Цена GraphQL: N+1, сложность запросов, кэширование",
+        "gRPC: быстрый двоичный обмен между сервисами, строгий контракт",
+        "В браузере gRPC нужен прокси"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["REST, GraphQL чи gRPC: як обрати?"],
+      "keyPoints": [
+        "REST: просто, кешується, підходить для публічного API",
+        "GraphQL: клієнт сам обирає поля, корисний за багатьох різних екранів",
+        "Ціна GraphQL: N+1, складність запитів, кешування",
+        "gRPC: швидкий двійковий обмін між сервісами, суворий контракт",
+        "У браузері gRPC потрібен проксі"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["REST, GraphQL or gRPC: how do you choose?"],
+      "keyPoints": [
+        "REST: simple, cacheable, good for a public API",
+        "GraphQL: the client picks fields, useful with many different screens",
+        "The price of GraphQL: N+1, query complexity, caching",
+        "gRPC: fast binary calls between services, a strict contract",
+        "In a browser gRPC needs a proxy"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как сделать POST безопасным для повтора?",
+        "Что такое ключ идемпотентности и как его хранить?"
+      ],
+      "keyPoints": [
+        "Клиент создаёт ключ и повторяет запрос с тем же ключом",
+        "Сервер сохраняет ключ с результатом в одной транзакции с действием",
+        "Повтор получает сохранённый ответ",
+        "Тот же ключ с другим телом это ошибка",
+        "Уникальное ограничение защищает от двух одновременных запросов"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як зробити POST безпечним для повтору?",
+        "Що таке ключ ідемпотентності і як його зберігати?"
+      ],
+      "keyPoints": [
+        "Клієнт створює ключ і повторює запит із тим самим ключем",
+        "Сервер зберігає ключ із результатом в одній транзакції з дією",
+        "Повтор отримує збережену відповідь",
+        "Той самий ключ з іншим тілом це помилка",
+        "Унікальне обмеження захищає від двох одночасних запитів"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you make a POST safe to repeat?",
+        "What is an idempotency key and how do you store it?"
+      ],
+      "keyPoints": [
+        "The client creates a key and repeats the request with the same key",
+        "The server saves the key and the result in one transaction with the action",
+        "A repeat gets the stored answer",
+        "The same key with another body is an error",
+        "A unique constraint protects from two requests at once"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Почему постраничность через OFFSET плоха на больших данных?",
+        "Как устроена постраничность по курсору?"
+      ],
+      "keyPoints": [
+        "База читает и выбрасывает все пропущенные строки",
+        "При вставках строки повторяются или теряются",
+        "Курсор: условие «после последней строки» по индексу",
+        "Порядок должен быть однозначным: дата плюс идентификатор",
+        "Цена: нельзя прыгнуть на страницу 57"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Чому посторінковість через OFFSET погана на великих даних?",
+        "Як влаштована посторінковість за курсором?"
+      ],
+      "keyPoints": [
+        "База читає й викидає всі пропущені рядки",
+        "Під час вставок рядки повторюються або губляться",
+        "Курсор: умова «після останнього рядка» за індексом",
+        "Порядок має бути однозначним: дата плюс ідентифікатор",
+        "Ціна: не можна стрибнути на сторінку 57"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Why is OFFSET paging bad on large data?", "How does cursor paging work?"],
+      "keyPoints": [
+        "The database reads and throws away all skipped rows",
+        "New rows make items repeat or disappear",
+        "A cursor is a condition \"after the last row\" that uses an index",
+        "The order must be unique: date plus identifier",
+        "The price: you cannot jump to page 57"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["WebSocket, SSE или опрос: что выбрать для обновлений в реальном времени?"],
+      "keyPoints": [
+        "SSE: только от сервера, обычный HTTP, браузер сам переподключается",
+        "WebSocket: в обе стороны, своя логика переподключения",
+        "Опрос: просто и достаточно, если хватает обновления раз в минуту",
+        "Несколько серверов: общий канал, например Redis Pub/Sub",
+        "После обрыва досылать пропущенное по номеру"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["WebSocket, SSE чи опитування: що обрати для оновлень у реальному часі?"],
+      "keyPoints": [
+        "SSE: лише від сервера, звичайний HTTP, браузер сам перепідключається",
+        "WebSocket: в обидва боки, своя логіка перепідключення",
+        "Опитування: просто й достатньо, якщо вистачає оновлення раз на хвилину",
+        "Кілька серверів: спільний канал, наприклад Redis Pub/Sub",
+        "Після обриву досилати пропущене за номером"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["WebSocket, SSE or polling: which one for live updates?"],
+      "keyPoints": [
+        "SSE: server to client only, plain HTTP, the browser reconnects by itself",
+        "WebSocket: both directions, your own reconnect logic",
+        "Polling: simple and enough when once a minute will do",
+        "Several servers need a shared channel such as Redis Pub/Sub",
+        "After a break send what was missed, by number"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как управлять HTTP-кэшем статики и ответов API?",
+        "Как выпускать новую версию, чтобы у пользователей не осталось старого кода?"
+      ],
+      "keyPoints": [
+        "Файлы с хешем в имени: max-age на год и immutable",
+        "HTML: no-cache, то есть спрашивать каждый раз",
+        "ETag и ответ 304 экономят трафик",
+        "Личные данные: private или no-store, чтобы их не сохранил CDN",
+        "Старые файлы держать некоторое время после релиза"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як керувати HTTP-кешем статики й відповідей API?",
+        "Як випускати нову версію, щоб у користувачів не лишилося старого коду?"
+      ],
+      "keyPoints": [
+        "Файли з хешем у назві: max-age на рік та immutable",
+        "HTML: no-cache, тобто питати щоразу",
+        "ETag і відповідь 304 економлять трафік",
+        "Особисті дані: private або no-store, щоб їх не зберіг CDN",
+        "Старі файли тримати певний час після релізу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you control HTTP caching for static files and API answers?",
+        "How do you release so that users do not keep old code?"
+      ],
+      "keyPoints": [
+        "Files with a hash in the name: max-age of a year and immutable",
+        "HTML: no-cache, which means ask every time",
+        "ETag and a 304 answer save traffic",
+        "Personal data: private or no-store, so that a CDN does not keep it",
+        "Keep old files for a while after a release"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "С чего начать проектирование системы на собеседовании?",
+        "Тебе дали задачу «спроектируй X». Какие первые шаги?"
+      ],
+      "keyPoints": [
+        "Уточнить функции и что не входит в задачу",
+        "Оценить нагрузку: пользователи, запросы в секунду, объём данных, доля чтения и записи",
+        "Назвать требования: задержка, доступность, согласованность",
+        "Нарисовать простую схему, потом углубиться в одно-два узких места",
+        "Вслух называть компромиссы и что сломается при росте"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "З чого почати проєктування системи на співбесіді?",
+        "Тобі дали задачу «спроєктуй X». Які перші кроки?"
+      ],
+      "keyPoints": [
+        "Уточнити функції і що не входить у задачу",
+        "Оцінити навантаження: користувачі, запити за секунду, обсяг даних, частка читання й запису",
+        "Назвати вимоги: затримка, доступність, узгодженість",
+        "Намалювати просту схему, потім заглибитися в одне-два вузькі місця",
+        "Вголос називати компроміси і що зламається при зростанні"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you start a system design interview?",
+        "You are asked to design X. What are your first steps?"
+      ],
+      "keyPoints": [
+        "Clarify the features and what is out of scope",
+        "Estimate load: users, requests per second, data size, share of reads and writes",
+        "Name the requirements: latency, availability, consistency",
+        "Draw a simple design, then go deep into one or two bottlenecks",
+        "Say the trade-offs aloud and what breaks as it grows"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй сервис коротких ссылок.",
+        "Как устроить аналог TinyURL на миллиарды ссылок?"
+      ],
+      "keyPoints": [
+        "Чтений намного больше, чем записей",
+        "Код: счётчик или случайное число в base62, семь символов дают 3,5 трлн вариантов",
+        "Хранилище ключ-значение плюс кэш горячих ссылок",
+        "Ответ 301 кэшируется браузером, 302 даёт точную статистику",
+        "Клики считать асинхронно через очередь"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй сервіс коротких посилань.",
+        "Як побудувати аналог TinyURL на мільярди посилань?"
+      ],
+      "keyPoints": [
+        "Читань набагато більше, ніж записів",
+        "Код: лічильник або випадкове число в base62, сім символів дають 3,5 трлн варіантів",
+        "Сховище ключ-значення плюс кеш гарячих посилань",
+        "Відповідь 301 кешується браузером, 302 дає точну статистику",
+        "Кліки рахувати асинхронно через чергу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Design a URL shortener.", "How would you build TinyURL for billions of links?"],
+      "keyPoints": [
+        "Reads far outnumber writes",
+        "Code: a counter or a random number in base62; seven characters give 3.5 trillion codes",
+        "Key-value storage plus a cache for hot links",
+        "301 is cached by the browser, 302 gives exact statistics",
+        "Count clicks asynchronously through a queue"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй ленту новостей социальной сети.",
+        "Когда выбирать fan-out при записи, а когда при чтении?"
+      ],
+      "keyPoints": [
+        "При записи: пост сразу раскладывается по лентам подписчиков, чтение быстрое",
+        "При чтении: лента собирается по запросу, запись дешёвая",
+        "Для авторов с миллионами подписчиков нужен смешанный вариант",
+        "В ленте хранить только идентификаторы, сами посты в кэше",
+        "Постраничность по курсору, а не по смещению"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй стрічку новин соціальної мережі.",
+        "Коли обирати fan-out під час запису, а коли під час читання?"
+      ],
+      "keyPoints": [
+        "Під час запису: допис одразу розкладається по стрічках підписників, читання швидке",
+        "Під час читання: стрічка збирається на запит, запис дешевий",
+        "Для авторів з мільйонами підписників потрібен змішаний варіант",
+        "У стрічці зберігати лише ідентифікатори, самі дописи в кеші",
+        "Посторінковість за курсором, а не за зсувом"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Design a social news feed.", "When do you fan out on write and when on read?"],
+      "keyPoints": [
+        "On write: a post goes to followers' feeds at once, reads are fast",
+        "On read: the feed is built on request, writes are cheap",
+        "Authors with millions of followers need a hybrid",
+        "Store only identifiers in the feed and keep posts in a cache",
+        "Page by cursor, not by offset"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй чат с доставкой в реальном времени.",
+        "Как гарантировать порядок и отсутствие потерь сообщений в чате?"
+      ],
+      "keyPoints": [
+        "WebSocket-шлюзы держат соединения, реестр знает, на каком шлюзе пользователь",
+        "Сначала сохранить сообщение, потом рассылать",
+        "Порядок: номер внутри беседы, а не время клиента",
+        "Клиент даёт сообщению свой идентификатор, повтор не создаёт дубль",
+        "После обрыва клиент запрашивает всё после последнего номера"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй чат із доставкою в реальному часі.",
+        "Як гарантувати порядок і відсутність втрат повідомлень у чаті?"
+      ],
+      "keyPoints": [
+        "WebSocket-шлюзи тримають з'єднання, реєстр знає, на якому шлюзі користувач",
+        "Спочатку зберегти повідомлення, потім розсилати",
+        "Порядок: номер усередині бесіди, а не час клієнта",
+        "Клієнт дає повідомленню свій ідентифікатор, повтор не створює дубль",
+        "Після обриву клієнт запитує все після останнього номера"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design a real-time chat.",
+        "How do you keep order and lose no messages in a chat?"
+      ],
+      "keyPoints": [
+        "WebSocket gateways hold connections, a registry knows which gateway a user is on",
+        "Store the message first, then deliver it",
+        "Order comes from a number inside the conversation, not from the client's clock",
+        "The client gives each message its own id, so a retry creates no duplicate",
+        "After a break the client asks for everything after the last number"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй приём платежей в интернет-магазине.",
+        "Как не списать деньги дважды и не потерять платёж?"
+      ],
+      "keyPoints": [
+        "Ключ идемпотентности на каждую попытку",
+        "Состояния платежа: создан, ожидает, успешен, отклонён",
+        "Итог подтверждает webhook провайдера, а не возврат пользователя на сайт",
+        "Webhook проверяется по подписи и может прийти дважды",
+        "Регулярная сверка с провайдером находит расхождения"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй приймання платежів в інтернет-магазині.",
+        "Як не списати гроші двічі й не загубити платіж?"
+      ],
+      "keyPoints": [
+        "Ключ ідемпотентності на кожну спробу",
+        "Стани платежу: створено, очікує, успішний, відхилено",
+        "Підсумок підтверджує webhook провайдера, а не повернення користувача на сайт",
+        "Webhook перевіряється за підписом і може прийти двічі",
+        "Регулярна звірка з провайдером знаходить розбіжності"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design payments for an online shop.",
+        "How do you avoid charging twice or losing a payment?"
+      ],
+      "keyPoints": [
+        "An idempotency key for every attempt",
+        "Payment states: created, pending, succeeded, failed",
+        "The provider's webhook confirms the result, not the user's return to the site",
+        "Verify the webhook signature and expect it to arrive twice",
+        "Regular reconciliation with the provider finds differences"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй ограничитель частоты запросов.",
+        "Чем token bucket отличается от sliding window?"
+      ],
+      "keyPoints": [
+        "Token bucket допускает короткие всплески, sliding window точнее держит лимит",
+        "Fixed window прост, но пропускает двойной объём на границе окон",
+        "Общий счётчик для всех серверов в Redis, изменение атомарное",
+        "Ответ 429 с Retry-After",
+        "Решить заранее, что делать при отказе Redis: пропускать или запрещать"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй обмежувач частоти запитів.",
+        "Чим token bucket відрізняється від sliding window?"
+      ],
+      "keyPoints": [
+        "Token bucket допускає короткі сплески, sliding window точніше тримає ліміт",
+        "Fixed window простий, але пропускає подвійний обсяг на межі вікон",
+        "Спільний лічильник для всіх серверів у Redis, зміна атомарна",
+        "Відповідь 429 з Retry-After",
+        "Вирішити заздалегідь, що робити при відмові Redis: пропускати чи забороняти"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design a rate limiter.",
+        "How does a token bucket differ from a sliding window?"
+      ],
+      "keyPoints": [
+        "A token bucket allows short bursts, a sliding window holds the limit more exactly",
+        "A fixed window is simple but lets double traffic through at the border",
+        "One shared counter for all servers in Redis, changed atomically",
+        "Answer 429 with Retry-After",
+        "Decide in advance whether to allow or refuse when Redis is down"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй сервис уведомлений: почта, push, SMS.",
+        "Как рассылать миллионы уведомлений и не слать лишнего?"
+      ],
+      "keyPoints": [
+        "Приём отделён от отправки очередью, у каждого канала свои обработчики",
+        "Настройки пользователя и тихие часы проверяются перед отправкой",
+        "Повторы с растущей паузой, затем очередь недоставленных",
+        "Ключ дедупликации на событие и получателя",
+        "Срочные сообщения идут отдельной очередью"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй сервіс сповіщень: пошта, push, SMS.",
+        "Як розсилати мільйони сповіщень і не слати зайвого?"
+      ],
+      "keyPoints": [
+        "Приймання відокремлене від надсилання чергою, у кожного каналу свої обробники",
+        "Налаштування користувача й тихі години перевіряються перед надсиланням",
+        "Повтори зі зростаючою паузою, потім черга недоставлених",
+        "Ключ дедуплікації на подію та отримувача",
+        "Термінові повідомлення йдуть окремою чергою"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design a notification service: email, push, SMS.",
+        "How do you send millions of notifications without extra ones?"
+      ],
+      "keyPoints": [
+        "A queue separates accepting from sending, each channel has its own workers",
+        "Check user preferences and quiet hours before sending",
+        "Retry with growing pauses, then a dead-letter queue",
+        "A deduplication key per event and recipient",
+        "Urgent messages use a separate queue"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Монолит или микросервисы: как выбирать?",
+        "Когда разделение монолита оправдано, а когда вредит?"
+      ],
+      "keyPoints": [
+        "По умолчанию модульный монолит: одна транзакция, простой деплой",
+        "Причины делить: независимые команды, разная нагрузка, разный цикл релизов",
+        "Цена: сеть, распределённые данные, наблюдаемость, версии контрактов",
+        "Границы по бизнес-областям, у каждого сервиса своя база",
+        "Худший итог: распределённый монолит, который выкатывают только вместе"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Моноліт чи мікросервіси: як обирати?",
+        "Коли поділ моноліту виправданий, а коли шкодить?"
+      ],
+      "keyPoints": [
+        "За замовчуванням модульний моноліт: одна транзакція, простий деплой",
+        "Причини ділити: незалежні команди, різне навантаження, різний цикл релізів",
+        "Ціна: мережа, розподілені дані, спостережуваність, версії контрактів",
+        "Межі за бізнес-областями, у кожного сервісу своя база",
+        "Найгірший підсумок: розподілений моноліт, який викочують лише разом"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Monolith or microservices: how do you choose?",
+        "When does splitting a monolith pay off and when does it hurt?"
+      ],
+      "keyPoints": [
+        "Default to a modular monolith: one transaction, simple deploys",
+        "Reasons to split: independent teams, different load, different release cycles",
+        "The price: network, distributed data, observability, contract versions",
+        "Draw borders by business area, each service owns its database",
+        "The worst result is a distributed monolith that ships only together"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как разделить монолит на сервисы без остановки продукта?",
+        "Что такое strangler fig и с чего начать?"
+      ],
+      "keyPoints": [
+        "Перед монолитом ставят прокси и переводят маршруты по одному",
+        "Первой выбирают область со слабыми связями и понятной пользой",
+        "Сначала разделяют данные и убирают прямые запросы к чужим таблицам",
+        "На время перехода: события или outbox, сверка старого и нового",
+        "Каждый шаг можно откатить"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як поділити моноліт на сервіси без зупинки продукту?",
+        "Що таке strangler fig і з чого почати?"
+      ],
+      "keyPoints": [
+        "Перед монолітом ставлять проксі й переводять маршрути по одному",
+        "Першою обирають область зі слабкими зв'язками та зрозумілою користю",
+        "Спочатку розділяють дані й прибирають прямі запити до чужих таблиць",
+        "На час переходу: події або outbox, звірка старого й нового",
+        "Кожен крок можна відкотити"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you split a monolith without stopping the product?",
+        "What is the strangler fig pattern and where do you start?"
+      ],
+      "keyPoints": [
+        "Put a proxy in front and move routes one by one",
+        "Start with an area that has few ties and a clear benefit",
+        "Separate the data first and remove direct queries to foreign tables",
+        "During the move use events or an outbox and compare old with new",
+        "Every step can be rolled back"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что на самом деле утверждает теорема CAP?",
+        "Почему нельзя просто «выбрать два из трёх»?"
+      ],
+      "keyPoints": [
+        "Речь только о моменте разрыва сети",
+        "Разрывы неизбежны, поэтому выбор между согласованностью и доступностью",
+        "CP отказывает в ответе, AP отвечает возможно старыми данными",
+        "PACELC: и без разрыва есть выбор между задержкой и согласованностью",
+        "Выбирают для операции, а не для всей системы"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Що насправді стверджує теорема CAP?",
+        "Чому не можна просто «обрати два з трьох»?"
+      ],
+      "keyPoints": [
+        "Йдеться лише про момент розриву мережі",
+        "Розриви неминучі, тож вибір між узгодженістю та доступністю",
+        "CP відмовляє у відповіді, AP відповідає можливо старими даними",
+        "PACELC: і без розриву є вибір між затримкою та узгодженістю",
+        "Обирають для операції, а не для всієї системи"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What does the CAP theorem really say?",
+        "Why can you not simply pick two of three?"
+      ],
+      "keyPoints": [
+        "It speaks only about the time of a network partition",
+        "Partitions happen, so the choice is consistency or availability",
+        "CP refuses to answer, AP answers with possibly old data",
+        "PACELC: without a partition you still trade latency for consistency",
+        "Choose per operation, not for the whole system"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как сохранить согласованность данных между сервисами без общей транзакции?",
+        "Чем сага отличается от двухфазного коммита?"
+      ],
+      "keyPoints": [
+        "Сага: цепочка локальных транзакций с компенсациями",
+        "Двухфазный коммит блокирует ресурсы и зависит от координатора",
+        "Хореография: сервисы реагируют на события. Оркестрация: шагами управляет один сервис",
+        "Компенсация отменяет смысл, а не стирает историю",
+        "Каждый шаг идемпотентен"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як зберегти узгодженість даних між сервісами без спільної транзакції?",
+        "Чим сага відрізняється від двофазного коміту?"
+      ],
+      "keyPoints": [
+        "Сага: ланцюжок локальних транзакцій із компенсаціями",
+        "Двофазний коміт блокує ресурси й залежить від координатора",
+        "Хореографія: сервіси реагують на події. Оркестрація: кроками керує один сервіс",
+        "Компенсація скасовує зміст, а не стирає історію",
+        "Кожен крок ідемпотентний"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you keep data consistent across services without a shared transaction?",
+        "How does a saga differ from two-phase commit?"
+      ],
+      "keyPoints": [
+        "Saga: a chain of local transactions with compensations",
+        "Two-phase commit locks resources and depends on a coordinator",
+        "Choreography: services react to events. Orchestration: one service drives the steps",
+        "A compensation reverses the meaning, it does not erase history",
+        "Every step is idempotent"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Зачем нужен паттерн transactional outbox?",
+        "Как не потерять событие, если база сохранилась, а брокер недоступен?"
+      ],
+      "keyPoints": [
+        "Запись в базу и отправка в брокер не бывают одной транзакцией",
+        "Событие пишется в таблицу outbox вместе с данными",
+        "Отдельный процесс читает таблицу или журнал изменений и публикует",
+        "Доставка минимум один раз, получатель отбрасывает повторы",
+        "Таблицу нужно чистить и следить за отставанием"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Навіщо потрібен патерн transactional outbox?",
+        "Як не загубити подію, якщо база збереглася, а брокер недоступний?"
+      ],
+      "keyPoints": [
+        "Запис у базу й надсилання в брокер не бувають однією транзакцією",
+        "Подія пишеться в таблицю outbox разом із даними",
+        "Окремий процес читає таблицю або журнал змін і публікує",
+        "Доставка щонайменше один раз, отримувач відкидає повтори",
+        "Таблицю треба чистити й стежити за відставанням"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is the transactional outbox for?",
+        "How do you keep an event when the database saved but the broker is down?"
+      ],
+      "keyPoints": [
+        "Writing to the database and to a broker is never one transaction",
+        "The event goes into an outbox table together with the data",
+        "A separate process reads the table or the change log and publishes",
+        "Delivery is at least once, the consumer drops repeats",
+        "Clean the table and watch its lag"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как обрабатывать сообщения, если брокер доставляет их минимум один раз?",
+        "Почему «ровно один раз» почти всегда означает идемпотентность?"
+      ],
+      "keyPoints": [
+        "Повтор неизбежен: подтверждение может потеряться",
+        "Хранить идентификаторы обработанных сообщений в той же транзакции, что и результат",
+        "Делать операции идемпотентными: установить значение, а не прибавить",
+        "Порядок гарантирован только внутри партиции или ключа",
+        "Ошибочные сообщения уходят в отдельную очередь после нескольких попыток"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як обробляти повідомлення, якщо брокер доставляє їх щонайменше один раз?",
+        "Чому «рівно один раз» майже завжди означає ідемпотентність?"
+      ],
+      "keyPoints": [
+        "Повтор неминучий: підтвердження може загубитися",
+        "Зберігати ідентифікатори оброблених повідомлень у тій самій транзакції, що й результат",
+        "Робити операції ідемпотентними: встановити значення, а не додати",
+        "Порядок гарантований лише всередині партиції або ключа",
+        "Помилкові повідомлення йдуть в окрему чергу після кількох спроб"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you process messages delivered at least once?",
+        "Why does \"exactly once\" almost always mean idempotency?"
+      ],
+      "keyPoints": [
+        "Repeats are unavoidable: an acknowledgement can be lost",
+        "Store processed message ids in the same transaction as the result",
+        "Make operations idempotent: set a value instead of adding to it",
+        "Order holds only within a partition or key",
+        "Failing messages go to a separate queue after a few attempts"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Kafka или RabbitMQ: что выбрать и почему?"],
+      "keyPoints": [
+        "Kafka хранит журнал: можно перечитать, много независимых читателей",
+        "RabbitMQ раздаёт задачи: маршрутизация, приоритеты, подтверждение каждой",
+        "В Kafka параллельность ограничена числом партиций",
+        "Kafka для потоков событий и аналитики, RabbitMQ для фоновых задач",
+        "Для небольшой нагрузки может хватить таблицы или Redis"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Kafka чи RabbitMQ: що обрати й чому?"],
+      "keyPoints": [
+        "Kafka зберігає журнал: можна перечитати, багато незалежних читачів",
+        "RabbitMQ роздає задачі: маршрутизація, пріоритети, підтвердження кожної",
+        "У Kafka паралельність обмежена кількістю партицій",
+        "Kafka для потоків подій і аналітики, RabbitMQ для фонових задач",
+        "Для невеликого навантаження може вистачити таблиці або Redis"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Kafka or RabbitMQ: which one and why?"],
+      "keyPoints": [
+        "Kafka keeps a log: it can be read again by many independent readers",
+        "RabbitMQ hands out tasks: routing, priorities, an acknowledgement for each",
+        "Parallelism in Kafka is limited by the number of partitions",
+        "Kafka for event streams and analytics, RabbitMQ for background jobs",
+        "For a small load a table or Redis may be enough"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Какие стратегии кэширования ты знаешь и как сбрасывать кэш?",
+        "Обновили базу, а в кэше старое. Что делать?"
+      ],
+      "keyPoints": [
+        "Cache-aside: читаем кэш, при промахе базу, и записываем в кэш",
+        "При изменении удалять ключ, а не записывать новое значение",
+        "TTL обязателен как страховка",
+        "Лавина промахов: блокировка на ключ, разброс TTL, фоновое обновление",
+        "Кэш не должен быть единственным местом данных"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Які стратегії кешування ти знаєш і як скидати кеш?",
+        "Оновили базу, а в кеші старе. Що робити?"
+      ],
+      "keyPoints": [
+        "Cache-aside: читаємо кеш, при промаху базу, і записуємо в кеш",
+        "При зміні видаляти ключ, а не записувати нове значення",
+        "TTL обов'язковий як страховка",
+        "Лавина промахів: блокування на ключ, розкид TTL, фонове оновлення",
+        "Кеш не має бути єдиним місцем даних"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Which caching strategies do you know and how do you invalidate a cache?",
+        "The database changed but the cache is stale. What do you do?"
+      ],
+      "keyPoints": [
+        "Cache-aside: read the cache, on a miss read the database and fill the cache",
+        "On a change delete the key instead of writing a new value",
+        "A TTL is a required safety net",
+        "Stampede: a lock per key, spread TTLs, refresh in the background",
+        "A cache must never be the only place of the data"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Один из зависимых сервисов начал отвечать медленно. Как не упасть вместе с ним?",
+        "Для чего нужны timeout, retry, circuit breaker и bulkhead?"
+      ],
+      "keyPoints": [
+        "Таймаут на каждый внешний вызов, меньше таймаута вызывающего",
+        "Повторять только идемпотентное, с растущей паузой и случайным разбросом",
+        "Circuit breaker быстро отказывает, пока сервис болен",
+        "Bulkhead: отдельный пул, чтобы один сосед не занял все потоки",
+        "Запасной ответ: кэш или урезанная функция"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Один із залежних сервісів почав відповідати повільно. Як не впасти разом із ним?",
+        "Навіщо потрібні timeout, retry, circuit breaker і bulkhead?"
+      ],
+      "keyPoints": [
+        "Таймаут на кожен зовнішній виклик, менший за таймаут того, хто викликає",
+        "Повторювати лише ідемпотентне, зі зростаючою паузою й випадковим розкидом",
+        "Circuit breaker швидко відмовляє, поки сервіс хворий",
+        "Bulkhead: окремий пул, щоб один сусід не зайняв усі потоки",
+        "Запасна відповідь: кеш або урізана функція"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A dependency became slow. How do you not go down with it?",
+        "What are timeout, retry, circuit breaker and bulkhead for?"
+      ],
+      "keyPoints": [
+        "A timeout on every external call, shorter than the caller's own",
+        "Retry only idempotent calls, with growing pauses and jitter",
+        "A circuit breaker fails fast while the service is ill",
+        "Bulkhead: a separate pool, so one neighbour cannot take all threads",
+        "A fallback: cached data or a reduced feature"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Что такое CQRS и event sourcing и когда они не нужны?"],
+      "keyPoints": [
+        "CQRS разделяет модель записи и модель чтения",
+        "Event sourcing хранит события, а состояние вычисляет из них",
+        "Их можно применять по отдельности",
+        "Цена: отставание чтения, версии событий, перестроение проекций",
+        "Для обычного CRUD это лишняя сложность"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Що таке CQRS та event sourcing і коли вони не потрібні?"],
+      "keyPoints": [
+        "CQRS розділяє модель запису й модель читання",
+        "Event sourcing зберігає події, а стан обчислює з них",
+        "Їх можна застосовувати окремо",
+        "Ціна: відставання читання, версії подій, перебудова проєкцій",
+        "Для звичайного CRUD це зайва складність"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["What are CQRS and event sourcing, and when do you not need them?"],
+      "keyPoints": [
+        "CQRS separates the write model from the read model",
+        "Event sourcing stores events and derives the state from them",
+        "You can use one without the other",
+        "The price: stale reads, event versions, rebuilding projections",
+        "For ordinary CRUD it is needless complexity"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что даёт чистая (гексагональная) архитектура и где она мешает?",
+        "Почему зависимости должны смотреть внутрь?"
+      ],
+      "keyPoints": [
+        "Бизнес-правила не знают о базе, HTTP и фреймворке",
+        "Порты описывают потребность, адаптеры её реализуют",
+        "Правила проверяются быстрыми тестами без инфраструктуры",
+        "Цена: больше слоёв и преобразований",
+        "Для простого CRUD достаточно контроллера и сервиса"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Що дає чиста (гексагональна) архітектура і де вона заважає?",
+        "Чому залежності мають дивитися всередину?"
+      ],
+      "keyPoints": [
+        "Бізнес-правила не знають про базу, HTTP і фреймворк",
+        "Порти описують потребу, адаптери її реалізують",
+        "Правила перевіряються швидкими тестами без інфраструктури",
+        "Ціна: більше шарів і перетворень",
+        "Для простого CRUD достатньо контролера й сервісу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What does clean (hexagonal) architecture give you and where does it get in the way?",
+        "Why should dependencies point inwards?"
+      ],
+      "keyPoints": [
+        "Business rules know nothing of the database, HTTP or the framework",
+        "Ports describe a need, adapters implement it",
+        "Rules are tested fast without infrastructure",
+        "The price: more layers and mapping",
+        "A simple CRUD needs only a controller and a service"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Объясни bounded context и агрегат из DDD."],
+      "keyPoints": [
+        "Bounded context: граница, внутри которой слова имеют одно значение",
+        "«Заказ» в продажах и на складе это разные модели",
+        "Агрегат: группа объектов с общими правилами, меняется одной транзакцией",
+        "Другие агрегаты связаны по идентификатору",
+        "Между агрегатами согласованность через события"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Поясни bounded context і агрегат із DDD."],
+      "keyPoints": [
+        "Bounded context: межа, всередині якої слова мають одне значення",
+        "«Замовлення» у продажах і на складі це різні моделі",
+        "Агрегат: група об'єктів зі спільними правилами, змінюється однією транзакцією",
+        "Інші агрегати пов'язані за ідентифікатором",
+        "Між агрегатами узгодженість через події"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Explain bounded context and aggregate in DDD."],
+      "keyPoints": [
+        "Bounded context: a border inside which words have one meaning",
+        "An \"order\" in sales and in the warehouse are different models",
+        "Aggregate: objects with shared rules, changed in one transaction",
+        "Other aggregates are linked by identifier",
+        "Between aggregates consistency comes through events"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "API должен отвечать за 200 мс при 10 000 запросов в секунду. Какие рычаги есть?",
+        "Как подойти к масштабированию нагруженного сервиса?"
+      ],
+      "keyPoints": [
+        "Сначала измерить: где время, какие p95 и p99",
+        "Сервис без состояния и балансировщик, горизонтальный рост",
+        "Кэш на краю сети, в памяти и в Redis",
+        "База: индексы, пул соединений, реплики для чтения, потом шардинг",
+        "Тяжёлое уходит в фоновые задачи"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "API має відповідати за 200 мс при 10 000 запитів за секунду. Які важелі є?",
+        "Як підійти до масштабування навантаженого сервісу?"
+      ],
+      "keyPoints": [
+        "Спочатку виміряти: де час, які p95 і p99",
+        "Сервіс без стану й балансувальник, горизонтальне зростання",
+        "Кеш на краю мережі, в пам'яті та в Redis",
+        "База: індекси, пул з'єднань, репліки для читання, потім шардинг",
+        "Важке йде у фонові задачі"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "An API must answer within 200 ms at 10,000 requests per second. What levers do you have?",
+        "How do you approach scaling a busy service?"
+      ],
+      "keyPoints": [
+        "Measure first: where the time goes, p95 and p99",
+        "A stateless service behind a load balancer scales out",
+        "Cache at the edge, in memory and in Redis",
+        "Database: indexes, a connection pool, read replicas, then sharding",
+        "Heavy work moves to background jobs"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем отличаются логи, метрики и трассировка и как связать их вместе?",
+        "Как строить наблюдаемость и на что ставить оповещения?"
+      ],
+      "keyPoints": [
+        "Метрики показывают, что плохо; трассировка где; логи почему",
+        "Общий идентификатор запроса во всех сервисах",
+        "Оповещать о симптомах пользователя, а не о загрузке процессора",
+        "SLI это измерение, SLO цель, бюджет ошибок решает, выпускать ли новое",
+        "В логах нет паролей и личных данных"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Чим відрізняються логи, метрики й трасування і як пов'язати їх разом?",
+        "Як будувати спостережуваність і на що ставити сповіщення?"
+      ],
+      "keyPoints": [
+        "Метрики показують, що погано; трасування де; логи чому",
+        "Спільний ідентифікатор запиту в усіх сервісах",
+        "Сповіщати про симптоми користувача, а не про завантаження процесора",
+        "SLI це вимірювання, SLO ціль, бюджет помилок вирішує, чи випускати нове",
+        "У логах немає паролів і особистих даних"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do logs, metrics and traces differ and how do you connect them?",
+        "How do you build observability and what do you alert on?"
+      ],
+      "keyPoints": [
+        "Metrics show that something is wrong, traces show where, logs show why",
+        "One request id through all services",
+        "Alert on user symptoms, not on CPU load",
+        "SLI is a measure, SLO a target, the error budget decides whether to ship",
+        "No passwords or personal data in logs"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй загрузку и обработку больших файлов.",
+        "Как принимать видео по несколько гигабайт?"
+      ],
+      "keyPoints": [
+        "Клиент грузит прямо в объектное хранилище по подписанной ссылке",
+        "Загрузка частями, чтобы продолжить после обрыва",
+        "После загрузки событие запускает обработку в очереди",
+        "Статус обработки виден клиенту",
+        "Проверка типа, размера и вирусов до публикации, раздача через CDN"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Спроєктуй завантаження та обробку великих файлів.",
+        "Як приймати відео по кілька гігабайтів?"
+      ],
+      "keyPoints": [
+        "Клієнт вантажить прямо в об'єктне сховище за підписаним посиланням",
+        "Завантаження частинами, щоб продовжити після обриву",
+        "Після завантаження подія запускає обробку в черзі",
+        "Статус обробки видно клієнту",
+        "Перевірка типу, розміру й вірусів до публікації, роздавання через CDN"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design upload and processing of large files.",
+        "How do you accept videos of several gigabytes?"
+      ],
+      "keyPoints": [
+        "The client uploads straight to object storage with a signed link",
+        "Upload in parts, so it can continue after a break",
+        "An event after the upload starts processing in a queue",
+        "The client sees the processing status",
+        "Check type, size and viruses before publishing, serve through a CDN"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Спроектируй бронирование мест так, чтобы одно место не купили двое."],
+      "keyPoints": [
+        "Уникальное ограничение в базе это последняя защита",
+        "Временная бронь со сроком, например 10 минут",
+        "Блокировка строки или условное обновление по версии",
+        "Оплата подтверждает бронь, истечение срока возвращает место",
+        "При большом спросе очередь ожидания перед покупкой"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Спроєктуй бронювання місць так, щоб одне місце не купили двоє."],
+      "keyPoints": [
+        "Унікальне обмеження в базі це останній захист",
+        "Тимчасова бронь зі строком, наприклад 10 хвилин",
+        "Блокування рядка або умовне оновлення за версією",
+        "Оплата підтверджує бронь, сплив строку повертає місце",
+        "При великому попиті черга очікування перед купівлею"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Design seat booking so that two people cannot buy one seat."],
+      "keyPoints": [
+        "A unique constraint in the database is the last defence",
+        "A temporary hold with a deadline, for example 10 minutes",
+        "A row lock or a conditional update by version",
+        "Payment confirms the hold, the deadline returns the seat",
+        "For high demand a waiting queue before the purchase"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как спроектировать систему для нескольких клиентов-компаний (multi-tenant)?"],
+      "keyPoints": [
+        "Варианты: общие таблицы с tenant_id, отдельная схема, отдельная база",
+        "Общие таблицы дешевле, отдельная база изолирует лучше",
+        "Фильтр по клиенту должен быть неизбежным: row-level security или общий слой",
+        "Лимиты на клиента, чтобы один не занял всё",
+        "Заранее продумать перенос, удаление и выгрузку одного клиента"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як спроєктувати систему для кількох клієнтів-компаній (multi-tenant)?"],
+      "keyPoints": [
+        "Варіанти: спільні таблиці з tenant_id, окрема схема, окрема база",
+        "Спільні таблиці дешевші, окрема база ізолює краще",
+        "Фільтр за клієнтом має бути неминучим: row-level security або спільний шар",
+        "Ліміти на клієнта, щоб один не зайняв усе",
+        "Заздалегідь продумати перенесення, видалення й вивантаження одного клієнта"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you design a multi-tenant system?"],
+      "keyPoints": [
+        "Options: shared tables with tenant_id, a schema or a database per tenant",
+        "Shared tables are cheaper, a separate database isolates better",
+        "The tenant filter must be unavoidable: row-level security or one shared layer",
+        "Limits per tenant, so that one cannot take everything",
+        "Plan how to move, delete and export one tenant"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Где хранить токены в браузере и как устроить вход для SPA?",
+        "localStorage или cookie для токена?"
+      ],
+      "keyPoints": [
+        "Cookie с HttpOnly, Secure и SameSite недоступна скрипту",
+        "localStorage читает любой скрипт при XSS",
+        "С cookie нужна защита от CSRF",
+        "Короткий access и refresh, который меняется при каждом использовании",
+        "Повторное использование старого refresh означает кражу: закрыть все сессии"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Де зберігати токени в браузері і як влаштувати вхід для SPA?",
+        "localStorage чи cookie для токена?"
+      ],
+      "keyPoints": [
+        "Cookie з HttpOnly, Secure і SameSite недоступна скрипту",
+        "localStorage читає будь-який скрипт при XSS",
+        "З cookie потрібен захист від CSRF",
+        "Короткий access і refresh, який змінюється при кожному використанні",
+        "Повторне використання старого refresh означає крадіжку: закрити всі сесії"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Where do you keep tokens in a browser and how do you build sign-in for an SPA?",
+        "localStorage or a cookie for the token?"
+      ],
+      "keyPoints": [
+        "A cookie with HttpOnly, Secure and SameSite is out of reach for scripts",
+        "Any script can read localStorage after an XSS",
+        "Cookies need protection from CSRF",
+        "A short access token and a refresh token that changes on each use",
+        "Reuse of an old refresh token means theft: close all sessions"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["JWT или сессии на сервере?", "Как отозвать JWT до истечения срока?"],
+      "keyPoints": [
+        "Сессия: легко отозвать, нужен запрос к хранилищу",
+        "JWT проверяется без базы, но отозвать его сразу нельзя",
+        "Короткий срок жизни плюс список отозванных",
+        "Содержимое JWT только подписано, прочитать его может каждый",
+        "Всегда задавать разрешённый алгоритм и проверять срок, издателя и получателя"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["JWT чи сесії на сервері?", "Як відкликати JWT до завершення строку?"],
+      "keyPoints": [
+        "Сесія: легко відкликати, потрібен запит до сховища",
+        "JWT перевіряється без бази, але відкликати його одразу не можна",
+        "Короткий строк життя плюс список відкликаних",
+        "Вміст JWT лише підписаний, прочитати його може кожен",
+        "Завжди задавати дозволений алгоритм і перевіряти строк, видавця й отримувача"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["JWT or server sessions?", "How do you revoke a JWT before it expires?"],
+      "keyPoints": [
+        "A session is easy to revoke but needs a lookup",
+        "A JWT is checked without a database but cannot be revoked at once",
+        "A short lifetime plus a list of revoked tokens",
+        "The content of a JWT is only signed, anyone can read it",
+        "Always fix the allowed algorithm and check expiry, issuer and audience"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как защититься от XSS, CSRF и SQL-инъекций?",
+        "Почему React сам по себе не спасает от XSS?"
+      ],
+      "keyPoints": [
+        "SQL: только параметры, никогда не склеивать строки",
+        "XSS: экранирование по месту вывода, плюс CSP",
+        "В React опасны dangerouslySetInnerHTML и ссылки javascript:",
+        "CSRF: SameSite и токен или проверка Origin",
+        "Проверка данных на сервере, проверка в браузере только для удобства"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як захиститися від XSS, CSRF і SQL-ін'єкцій?",
+        "Чому React сам по собі не рятує від XSS?"
+      ],
+      "keyPoints": [
+        "SQL: лише параметри, ніколи не склеювати рядки",
+        "XSS: екранування за місцем виведення, плюс CSP",
+        "У React небезпечні dangerouslySetInnerHTML і посилання javascript:",
+        "CSRF: SameSite і токен або перевірка Origin",
+        "Перевірка даних на сервері, перевірка в браузері лише для зручності"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you protect from XSS, CSRF and SQL injection?",
+        "Why does React alone not save you from XSS?"
+      ],
+      "keyPoints": [
+        "SQL: parameters only, never glue strings",
+        "XSS: escape for the place of output, plus a CSP",
+        "In React dangerouslySetInnerHTML and javascript: links are dangerous",
+        "CSRF: SameSite and a token or an Origin check",
+        "Validate on the server; checks in the browser are only for comfort"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое IDOR и как проектировать проверку прав?",
+        "Пользователь поменял номер в адресе и увидел чужой заказ. Где ошибка?"
+      ],
+      "keyPoints": [
+        "Проверен вход, но не проверено право на этот объект",
+        "Право проверяется на сервере при каждом обращении",
+        "Надёжнее искать сразу «заказ с этим номером этого владельца»",
+        "Случайные идентификаторы помогают, но проверку не заменяют",
+        "Тест: второй пользователь получает отказ на каждом адресе"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Що таке IDOR і як проєктувати перевірку прав?",
+        "Користувач змінив номер в адресі й побачив чуже замовлення. Де помилка?"
+      ],
+      "keyPoints": [
+        "Перевірено вхід, але не перевірено право на цей об'єкт",
+        "Право перевіряється на сервері при кожному зверненні",
+        "Надійніше шукати одразу «замовлення з цим номером цього власника»",
+        "Випадкові ідентифікатори допомагають, але перевірку не замінюють",
+        "Тест: другий користувач отримує відмову на кожній адресі"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is IDOR and how do you design permission checks?",
+        "A user changed the number in the address and saw someone else's order. What is wrong?"
+      ],
+      "keyPoints": [
+        "The sign-in was checked, but not the right to this object",
+        "Check the right on the server on every access",
+        "It is safer to look for \"the order with this number of this owner\"",
+        "Random identifiers help but do not replace the check",
+        "A test: a second user is refused on every address"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как хранить пароли и секреты приложения?"],
+      "keyPoints": [
+        "Пароли: медленный хеш с солью, Argon2id или bcrypt",
+        "Обычный SHA-256 слишком быстрый для подбора",
+        "Секреты не в Git и не в образе, а в хранилище секретов или окружении",
+        "Утёкший секрет сразу меняют, удалить коммит недостаточно",
+        "У каждой среды свои ключи с минимальными правами"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як зберігати паролі й секрети застосунку?"],
+      "keyPoints": [
+        "Паролі: повільний хеш із сіллю, Argon2id або bcrypt",
+        "Звичайний SHA-256 занадто швидкий для підбору",
+        "Секрети не в Git і не в образі, а в сховищі секретів або оточенні",
+        "Секрет, що витік, одразу змінюють, видалити коміт недостатньо",
+        "У кожного середовища свої ключі з мінімальними правами"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you store passwords and application secrets?"],
+      "keyPoints": [
+        "Passwords: a slow salted hash, Argon2id or bcrypt",
+        "Plain SHA-256 is too fast and easy to brute-force",
+        "Secrets stay out of Git and images, in a secret store or the environment",
+        "Replace a leaked secret at once; deleting the commit is not enough",
+        "Each environment has its own keys with minimal rights"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как сделать Docker-образ маленьким, быстрым в сборке и безопасным?"],
+      "keyPoints": [
+        "Многоэтапная сборка: в итоговом образе только нужное",
+        "Сначала файлы зависимостей, потом код, чтобы работал кэш слоёв",
+        "Точная версия базового образа, лучше с дайджестом",
+        "Запуск не от root, файловая система только для чтения",
+        "Секреты не в слоях: их видно в истории образа"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як зробити Docker-образ маленьким, швидким у збиранні й безпечним?"],
+      "keyPoints": [
+        "Багатоетапне збирання: у підсумковому образі лише потрібне",
+        "Спочатку файли залежностей, потім код, щоб працював кеш шарів",
+        "Точна версія базового образу, краще з дайджестом",
+        "Запуск не від root, файлова система лише для читання",
+        "Секрети не в шарах: їх видно в історії образу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you make a Docker image small, fast to build and safe?"],
+      "keyPoints": [
+        "A multi-stage build: the final image has only what it needs",
+        "Dependency files first, then the code, so that the layer cache works",
+        "An exact base image version, better with a digest",
+        "Run as non-root with a read-only file system",
+        "No secrets in layers: they stay visible in the image history"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Под в Kubernetes постоянно перезапускается. Как искать причину?",
+        "Что значат CrashLoopBackOff и OOMKilled?"
+      ],
+      "keyPoints": [
+        "kubectl describe: события и код выхода",
+        "kubectl logs --previous: журнал упавшего контейнера",
+        "OOMKilled: превышен предел памяти",
+        "Слишком строгая liveness убивает медленно стартующий сервис, нужна startupProbe",
+        "Проверить настройки, секреты и доступ к зависимостям"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Под у Kubernetes постійно перезапускається. Як шукати причину?",
+        "Що означають CrashLoopBackOff і OOMKilled?"
+      ],
+      "keyPoints": [
+        "kubectl describe: події та код виходу",
+        "kubectl logs --previous: журнал контейнера, що впав",
+        "OOMKilled: перевищено межу пам'яті",
+        "Занадто сувора liveness вбиває сервіс, що повільно стартує, потрібна startupProbe",
+        "Перевірити налаштування, секрети й доступ до залежностей"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A pod in Kubernetes keeps restarting. How do you find the cause?",
+        "What do CrashLoopBackOff and OOMKilled mean?"
+      ],
+      "keyPoints": [
+        "kubectl describe: events and the exit code",
+        "kubectl logs --previous: the log of the crashed container",
+        "OOMKilled: the memory limit was exceeded",
+        "A strict liveness probe kills a slow starter, use a startupProbe",
+        "Check settings, secrets and access to dependencies"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Чем liveness отличается от readiness и что нельзя проверять в liveness?"],
+      "keyPoints": [
+        "Readiness: можно ли слать запросы, при отказе под убирают из балансировки",
+        "Liveness: завис ли процесс, при отказе контейнер перезапускают",
+        "Базу в liveness не проверять: её сбой перезапустит все поды",
+        "Startup даёт время на запуск",
+        "При завершении сначала снять готовность, потом закрываться"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Чим liveness відрізняється від readiness і що не можна перевіряти в liveness?"],
+      "keyPoints": [
+        "Readiness: чи можна слати запити, при відмові под прибирають із балансування",
+        "Liveness: чи завис процес, при відмові контейнер перезапускають",
+        "Базу в liveness не перевіряти: її збій перезапустить усі поди",
+        "Startup дає час на запуск",
+        "Під час завершення спочатку зняти готовність, потім закриватися"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does liveness differ from readiness and what must not be checked in liveness?"
+      ],
+      "keyPoints": [
+        "Readiness: can it take requests; on failure the pod leaves the balancer",
+        "Liveness: is the process stuck; on failure the container restarts",
+        "Do not check the database in liveness: its failure would restart every pod",
+        "Startup gives time to start",
+        "On shutdown drop readiness first, then close"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как requests и limits влияют на работу подов?"],
+      "keyPoints": [
+        "Requests: по ним планировщик выбирает узел",
+        "Превышение limit по памяти убивает контейнер",
+        "Превышение limit по процессору только тормозит",
+        "HPA считает загрузку относительно requests",
+        "Значения брать из измерений, а не наугад"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як requests і limits впливають на роботу подів?"],
+      "keyPoints": [
+        "Requests: за ними планувальник обирає вузол",
+        "Перевищення limit за пам'яттю вбиває контейнер",
+        "Перевищення limit за процесором лише гальмує",
+        "HPA рахує завантаження відносно requests",
+        "Значення брати з вимірювань, а не навмання"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do requests and limits affect pods?"],
+      "keyPoints": [
+        "Requests: the scheduler uses them to pick a node",
+        "Going over the memory limit kills the container",
+        "Going over the CPU limit only slows it down",
+        "HPA counts load relative to requests",
+        "Take the values from measurements, not from a guess"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как выкатывать изменения без простоя?",
+        "Rolling, blue-green или canary: что выбрать?"
+      ],
+      "keyPoints": [
+        "Rolling: версии меняются по частям и какое-то время работают вместе",
+        "Blue-green: мгновенное переключение и откат, но двойные ресурсы",
+        "Canary: сначала малая доля пользователей и сравнение метрик",
+        "База должна подходить обеим версиям",
+        "Флаг функции отделяет выпуск от выкладки"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як викочувати зміни без простою?", "Rolling, blue-green чи canary: що обрати?"],
+      "keyPoints": [
+        "Rolling: версії змінюються частинами й певний час працюють разом",
+        "Blue-green: миттєве перемикання й відкат, але подвійні ресурси",
+        "Canary: спочатку мала частка користувачів і порівняння метрик",
+        "База має підходити обом версіям",
+        "Прапорець функції відокремлює випуск від викладання"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you ship changes without downtime?",
+        "Rolling, blue-green or canary: which one?"
+      ],
+      "keyPoints": [
+        "Rolling: versions change part by part and run together for a while",
+        "Blue-green: instant switch and rollback, but double resources",
+        "Canary: a small share of users first, compare the metrics",
+        "The database must fit both versions",
+        "A feature flag separates release from deploy"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как построить быстрый и надёжный CI для монорепозитория?"],
+      "keyPoints": [
+        "Запускать только то, что затронуто изменением",
+        "Общий кэш сборок и тестов по содержимому",
+        "Быстрые проверки первыми, тяжёлые параллельно",
+        "Собрать один раз и тот же артефакт вести до прода",
+        "Нестабильные тесты считать и чинить"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як побудувати швидкий і надійний CI для монорепозиторію?"],
+      "keyPoints": [
+        "Запускати лише те, чого стосується зміна",
+        "Спільний кеш збірок і тестів за вмістом",
+        "Швидкі перевірки першими, важкі паралельно",
+        "Зібрати один раз і той самий артефакт вести до проду",
+        "Нестабільні тести рахувати й лагодити"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you build a fast and reliable CI for a monorepo?"],
+      "keyPoints": [
+        "Run only what the change affects",
+        "A shared cache of builds and tests by content",
+        "Quick checks first, heavy ones in parallel",
+        "Build once and take the same artifact to production",
+        "Count flaky tests and fix them"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "После релиза выросло число ошибок. Твои действия?",
+        "Как проводить разбор инцидента?"
+      ],
+      "keyPoints": [
+        "Сначала вернуть работу: откат или выключить флаг, потом искать причину",
+        "Один человек координирует и сообщает о состоянии",
+        "Записывать время и действия",
+        "Разбор без поиска виноватых: почему система это допустила",
+        "Итог: несколько задач с владельцем и сроком"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Після релізу зросла кількість помилок. Твої дії?",
+        "Як проводити розбір інциденту?"
+      ],
+      "keyPoints": [
+        "Спочатку повернути роботу: відкат або вимкнути прапорець, потім шукати причину",
+        "Одна людина координує й повідомляє про стан",
+        "Записувати час і дії",
+        "Розбір без пошуку винних: чому система це допустила",
+        "Підсумок: кілька задач із власником і строком"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Errors rose after a release. What do you do?",
+        "How do you run an incident review?"
+      ],
+      "keyPoints": [
+        "Restore service first: roll back or turn the flag off, then look for the cause",
+        "One person coordinates and reports the state",
+        "Write down times and actions",
+        "A review without blame: why did the system allow it",
+        "The result is a few tasks with an owner and a date"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Trunk-based development или долгие ветки: что выбрать?"],
+      "keyPoints": [
+        "Короткие ветки сливаются раз в день-два, конфликтов меньше",
+        "Незаконченное скрыто флагом",
+        "Нужны быстрый CI и маленькие изменения",
+        "Долгие ветки релизов оправданы, когда поддерживают несколько версий",
+        "Hotfix: сначала исправить в основной ветке, затем перенести cherry-pick"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Trunk-based development чи довгі гілки: що обрати?"],
+      "keyPoints": [
+        "Короткі гілки зливаються раз на день-два, конфліктів менше",
+        "Незакінчене приховане прапорцем",
+        "Потрібні швидкий CI і маленькі зміни",
+        "Довгі гілки релізів виправдані, коли підтримують кілька версій",
+        "Hotfix: спочатку виправити в основній гілці, потім перенести cherry-pick"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Trunk-based development or long-lived branches: which one?"],
+      "keyPoints": [
+        "Short branches merge every day or two, with fewer conflicts",
+        "Unfinished work hides behind a flag",
+        "You need a fast CI and small changes",
+        "Long release branches make sense when you support several versions",
+        "Hotfix: fix the main branch first, then cherry-pick"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как устроен LRU-кэш с операциями за O(1)?"],
+      "keyPoints": [
+        "Хеш-таблица: ключ ведёт к узлу",
+        "Двусвязный список хранит порядок использования",
+        "Чтение переносит узел в начало",
+        "При переполнении удаляется последний и его ключ",
+        "В JavaScript Map помнит порядок вставки: удалить и вставить заново"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як влаштований LRU-кеш з операціями за O(1)?"],
+      "keyPoints": [
+        "Хеш-таблиця: ключ веде до вузла",
+        "Двозв'язний список зберігає порядок використання",
+        "Читання переносить вузол на початок",
+        "При переповненні видаляється останній і його ключ",
+        "У JavaScript Map пам'ятає порядок вставлення: видалити й вставити заново"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you build an LRU cache with O(1) operations?"],
+      "keyPoints": [
+        "A hash table: a key leads to a node",
+        "A doubly linked list keeps the order of use",
+        "A read moves the node to the front",
+        "When full, remove the last node and its key",
+        "In JavaScript a Map keeps insertion order: delete and insert again"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как подходить к алгоритмической задаче на собеседовании?"],
+      "keyPoints": [
+        "Уточнить вход, размеры и крайние случаи",
+        "Сначала простое решение и его сложность вслух",
+        "Найти узкое место: повторный поиск даёт хеш-таблицу, порядок даёт сортировку или два указателя",
+        "Писать, проговаривая ход мысли",
+        "Проверить на примере и на пустом входе"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як підходити до алгоритмічної задачі на співбесіді?"],
+      "keyPoints": [
+        "Уточнити вхід, розміри й крайні випадки",
+        "Спочатку просте рішення і його складність вголос",
+        "Знайти вузьке місце: повторний пошук дає хеш-таблицю, порядок дає сортування або два вказівники",
+        "Писати, промовляючи хід думки",
+        "Перевірити на прикладі й на порожньому вході"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you approach an algorithm task in an interview?"],
+      "keyPoints": [
+        "Clarify the input, sizes and edge cases",
+        "Say a simple solution and its complexity first",
+        "Find the bottleneck: repeated search suggests a hash table, order suggests sorting or two pointers",
+        "Think aloud while you write",
+        "Check it on an example and on empty input"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Когда BFS лучше DFS?"],
+      "keyPoints": [
+        "BFS находит кратчайший путь в графе без весов",
+        "DFS удобен для циклов, компонент и топологической сортировки",
+        "Оба O(V + E)",
+        "BFS хранит весь фронт, DFS только путь",
+        "Глубокая рекурсия переполнит стек, тогда нужен свой стек"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Коли BFS кращий за DFS?"],
+      "keyPoints": [
+        "BFS знаходить найкоротший шлях у графі без ваг",
+        "DFS зручний для циклів, компонент і топологічного сортування",
+        "Обидва O(V + E)",
+        "BFS зберігає весь фронт, DFS лише шлях",
+        "Глибока рекурсія переповнить стек, тоді потрібен власний стек"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["When is BFS better than DFS?"],
+      "keyPoints": [
+        "BFS finds the shortest path in a graph without weights",
+        "DFS suits cycles, components and topological sorting",
+        "Both are O(V + E)",
+        "BFS keeps the whole frontier, DFS only the path",
+        "Deep recursion overflows the stack, then use your own stack"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Расскажи о самом сложном техническом решении, которое ты принял."],
+      "keyPoints": [
+        "Ситуация и ограничения одной-двумя фразами",
+        "Какие были варианты и чем каждый плох",
+        "Почему выбрал этот и кого убедил",
+        "Результат в цифрах",
+        "Что сделал бы иначе сейчас"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Розкажи про найскладніше технічне рішення, яке ти ухвалив."],
+      "keyPoints": [
+        "Ситуація й обмеження одним-двома реченнями",
+        "Які були варіанти й чим кожен поганий",
+        "Чому обрав цей і кого переконав",
+        "Результат у цифрах",
+        "Що зробив би інакше зараз"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Tell me about the hardest technical decision you made."],
+      "keyPoints": [
+        "The situation and limits in one or two sentences",
+        "The options and the weakness of each",
+        "Why you chose this one and whom you convinced",
+        "The result in numbers",
+        "What you would do differently today"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Расскажи о конфликте с коллегой по техническому вопросу."],
+      "keyPoints": [
+        "Выбрать настоящий спор, а не удобный",
+        "Показать, что понял доводы другого",
+        "Чем решили: данные, прототип, чья ответственность",
+        "Что стало с проектом и с отношениями",
+        "Не выставлять коллегу глупым"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Розкажи про конфлікт із колегою щодо технічного питання."],
+      "keyPoints": [
+        "Обрати справжню суперечку, а не зручну",
+        "Показати, що зрозумів доводи іншого",
+        "Чим вирішили: дані, прототип, чия відповідальність",
+        "Що сталося з проєктом і зі стосунками",
+        "Не виставляти колегу дурним"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Tell me about a technical conflict with a colleague."],
+      "keyPoints": [
+        "Pick a real dispute, not a comfortable one",
+        "Show that you understood the other side",
+        "What settled it: data, a prototype, whose responsibility it was",
+        "What happened to the project and the relationship",
+        "Do not make the colleague look foolish"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Расскажи о своей ошибке, которая дошла до пользователей."],
+      "keyPoints": [
+        "Сказать прямо, что это была твоя ошибка",
+        "Как узнал и как быстро вернул работу",
+        "Кого и когда предупредил",
+        "Что изменил, чтобы это не повторилось",
+        "Без обвинений команды"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Розкажи про свою помилку, яка дійшла до користувачів."],
+      "keyPoints": [
+        "Сказати прямо, що це була твоя помилка",
+        "Як дізнався і як швидко повернув роботу",
+        "Кого й коли попередив",
+        "Що змінив, щоб це не повторилося",
+        "Без звинувачень команди"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Tell me about a mistake of yours that reached users."],
+      "keyPoints": [
+        "Say directly that it was your mistake",
+        "How you learned of it and how fast you restored service",
+        "Whom you told and when",
+        "What you changed so that it cannot happen again",
+        "No blame on the team"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как ты работаешь с техническим долгом?",
+        "Как убедить бизнес потратить время на рефакторинг?"
+      ],
+      "keyPoints": [
+        "Показать цену: сколько часов или сбоев это стоит",
+        "Чинить то, что часто меняют, а не всё подряд",
+        "Улучшать по пути вместе с задачами",
+        "Крупное делить на части с пользой у каждой",
+        "Пример с результатом"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": [
+        "Як ти працюєш із технічним боргом?",
+        "Як переконати бізнес витратити час на рефакторинг?"
+      ],
+      "keyPoints": [
+        "Показати ціну: скільки годин або збоїв це коштує",
+        "Лагодити те, що часто змінюють, а не все підряд",
+        "Покращувати дорогою разом із задачами",
+        "Велике ділити на частини з користю в кожної",
+        "Приклад із результатом"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you deal with technical debt?",
+        "How do you convince the business to spend time on refactoring?"
+      ],
+      "keyPoints": [
+        "Show the price: how many hours or failures it costs",
+        "Fix what changes often, not everything",
+        "Improve on the way, together with tasks",
+        "Split big work into parts that each bring value",
+        "An example with a result"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как ты помогаешь расти другим разработчикам?"],
+      "keyPoints": [
+        "Ревью объясняет причину, а не только указывает",
+        "Задачи чуть сложнее текущего уровня",
+        "Не решать за человека, а задавать вопросы",
+        "Делиться знанием письменно, чтобы хватило всем",
+        "Пример человека и что он теперь делает сам"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Як ти допомагаєш рости іншим розробникам?"],
+      "keyPoints": [
+        "Рев'ю пояснює причину, а не лише вказує",
+        "Задачі трохи складніші за поточний рівень",
+        "Не вирішувати за людину, а ставити запитання",
+        "Ділитися знанням письмово, щоб вистачило всім",
+        "Приклад людини і що вона тепер робить сама"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you help other developers grow?"],
+      "keyPoints": [
+        "A review explains the reason, it does not only point",
+        "Tasks slightly above the current level",
+        "Ask questions instead of solving it for them",
+        "Share knowledge in writing, so that it serves everyone",
+        "An example of a person and what they now do alone"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Требования неясны, а срок уже назван. Как поступишь?"],
+      "keyPoints": [
+        "Выяснить цель: какую проблему решаем",
+        "Записать предположения и показать заказчику",
+        "Предложить самое малое полезное решение к сроку",
+        "Назвать риски сразу, а не в конце",
+        "Показывать результат часто"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Вимоги нечіткі, а строк уже названо. Як вчиниш?"],
+      "keyPoints": [
+        "З'ясувати мету: яку проблему вирішуємо",
+        "Записати припущення й показати замовнику",
+        "Запропонувати найменше корисне рішення до строку",
+        "Назвати ризики одразу, а не наприкінці",
+        "Показувати результат часто"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["The requirements are unclear but the deadline is fixed. What do you do?"],
+      "keyPoints": [
+        "Find the goal: which problem do we solve",
+        "Write down assumptions and show them to the customer",
+        "Offer the smallest useful solution for the date",
+        "Name the risks now, not at the end",
+        "Show results often"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Почему ты ищешь новую работу и почему именно к нам?"],
+      "keyPoints": [
+        "Говорить о том, к чему идёшь, а не от чего бежишь",
+        "Связать свой опыт с задачами из вакансии",
+        "Назвать конкретную вещь о компании или продукте",
+        "Не критиковать прошлого работодателя",
+        "Уложиться в минуту"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "uk",
+      "state": "approved",
+      "wordings": ["Чому ти шукаєш нову роботу і чому саме до нас?"],
+      "keyPoints": [
+        "Говорити про те, до чого йдеш, а не від чого тікаєш",
+        "Пов'язати свій досвід із задачами з вакансії",
+        "Назвати конкретну річ про компанію або продукт",
+        "Не критикувати минулого роботодавця",
+        "Вкластися у хвилину"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["Why are you looking for a new job and why with us?"],
+      "keyPoints": [
+        "Talk about where you are going, not what you run from",
+        "Connect your experience with the tasks in the vacancy",
+        "Name one concrete thing about the company or product",
+        "Do not criticise the last employer",
+        "Keep it under a minute"
+      ],
+      "sourceUrl": null
+    }
+  ]
+}

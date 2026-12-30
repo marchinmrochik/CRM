@@ -1,7 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { languageNames, levelNames, type PreparationOverview } from '../../lib/preparation';
+import { api } from '../../lib/api';
+import {
+  fullStackTopics,
+  languageNames,
+  levelNames,
+  type PreparationOverview,
+} from '../../lib/preparation';
+import { useAction } from '../../components/actions';
 import { useAiState } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
@@ -78,10 +85,15 @@ function NextStep({ overview, name }: Props) {
   if (!topics.length)
     return step(
       t('Choose what to study'),
-      t('Pick a direction, then the technologies and your level in each of them.'),
-      <Link className="button primary" href="/preparation/topics">
-        {t('Choose topics')}
-      </Link>,
+      t(
+        'Take the ready set or pick a direction, then the technologies and your level in each of them.',
+      ),
+      <>
+        <ReadySet version={overview.version} />
+        <Link className="button" href="/preparation/topics">
+          {t('Choose topics')}
+        </Link>
+      </>,
     );
   if (topics.some((topic) => topic.drafts))
     return step(
@@ -119,6 +131,30 @@ function NextStep({ overview, name }: Props) {
     </Link>,
   );
 }
+/** Chooses everything that a senior full stack developer is asked about. */
+function ReadySet({ version }: { version: number }) {
+  const { t, locale } = useLocale();
+  const catalog = useCatalog();
+  const { error, run } = useAction();
+  const topics = fullStackTopics.flatMap((key) => {
+    const found = catalog.data?.technologies.find((item) => item.key === key && !item.hidden);
+    return found ? [{ technologyId: found.id, level: 'senior' as const }] : [];
+  });
+  return (
+    <>
+      <button
+        className="button primary"
+        disabled={!topics.length}
+        onClick={() =>
+          void run(() => api('preparation/study', { version, language: locale, topics }, 'PUT'))
+        }
+      >
+        {t('Full stack, Senior')}
+      </button>
+      <ErrorNotice error={error} />
+    </>
+  );
+}
 function Topics({ overview, name }: Props) {
   const { t } = useLocale();
   const aiState = useAiState('questions.generate');
@@ -144,7 +180,7 @@ function Topics({ overview, name }: Props) {
               <span>{t('Approved: {count}', { count: ready })}</span>
               <span>{t('Drafts: {count}', { count: drafts })}</span>
             </span>
-            {others > 0 && (
+            {!ready && !drafts && others > 0 && (
               <Link
                 className="topic-others"
                 href={`/preparation/questions?technologyId=${technologyId}&language=all`}

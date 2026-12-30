@@ -1,12 +1,19 @@
 import { notificationSettings } from './notifications/notification.domain';
 import { englishSettings } from './english/english.domain';
 import { periods } from './reminders';
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { z } from 'zod';
 import { aiRoutingSchema, repairAiRouting } from './ai/routing';
 import { parse } from './crm.service';
 import { Database } from './database';
 import type { Prisma } from './generated/prisma/client';
+import { demoOwner } from './owner';
 
 /**
  * Every schema accepts `{}` and fills in the defaults. `repair` reads a stored value that no longer
@@ -69,6 +76,9 @@ export class SettingsService {
     );
     const value = parse<unknown>(definitions[key].schema, data.value) as SettingValue<K> &
       Prisma.InputJsonValue;
+    // Prepared answers are true only for the invented vacancies of the demo.
+    if (ownerId !== demoOwner && JSON.stringify(value).includes('"provider":"demo"'))
+      throw new BadRequestException('Check the highlighted fields.');
     const changed = data.version
       ? await this.db.setting.updateMany({
           where: { ownerId, key, version: data.version },

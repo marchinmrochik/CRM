@@ -17,6 +17,22 @@ export const languages = Object.keys(languageNames) as Locale[];
 export const questionStates = ['draft', 'approved'] as const;
 export type QuestionState = (typeof questionStates)[number];
 export const maxWordings = 3;
+/** Topics of the ready question set, by their permanent keys. */
+export const fullStackTopics = [
+  'javascript',
+  'typescript',
+  'react',
+  'nodejs',
+  'databases',
+  'apis-networks',
+  'system-design',
+  'application-security',
+  'docker-kubernetes',
+  'ci-cd',
+  'git',
+  'algorithms',
+  'behavioural',
+];
 /** How many new questions AI prepares for a topic. */
 export const newQuestions = { usual: 15, most: 50, inOneRequest: 5 };
 

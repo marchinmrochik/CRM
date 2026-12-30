@@ -60,7 +60,6 @@ export const voice: Message[] = [
     'Показаны только голоса, которые работают без интернета. Выбор хранится в этом браузере и сохраняется сразу.',
     'Показано лише голоси, які працюють без інтернету. Вибір зберігається в цьому браузері одразу.',
   ],
-  ['Speed', 'Скорость', 'Швидкість'],
   ['How to add a voice', 'Как добавить голос', 'Як додати голос'],
   [
     'In Windows open Settings, Time and language, Speech, Manage voices, Add voices. Choose the language, wait for the download and restart the browser.',

@@ -14,7 +14,7 @@ import { ResumeService } from './resume.service';
 import { OperationsService, workerInterrupted } from './operations.service';
 import { scheduleBackup, runBackup } from './backups';
 import { settings, testRun } from './config';
-import { ownerId } from './crm.controller';
+import { localOwner } from './owner';
 import { OperationError } from './operation-error';
 import { SettingsService } from './settings.service';
 import { childEnvironment } from './ai/child-environment';
@@ -287,7 +287,7 @@ async function tick() {
     await operations.recover();
     if (!testRun && Date.now() >= checkBackupsAt) {
       checkBackupsAt = Date.now() + 60000;
-      await scheduleBackup(ownerId, appSettings, operations).catch(() =>
+      await scheduleBackup(localOwner, appSettings, operations).catch(() =>
         log('backup_schedule_failed'),
       );
     }
@@ -299,7 +299,7 @@ async function tick() {
     if (Date.now() >= checkNotificationsAt) {
       checkNotificationsAt = Date.now() + 60000;
       // Showing a message can take seconds, and other work does not wait for it.
-      void notifications.run(ownerId).catch(() => log('notification_failed'));
+      void notifications.run(localOwner).catch(() => log('notification_failed'));
     }
     queueHealthy = (await redis.ping()) === 'PONG';
     const pending = await db.operationRun.findMany({
@@ -327,7 +327,7 @@ async function tick() {
   } finally {
     try {
       const available = workerAi();
-      aiStatus = overallState((await appSettings.get(ownerId, 'ai.routing')).value, available);
+      aiStatus = overallState((await appSettings.get(localOwner, 'ai.routing')).value, available);
       const state = {
         queueHealthy,
         aiStatus,

@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Inject, Param, Post, Put } from '@nestjs/common';
-import { ownerId } from '../crm.controller';
+import { Owner } from '../owner';
 import { BriefService } from './brief.service';
 import { DebriefService } from './debrief.service';
 
@@ -9,22 +9,35 @@ export class InterviewHelpController {
     @Inject(BriefService) private readonly briefs: BriefService,
     @Inject(DebriefService) private readonly debriefs: DebriefService,
   ) {}
-  @Get('brief') brief(@Param('id') id: string) {
+  @Get('brief') brief(@Owner() ownerId: string, @Param('id') id: string) {
     return this.briefs.get(ownerId, id);
   }
-  @Put('brief') saveBrief(@Param('id') id: string, @Body() body: unknown) {
+  @Put('brief') saveBrief(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.briefs.save(ownerId, id, body);
   }
-  @Get('asked') asked(@Param('id') id: string) {
+  @Get('asked') asked(@Owner() ownerId: string, @Param('id') id: string) {
     return this.debriefs.list(ownerId, id);
   }
-  @Post('asked') addAsked(@Param('id') id: string, @Body() body: unknown) {
+  @Post('asked') addAsked(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.debriefs.add(ownerId, id, body);
   }
-  @Post('asked/review') review(@Param('id') id: string, @Body() body: unknown) {
+  @Post('asked/review') review(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
     return this.debriefs.review(ownerId, id, body);
   }
   @Put('asked/:askedId') updateAsked(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Param('askedId') askedId: string,
     @Body() body: unknown,
@@ -32,12 +45,14 @@ export class InterviewHelpController {
     return this.debriefs.update(ownerId, id, askedId, body);
   }
   @Delete('asked/:askedId') removeAsked(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Param('askedId') askedId: string,
   ) {
     return this.debriefs.remove(ownerId, id, askedId);
   }
   @Post('asked/:askedId/bank') toBank(
+    @Owner() ownerId: string,
     @Param('id') id: string,
     @Param('askedId') askedId: string,
     @Body() body: unknown,
