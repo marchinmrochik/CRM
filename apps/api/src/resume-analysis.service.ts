@@ -11,7 +11,13 @@ import { analysisInputSchema, analysisSchema, resumeAnalysis } from './ai/tasks/
 import { parse } from './crm.service';
 import { Database } from './database';
 import type { Prisma } from './generated/prisma/client';
-import { contentSchema, evidenceProblem, profileSchema, requirementsSchema } from './resume.domain';
+import {
+  fromProfile,
+  contentSchema,
+  evidenceProblem,
+  profileSchema,
+  requirementsSchema,
+} from './resume.domain';
 import { ResumeService } from './resume.service';
 
 @Injectable()
@@ -21,6 +27,32 @@ export class ResumeAnalysisService {
     @Inject(ResumeService) private readonly resumes: ResumeService,
     @Inject(AiService) private readonly ai: AiService,
   ) {}
+  async tailor(ownerId: string, id: string, body: unknown) {
+    const data = parse(
+      z.object({ revision: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),
+      body,
+    );
+    const [draft, profile] = await Promise.all([
+      this.resumes.draft(ownerId, id),
+      this.resumes.profile(ownerId),
+    ]);
+    if (draft.revision !== data.revision || profile?.revision !== draft.profileRevision)
+      throw new ConflictException('Profile or draft changed. Create or reload the draft.');
+    const { title, description } = draft.vacancySnapshot as { title: string; description: string };
+    const { blocks } = fromProfile(parse(profileSchema, draft.profileSnapshot));
+    return this.ai.start(
+      ownerId,
+      'resume.tailor',
+      {
+        draftId: id,
+        revision: draft.revision,
+        profileRevision: draft.profileRevision,
+        vacancy: { title, description },
+        facts: blocks,
+      },
+      { targetId: id, key: id + ':' + draft.revision },
+    );
+  }
   async analyze(ownerId: string, id: string, body: unknown) {
     const data = parse(
       z.object({ revision: z.number().int().nonnegative(), consent: z.literal(true) }).strict(),

@@ -96,7 +96,7 @@ async function runAi(
   attemptId: string,
   signal: AbortSignal,
 ) {
-  if (run.kind === 'resume.analyze')
+  if (run.kind === 'resume.analyze' || run.kind === 'resume.tailor')
     await resumes.assertCurrent(
       run.ownerId,
       run.input as { draftId: string; revision: number; profileRevision: number },

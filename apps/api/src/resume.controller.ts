@@ -69,6 +69,9 @@ export class ResumeController {
   @Post('resume-drafts/:id/publish') publish(@Param('id') id: string, @Body() body: unknown) {
     return this.operations.publish(ownerId, id, body);
   }
+  @Post('resume-drafts/:id/tailor') tailor(@Param('id') id: string, @Body() body: unknown) {
+    return this.analysis.tailor(ownerId, id, body);
+  }
   @Post('resume-drafts/:id/analyze') analyze(@Param('id') id: string, @Body() body: unknown) {
     return this.analysis.analyze(ownerId, id, body);
   }

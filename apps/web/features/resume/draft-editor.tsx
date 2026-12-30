@@ -8,6 +8,7 @@ import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Form } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { DraftProposal } from './draft-proposal';
 import { DraftContent } from './draft-content';
 import { DraftOperations } from './draft-operations';
 import { DraftRequirements } from './draft-requirements';
@@ -42,6 +43,7 @@ export function DraftEditor({ draft }: { draft: Draft }) {
           'Reword confirmed experience; never add experience you do not have. Publication requires your approval.',
         )}
       </div>
+      <DraftProposal draft={draft} disabled={dirty || !!publishId} />
       <Form
         submit={t('Save draft')}
         disabled={!!publishId}

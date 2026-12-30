@@ -281,3 +281,24 @@ describe('AI runs', () => {
     await expect(ai.start(owner, 'resume.analyze', { draftId })).rejects.toThrow('highlighted');
   });
 });
+
+it('limits tailoring to the selected draft and approved evidence, independently of other AI tasks', async () => {
+  const start = () => analysis.tailor(owner, draftId, { revision: 0, consent: true });
+  await expect(analysis.tailor(owner, draftId, { revision: 0, consent: false })).rejects.toThrow();
+  await expect(
+    analysis.tailor(owner + '-other', draftId, { revision: 0, consent: true }),
+  ).rejects.toThrow();
+  await expect(analysis.tailor(owner, draftId, { revision: 42, consent: true })).rejects.toThrow();
+  const run = await start();
+  expect((await start()).id).toBe(run.id);
+  const stored = await operations.get(owner, run.id);
+  expect(stored.kind).toBe('resume.tailor');
+  expect(stored.input).toMatchObject({
+    draftId,
+    facts: [{ text: 'React.' }],
+    vacancy: { title: 'React Engineer' },
+  });
+  expect(JSON.stringify(stored.input)).not.toMatch(
+    /Synthetic Candidate|synthetic@example|Synthetic AI Company|applicationId/,
+  );
+});

@@ -21,6 +21,46 @@ export function VacanciesPage() {
     queryKey: ['vacancies'],
     queryFn: () => api<Vacancy[]>('vacancies'),
   });
+  const [creating, setCreating] = useState(false);
+  const tasks = useQuery({
+    queryKey: ['ai-tasks'],
+    queryFn: () => api<Record<string, { state: string }>>('ai/tasks'),
+  });
+  const available = tasks.data?.['resume.tailor']?.state === 'ready';
+  const tailor = async (vacancy: Vacancy) => {
+    if (
+      available &&
+      !confirm(
+        t(
+          'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
+        ),
+      )
+    )
+      return;
+    setCreating(true);
+    try {
+      const draft = await api<{ id: string; revision: number }>('resume-drafts', {
+        vacancyId: vacancy.id,
+        vacancyRevision: vacancy.revision,
+        name: vacancy.title.slice(0, 160),
+      });
+      const href = '/resume/drafts/' + draft.id;
+      if (available) {
+        try {
+          await api('resume-drafts/' + draft.id + '/tailor', {
+            revision: draft.revision,
+            consent: true,
+          });
+        } catch {
+          router.push(href + '?proposal=unavailable');
+          return;
+        }
+      }
+      router.push(href);
+    } finally {
+      setCreating(false);
+    }
+  };
   const prepare = async (vacancy: Vacancy) => {
     const repeat = (vacancy._count?.applications ?? 0) > 0;
     if (
@@ -85,6 +125,13 @@ export function VacanciesPage() {
               </select>
               <button className="button" onClick={() => setEditing(vacancy)}>
                 {t('Edit')}
+              </button>
+              <button
+                className="button"
+                disabled={creating || tasks.isPending}
+                onClick={() => void run(() => tailor(vacancy))}
+              >
+                {t(available ? 'Tailor with AI' : 'Create resume draft')}
               </button>
               <DeleteRecord kind="vacancies" record={vacancy} />
               <button className="button primary" onClick={() => void run(() => prepare(vacancy))}>

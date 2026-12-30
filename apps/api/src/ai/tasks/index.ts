@@ -1,9 +1,11 @@
+import { resumeTailor } from './resume-tailor';
 import { resumeImport } from './resume-import';
 import { vacancyParse } from './vacancy-parse';
 import type { AiTask } from '../task';
 import { resumeAnalysis } from './resume-analysis';
 
 export const aiTasks = {
+  'resume.tailor': resumeTailor,
   'resume.import': resumeImport,
   'vacancy.parse': vacancyParse,
   'resume.analyze': resumeAnalysis,

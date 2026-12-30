@@ -429,6 +429,13 @@ describe('choice of the provider', () => {
 describe('test provider', () => {
   const factId = randomUUID();
   const samples: Record<keyof typeof fixtures, unknown> = {
+    'resume.tailor': {
+      draftId: randomUUID(),
+      revision: 0,
+      profileRevision: 1,
+      vacancy: { title: 'Engineer', description: 'React required. Kubernetes preferred.' },
+      facts: [{ factId, kind: 'skill', title: 'Skills', text: 'React', context: '' }],
+    },
     'resume.import': { text: 'Skills: TypeScript' },
     'vacancy.parse': {
       description:

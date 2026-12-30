@@ -103,13 +103,21 @@ export class ResumeService {
   }
   async create(ownerId: string, body: unknown) {
     const data = parse(
-      z.object({ name: z.string().trim().min(1).max(160), vacancyId: z.uuid() }).strict(),
+      z
+        .object({
+          name: z.string().trim().min(1).max(160),
+          vacancyId: z.uuid(),
+          vacancyRevision: revision.optional(),
+        })
+        .strict(),
       body,
     );
     const [profile, vacancy] = await Promise.all([
       this.profile(ownerId),
       this.crm.vacancy(ownerId, data.vacancyId),
     ]);
+    if (data.vacancyRevision !== undefined && vacancy.revision !== data.vacancyRevision)
+      throw new ConflictException('Vacancy changed. Reload before retrying.');
     if (!profile) throw new BadRequestException('Save your profile before creating a resume.');
     const snapshot = parse(profileSchema, profile.content);
     const content = fromProfile(snapshot);

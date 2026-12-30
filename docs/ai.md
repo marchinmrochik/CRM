@@ -41,6 +41,12 @@ The original text and detected contact fields stay in the local preview. The pro
 
 Only suggestions with matching source excerpts can be added. New facts start unapproved. Filling empty contact fields or adding selected facts changes the editor only. Saving the profile is a separate action.
 
+### Tailored resumes
+
+A vacancy creates a draft from the current approved profile. With consent the worker runs `resume.tailor` on its captured vacancy title, description and approved evidence blocks. The profile contact fields, unapproved facts and other applications are excluded. The worker checks draft and profile revisions before calling a provider.
+
+A proposed headline and each ordered block cite one fact. The API keeps the source title and context, accepts shortened wording using the cited vocabulary and checks exact vacancy quotes and evidence references separately. Invalid entries contribute to the skipped count. Missing evidence stays in the requirement list. Vocabulary matching alone cannot verify meaning. Review the cited source before saving a proposal. Saving replaces the draft at its expected revision. PDF publication requires separate approval.
+
 ### Add a task
 
 1. Create `tasks/<name>.ts` with `defineAiTask`: id, input and output schema, prompt, limits and an optional `check`. The prompt returns only the data that the provider needs. `check` drops unusable items or throws `InvalidAnswer`.
