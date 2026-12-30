@@ -65,6 +65,7 @@ it('does not mistake ordinary words and the addressed company for claims', () =>
   const text =
     'I am ready to go further, learn at every node and spring into work at Fiction Labs.';
   expect(letterIssues(content, text, 'Fiction Labs')).toEqual([]);
+  expect(letterIssues(content, 'At Fiction Labs I write code.', 'Fiction Labs')).toEqual([]);
   expect(letterIssues(content, 'I write Go and Spring.').map((i) => i.value)).toEqual([
     'Go',
     'Spring',

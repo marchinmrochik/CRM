@@ -128,7 +128,8 @@ function claims(input: string, evidence = false): Claim[] {
     if (item && (evidence || !ordinary.has(value))) add(item.kind, value, item.key);
   }
   for (const [, value] of text.matchAll(company)) {
-    add('employer', value.replace(/[.]+$/u, ''));
+    // In "At Acme I built" the pronoun is not a part of the name.
+    add('employer', value.replace(/ I$/u, '').replace(/[.]+$/u, ''));
   }
   const rest = text
     .replace(/(?<![\p{L}\p{N}])k8s(?![\p{L}\p{N}])/giu, ' ')
