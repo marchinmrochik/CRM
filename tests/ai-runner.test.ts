@@ -429,6 +429,7 @@ describe('choice of the provider', () => {
 describe('test provider', () => {
   const factId = randomUUID();
   const samples: Record<keyof typeof fixtures, unknown> = {
+    'resume.import': { text: 'Skills: TypeScript' },
     'vacancy.parse': {
       description:
         'Title: Senior Role\nCompany: Example\nRequired: Permit\nLevel: Senior\nLocation: Remote\nReact 4500 EUR/month',

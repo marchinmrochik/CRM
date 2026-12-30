@@ -33,6 +33,14 @@ In the web app use `components/ai-task.tsx`:
 - `onFinish` is called once when a run that the page saw waiting or running ends; check `run.status`. It is not called for a run that had ended before the page was opened, nor when `start` returns a shared run that has already ended.
 - `AiTaskStatus` shows progress, errors including those of `start`, retry and cancel. It needs a text that says how to do the work without AI.
 
+### Resume import
+
+The signed-in profile editor reads one PDF up to 5 MB in memory. An isolated worker checks structure and active content before local text extraction. It uses the bundled PDF.js parser in unpdf with a time and memory limit. Encrypted files, unreadable scans and documents over 100 pages or 60,000 characters require a different copy. The import endpoint does not store the PDF.
+
+The original text and detected contact fields stay in the local preview. The proposed AI input starts at a recognized resume section. A local filter removes detected contact lines. Recognition is heuristic. Review the text, remove private lines and confirm before using AI. Each edit clears consent. Unknown layouts support manual copying. The API filters the reviewed text again before creating a `resume.import` operation. The operation stores this reviewed input and its result.
+
+Only suggestions with matching source excerpts can be added. New facts start unapproved. Filling empty contact fields or adding selected facts changes the editor only. Saving the profile is a separate action.
+
 ### Add a task
 
 1. Create `tasks/<name>.ts` with `defineAiTask`: id, input and output schema, prompt, limits and an optional `check`. The prompt returns only the data that the provider needs. `check` drops unusable items or throws `InvalidAnswer`.

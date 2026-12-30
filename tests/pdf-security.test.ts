@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
-import { validateUploadedPdf } from '../apps/api/src/pdf-validation';
+import { validateUploadedPdf, readResumePdf } from '../apps/api/src/pdf-validation';
 async function document() {
   const doc = await PDFDocument.create();
   doc.addPage();
@@ -35,4 +35,20 @@ describe('PDF upload structural boundary', () => {
     for (let i = 0; i < 100; i++) doc.addPage();
     await expect(validateUploadedPdf(Buffer.from(await doc.save()))).rejects.toThrow('1–100 pages');
   });
+});
+
+it('reads selectable text locally and distinguishes scan, damage, oversized and encrypted inputs', async () => {
+  const doc = await document();
+  await expect(readResumePdf(Buffer.from(await doc.save()))).rejects.toThrow('scan');
+  doc.getPage(0).drawText('Example Engineer', { x: 40, y: 600 });
+  doc.getPage(0).drawText('Skills: TypeScript', { x: 40, y: 560 });
+  const text = await readResumePdf(Buffer.from(await doc.save()));
+  expect(text).toContain('Example Engineer');
+  expect(text).toContain('Skills: TypeScript');
+  await expect(readResumePdf(Buffer.from('broken'))).rejects.toThrow('Damaged');
+  await expect(readResumePdf(Buffer.alloc(5 * 1024 * 1024 + 1))).rejects.toThrow('5 MB');
+  doc.context.trailerInfo.Encrypt = doc.context.register(doc.context.obj({ Filter: 'Standard' }));
+  await expect(
+    readResumePdf(Buffer.from(await doc.save({ useObjectStreams: false }))),
+  ).rejects.toThrow('encrypted');
 });

@@ -1,3 +1,12 @@
+import { BadRequestException, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+import { readResumePdf } from './pdf-validation';
+import { localProfile } from './profile-import';
+import { parse } from './crm.service';
+import { AiService } from './ai/ai.service';
+import { importInput } from './ai/tasks/resume-import';
 import { Body, Controller, Get, Inject, Param, Patch, Post, Put, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
@@ -9,10 +18,36 @@ import { ResumeAnalysisService } from './resume-analysis.service';
 @Controller('api/v1')
 export class ResumeController {
   constructor(
+    @Inject(AiService) private readonly ai: AiService,
     @Inject(ResumeService) private readonly resumes: ResumeService,
     @Inject(OperationsService) private readonly operations: OperationsService,
     @Inject(ResumeAnalysisService) private readonly analysis: ResumeAnalysisService,
   ) {}
+  @Post('profile/extract')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0, parts: 2 },
+    }),
+  )
+  async extract(@UploadedFile() file?: Express.Multer.File) {
+    if (
+      !file ||
+      file.mimetype !== 'application/pdf' ||
+      !file.originalname.toLowerCase().endsWith('.pdf')
+    )
+      throw new BadRequestException('Choose a PDF resume.');
+    return localProfile(await readResumePdf(file.buffer));
+  }
+  @Post('profile/import')
+  async propose(@Body() body: unknown) {
+    const { text, id } = parse(
+      z.object({ id: z.uuid(), text: z.string().max(60000), consent: z.literal(true) }).strict(),
+      body,
+    );
+    const input = parse(importInput, { text });
+    const key = createHash('sha256').update(id).update(input.text).digest('hex');
+    return this.ai.start(ownerId, 'resume.import', input, { targetId: id, key });
+  }
   @Get('profile') async profile(@Res() res: Response) {
     res.json(await this.resumes.profile(ownerId));
   }

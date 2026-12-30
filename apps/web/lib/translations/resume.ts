@@ -1,6 +1,87 @@
 import type { Message } from './message';
 
 export const resume: Message[] = [
+  [
+    'PDF validation is busy. Try again.',
+    'Проверка PDF занята. Повторите попытку.',
+    'Перевірка PDF зайнята. Спробуйте ще раз.',
+  ],
+  ['Resume import', 'Импорт резюме', 'Імпорт резюме'],
+  ['The PDF exceeds 5 MB.', 'PDF превышает 5 МБ.', 'PDF перевищує 5 МБ.'],
+  [
+    'Damaged or incomplete PDF.',
+    'PDF повреждён или загружен не полностью.',
+    'PDF пошкоджено або завантажено не повністю.',
+  ],
+  [
+    'PDF is damaged, contains active content or exceeds 100 pages.',
+    'PDF повреждён, содержит активные элементы или больше 100 страниц.',
+    'PDF пошкоджено, він містить активні елементи або понад 100 сторінок.',
+  ],
+  [
+    'No readable text. Use a PDF with a text layer instead of a scan.',
+    'Текст не найден. Выберите PDF с текстовым слоем вместо скана.',
+    'Текст не знайдено. Виберіть PDF із текстовим шаром замість скану.',
+  ],
+  [
+    'This PDF is encrypted. Choose an unlocked copy.',
+    'PDF зашифрован. Выберите копию без пароля.',
+    'PDF зашифровано. Виберіть копію без пароля.',
+  ],
+  [
+    'The PDF contains over 60,000 characters.',
+    'В PDF больше 60 000 символов.',
+    'У PDF понад 60 000 символів.',
+  ],
+  [
+    'Added to the editor. Review the facts and save your profile.',
+    'Добавлено в редактор. Проверьте факты и сохраните профиль.',
+    'Додано до редактора. Перевірте факти та збережіть профіль.',
+  ],
+  [
+    'No matching evidence found. Copy text into your profile by hand.',
+    'Не удалось подтвердить сведения. Перенесите текст вручную.',
+    'Не вдалося підтвердити відомості. Перенесіть текст вручну.',
+  ],
+  ['Proposed facts', 'Предложенные факты', 'Запропоновані факти'],
+  [
+    'Choose fewer facts. A profile holds up to 60.',
+    'Выберите меньше фактов. В профиле может быть до 60.',
+    'Виберіть менше фактів. У профілі може бути до 60.',
+  ],
+  ['Add selection to editor', 'Добавить выбранное в редактор', 'Додати вибране до редактора'],
+  ['Extracted text', 'Текст из PDF', 'Текст із PDF'],
+  ['Detected contact details', 'Найденные контакты', 'Знайдені контакти'],
+  [
+    'Fill empty contact fields',
+    'Заполнить пустые поля контактов',
+    'Заповнити порожні поля контактів',
+  ],
+  ['Text for AI', 'Текст для ИИ', 'Текст для ШІ'],
+  [
+    'No section heading recognized. Copy the extracted text into your profile by hand.',
+    'Заголовки разделов не найдены. Перенесите текст в профиль вручную.',
+    'Заголовків розділів не знайдено. Перенесіть текст до профілю вручну.',
+  ],
+  [
+    'You can copy the extracted text into the fields below.',
+    'Текст можно перенести в поля ниже вручную.',
+    'Текст можна перенести в поля нижче вручну.',
+  ],
+  [
+    'I checked this text for personal details and agree to send it to the configured AI provider.',
+    'Я проверил, что в тексте нет личных данных, и согласен отправить его выбранному провайдеру ИИ.',
+    'Я перевірив, що в тексті немає особистих даних, і погоджуюся надіслати його обраному провайдеру ШІ.',
+  ],
+  ['Suggest profile facts', 'Предложить факты для профиля', 'Запропонувати факти для профілю'],
+  [
+    'PDF files up to 5 MB are read locally. Nothing is saved to your profile until you save the form.',
+    'PDF до 5 МБ обрабатывается на этом компьютере. Профиль изменится только после сохранения формы.',
+    'PDF до 5 МБ обробляється на цьому комп’ютері. Профіль зміниться лише після збереження форми.',
+  ],
+  ['Choose a PDF resume.', 'Выберите резюме в PDF.', 'Виберіть резюме у PDF.'],
+  ['Reading PDF…', 'Читаем PDF…', 'Читаємо PDF…'],
+  ['Close PDF preview', 'Закрыть просмотр PDF', 'Закрити перегляд PDF'],
   ['Move bullet up {number}', 'Поднять пункт {number}', 'Підняти пункт {number}'],
   ['Move bullet down {number}', 'Опустить пункт {number}', 'Опустити пункт {number}'],
   ['Remove bullet {number}', 'Удалить пункт {number}', 'Видалити пункт {number}'],
