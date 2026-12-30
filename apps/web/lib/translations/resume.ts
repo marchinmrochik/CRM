@@ -136,7 +136,6 @@ export const resume: Message[] = [
     'Неподтверждённые сведения в сохранённом черновике',
     'Непідтверджені відомості у збереженій чернетці',
   ],
-  ['Check these suggestions', 'Проверьте эти предложения', 'Перевірте ці пропозиції'],
   [
     'Resolve unverified facts before publishing.',
     'Перед публикацией проверьте неподтверждённые сведения.',
@@ -177,6 +176,16 @@ export const resume: Message[] = [
     'Proposed changes are separate from the saved draft. Check the evidence before saving.',
     'Сохранённый черновик пока не изменён. Проверьте основания для изменений перед сохранением.',
     'Збережена чернетка ще не змінилася. Перевірте підстави для змін перед збереженням.',
+  ],
+  [
+    'Your own wording was kept where AI added facts you did not confirm: {count}',
+    'Оставлены ваши формулировки там, где ИИ добавил неподтверждённые факты: {count}',
+    'Залишено ваші формулювання там, де ШІ додав непідтверджені факти: {count}',
+  ],
+  [
+    'New words, check that they are true: {words}',
+    'Новые слова, проверьте, что это правда: {words}',
+    'Нові слова, перевірте, що це правда: {words}',
   ],
   [
     'Skipped invalid proposal items: {count}',

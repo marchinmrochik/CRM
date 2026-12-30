@@ -95,14 +95,14 @@ function LetterEditor({ application, close }: { application: Application; close:
     text !== (original.coverLetter ?? '') ||
     (!!original.coverLetter && language !== original.letterLanguage);
   useUnsavedChanges(dirty);
-  async function save(remove = false) {
+  async function save(remove = false, confirmed = false) {
     if (remove && !confirm(t('Remove the saved cover letter?'))) return;
     setBusy(true);
     setError(null);
     try {
       const reply = await api<{ saved: boolean; issues: Issue[] }>(
         path,
-        { revision: original.revision, letter: remove ? null : { language, text } },
+        { revision: original.revision, letter: remove ? null : { language, text }, confirmed },
         'PUT',
       );
       if (!reply.saved) {
@@ -190,6 +190,16 @@ function LetterEditor({ application, close }: { application: Application; close:
           />
         </Field>
         <Warnings issues={issues} />
+        {!!issues.length && (
+          <button
+            type="button"
+            className="button"
+            disabled={busy || !text.trim()}
+            onClick={() => void save(false, true)}
+          >
+            {t('I checked these facts, save the letter')}
+          </button>
+        )}
         <ErrorNotice error={error} />
         <div className="button-row">
           <button

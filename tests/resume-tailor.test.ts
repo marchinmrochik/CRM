@@ -53,8 +53,12 @@ it('preserves valid pieces and order when some references, quotes and wording fa
   expect(result).toMatchObject({
     revision: 2,
     skipped: 8,
+    kept: 1,
     headline: { factId: summaryId, text: 'Developer' },
-    blocks: [{ factId: summaryId, text: 'Built interfaces.' }, skill],
+    blocks: [
+      { factId, text: 'React, HTML and CSS.', newWords: [] },
+      { factId: summaryId, text: 'Built interfaces.', newWords: [] },
+    ],
     requirements: [requirement, gap],
   });
   expect(JSON.stringify(result.blocks)).not.toContain('Kubernetes');
@@ -91,14 +95,28 @@ it('sends only the vacancy and cited evidence with detected contacts hidden', as
   expect(sent).toContain('React');
 });
 
-it('flags changed units even when vocabulary is grounded', () => {
+it('accepts other wording and names the words the owner has to check', () => {
+  const partial = resumeTailor.output.parse({
+    headline: { factId: summaryId, text: 'React developer' },
+    blocks: [{ factId: summaryId, text: 'Developed accessible user interfaces.' }],
+    requirements: [],
+  });
+  expect(validateProposal(partial, input)).toMatchObject({
+    skipped: 0,
+    kept: 0,
+    headline: { text: 'React developer', newWords: [] },
+    blocks: [{ text: 'Developed accessible user interfaces.', newWords: ['accessible'] }],
+  });
+});
+it('keeps the wording of the fact when a unit was changed', () => {
   const facts = [{ ...input.facts[0], text: 'Managed 12 users' }];
   const partial = resumeTailor.output.parse({
     headline: null,
     blocks: [{ factId, text: '12%' }],
     requirements: [],
   });
-  expect(validateProposal(partial, { ...input, facts }).issues).toMatchObject([
-    { factId, kind: 'number', value: '12%' },
-  ]);
+  expect(validateProposal(partial, { ...input, facts })).toMatchObject({
+    kept: 1,
+    blocks: [{ factId, text: 'Managed 12 users' }],
+  });
 });

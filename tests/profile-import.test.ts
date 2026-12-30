@@ -25,6 +25,18 @@ const source = [
   'Created dashboards',
   'Tested releases',
 ].join('\n');
+it('keeps periods of work and hides messengers and unlabelled addresses', () => {
+  const kept = ['Experience', 'Orbit, developer', '03.2019 - 05.2021', '01.06.2021 - 01.02.2023'];
+  const hidden = [
+    'skype: ivan.dev',
+    'Telegram @ivan_dev',
+    'Україна, 01001, м. Київ, просп. Перемоги 37',
+    '12 Main St, Springfield, IL 62704',
+    '415 555 2671',
+  ];
+  const { reviewed } = localProfile(['Ivan Petrov', ...kept, ...hidden].join('\n'));
+  expect(reviewed.split('\n')).toEqual(kept);
+});
 it('keeps contacts local even if repeated after a heading and sends only reviewed content to the provider', async () => {
   const preview = localProfile(source);
   expect(preview.contacts).toMatchObject({

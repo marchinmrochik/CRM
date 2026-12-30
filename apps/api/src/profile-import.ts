@@ -9,13 +9,18 @@ const addressLabel =
 const postal =
   /(?:\b(?:street|avenue|apartment|road|lane|st\.|ave\.|blvd\.|rd\.)|(?:^|\s)(?:ул\.|вул\.|улица|вулиця|проспект|буд\.|кв\.))\s*/iu;
 const link = /(?:https?:\/\/|www\.|(?:github|linkedin|gitlab)\.com\/)[^\s|,;]+/iu;
+const messenger =
+  /(?<!\p{L})(?:skype|telegram|tg|viber|whatsapp|discord|телеграмм?|скайп|вайбер)\s*[:@–-]|(?:^|\s)@[\w.-]{3,}/iu;
+const place =
+  /(?<!\p{L})(?:просп\.|пр-т|проспект|бул\.|бульв\.|пл\.|пров\.|пер\.|обл\.)|(?<!\d)\d{5,6}(?!\d).*(?<!\p{L})(?:м|г|с)\.\s*\p{Lu}|(?<!\p{L})\p{Lu}{2}\s+\d{5}(?!\d)/u;
+// Periods of work look like phone numbers once the separators are gone.
+const moment = String.raw`(?:(?:\d{1,2}[./-])?\d{1,2}[./-](?:19|20)\d\d|(?:19|20)\d\d(?:[./-]\d{1,2}){0,2})`;
+const period = new RegExp(String.raw`(?<!\d)${moment}(?:\s*[-–—]+\s*${moment})?(?!\d)`, 'gu');
 const phone = /(?<!\d)(?:\+?[\d(][\d ().-]{7,22}\d)(?!\d)/u;
 const mail = /[^\s<>@|]+@[^\s<>@|]+\.[\p{L}]{2,24}/u;
 function contactNumber(line: string) {
-  const value = line.match(phone)?.[0];
-  return value && value.replace(/\D/g, '').length >= 9 && !/^\d{4}[-.]\d{2}\s*[-–]/.test(value)
-    ? value
-    : '';
+  const value = line.replace(period, ' ').match(phone)?.[0];
+  return value && value.replace(/\D/g, '').length >= 9 ? value : '';
 }
 export function localProfile(text: string) {
   const lines = text
@@ -57,6 +62,8 @@ export function localProfile(text: string) {
               !nameLabel.test(line) &&
               !addressLabel.test(line) &&
               !postal.test(line) &&
+              !place.test(line) &&
+              !messenger.test(line) &&
               !contactNumber(line) &&
               !link.test(line) &&
               !mail.test(line) &&

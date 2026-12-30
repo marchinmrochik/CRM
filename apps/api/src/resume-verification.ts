@@ -114,7 +114,9 @@ const normalize = (s: string) => s.normalize('NFKC').replace(/\s+/gu, ' ').trim(
 const company =
   /(?<!\p{L})(?:[Aa]t|[Ww]orked for|[Ee]mployer|[Cc]ompany|[Кк]омпании|[Кк]омпанії|[Рр]аботал[аи]? в|[Пп]рацюва(?:в|ла|ли) [ув]|[Рр]оботодавець|[Рр]аботодатель)\s*:?\s+["«“]?(\p{Lu}[\p{L}\d&.-]*(?: +\p{Lu}[\p{L}\d&.-]*){0,4})/gu;
 
-function claims(input: string): Claim[] {
+// These names are also ordinary words, so only the capitalised form is a claim about a technology.
+const ordinary = new Set(['go', 'node', 'spring', 'rust', 'ruby', 'swift', 'spark', 'flask']);
+function claims(input: string, evidence = false): Claim[] {
   const text = input.normalize('NFKC');
   const found: Claim[] = [];
   function add(kind: Kind, value: string, key = normalize(value)) {
@@ -123,7 +125,7 @@ function claims(input: string): Claim[] {
   }
   for (const [value] of text.matchAll(term)) {
     const item = dictionary.get(value.toLowerCase());
-    if (item) add(item.kind, value, item.key);
+    if (item && (evidence || !ordinary.has(value))) add(item.kind, value, item.key);
   }
   for (const [, value] of text.matchAll(company)) {
     add('employer', value.replace(/[.]+$/u, ''));
@@ -165,7 +167,7 @@ function mentions(source: string, value: string) {
   );
 }
 function unsupported(source: string, text: string) {
-  const known = new Set(claims(source).map((c) => c.key));
+  const known = new Set(claims(source, true).map((c) => c.key));
 
   const seen = new Set<string>();
   return claims(text).filter((c) => {
@@ -219,8 +221,10 @@ export function verifyFacts(approved: ResumeContent, draft: ResumeContent): Fact
   return issues;
 }
 
-export function letterIssues(approved: ResumeContent, text: string) {
+/** `employer` is the company the letter is written to: naming it claims nothing about the past. */
+export function letterIssues(approved: ResumeContent, text: string, employer = '') {
   const source = [
+    employer,
     approved.headline,
     ...approved.blocks.flatMap((b) => [b.title, b.context, b.text]),
   ].join('\n');

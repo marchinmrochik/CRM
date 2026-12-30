@@ -77,6 +77,8 @@ export async function saveLetter(db: Database, ownerId: string, id: string, body
       .object({
         revision,
         letter: z.object({ text: letterText, language: letterLanguage }).strict().nullable(),
+        /** The owner read the warnings and vouches for the text. */
+        confirmed: z.boolean().default(false),
       })
       .strict(),
     body,
@@ -85,17 +87,21 @@ export async function saveLetter(db: Database, ownerId: string, id: string, body
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))::text`;
     const app = await tx.application.findFirst({
       where: { ownerId, id },
-      select: { revision: true },
+      select: { revision: true, vacancySnapshot: true },
     });
     if (!app) throw new NotFoundException('Application not found.');
     if (app.revision !== data.revision)
       throw new ConflictException('Application changed. Reload before retrying.');
-    if (data.letter) {
+    if (data.letter && !data.confirmed) {
       const row = await tx.candidateProfile.findUnique({ where: { ownerId } });
       const approved = row
         ? fromProfile(parse(profileSchema, row.content))
         : { headline: '', blocks: [] };
-      const issues = letterIssues(approved, data.letter.text);
+      const issues = letterIssues(
+        approved,
+        data.letter.text,
+        (app.vacancySnapshot as { company: string }).company,
+      );
       if (issues.length) return { saved: false, issues };
     }
     const changed = await tx.application.updateMany({

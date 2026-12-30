@@ -17,21 +17,13 @@ const fields = {
   title: 'Section title',
   context: 'Company, role and dates / context',
 };
-export function FactIssues({
-  issues,
-  draft,
-  proposal = false,
-}: {
-  issues?: FactIssue[];
-  draft: Draft;
-  proposal?: boolean;
-}) {
+export function FactIssues({ issues, draft }: { issues?: FactIssue[]; draft: Draft }) {
   const { t } = useLocale();
   const href = useResumeHref();
   if (!issues?.length) return null;
   return (
     <section className="fact-issues" role="alert">
-      <h3>{t(proposal ? 'Check these suggestions' : 'Unverified facts in the saved draft')}</h3>
+      <h3>{t('Unverified facts in the saved draft')}</h3>
       <p>
         {t('Resolve unverified facts before publishing.')}{' '}
         {t(
@@ -49,23 +41,19 @@ export function FactIssues({
                 {t(kinds[kind])} · {value}
               </strong>
               {' — '}
-              {proposal ? (
-                label
-              ) : (
-                <button
-                  type="button"
-                  className="fact-target"
-                  onClick={() =>
-                    document
-                      .querySelector<HTMLElement>(
-                        '[data-resume-field="fact-' + field + (factId ?? '') + '"]',
-                      )
-                      ?.focus()
-                  }
-                >
-                  {label}
-                </button>
-              )}
+              <button
+                type="button"
+                className="fact-target"
+                onClick={() =>
+                  document
+                    .querySelector<HTMLElement>(
+                      '[data-resume-field="fact-' + field + (factId ?? '') + '"]',
+                    )
+                    ?.focus()
+                }
+              >
+                {label}
+              </button>
             </li>
           );
         })}

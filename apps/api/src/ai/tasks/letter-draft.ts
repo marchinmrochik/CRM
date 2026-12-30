@@ -42,6 +42,10 @@ export const letterDraft = defineAiTask({
     text,
     language: input.language,
     revision: input.revision,
-    issues: letterIssues({ headline: input.headline, blocks: input.facts }, text),
+    issues: letterIssues(
+      { headline: input.headline, blocks: input.facts },
+      text,
+      input.vacancy.company,
+    ),
   }),
 });

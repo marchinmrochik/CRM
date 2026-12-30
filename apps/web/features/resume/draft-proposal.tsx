@@ -9,7 +9,6 @@ import { api } from '../../lib/api';
 import { compareProposal, type Proposal } from '../../lib/proposal';
 import type { Draft } from '../../lib/resume';
 import { VacancyChecks } from '../../components/vacancy-checks';
-import { FactIssues } from './fact-issues';
 import { Comparison } from './change-list';
 
 export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boolean }) {
@@ -141,7 +140,13 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
               {t('Skipped invalid proposal items: {count}', { count: current.skipped })}
             </p>
           )}
-          <FactIssues draft={draft} issues={current.issues} proposal />
+          {!!current.kept && (
+            <p role="status" className="info-banner">
+              {t('Your own wording was kept where AI added facts you did not confirm: {count}', {
+                count: current.kept,
+              })}
+            </p>
+          )}
           {keys.length > 0 && (
             <div className="button-row review-actions">
               <button
@@ -177,6 +182,13 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
                       {headline ? t('Professional headline') : (f?.title ?? t('Section order'))}
                     </strong>
                     <Comparison before={edit.before} after={edit.after} />
+                    {!!edit.newWords?.length && (
+                      <p className="muted">
+                        {t('New words, check that they are true: {words}', {
+                          words: edit.newWords.join(', '),
+                        })}
+                      </p>
+                    )}
                     {f && (
                       <details className="evidence-source">
                         <summary>

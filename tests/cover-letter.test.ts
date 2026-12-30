@@ -60,6 +60,16 @@ it.each([
   });
   expect(JSON.stringify(output)).not.toContain('Kubernetes');
 });
+it('does not mistake ordinary words and the addressed company for claims', () => {
+  const content = { headline: data.headline, blocks: data.facts };
+  const text =
+    'I am ready to go further, learn at every node and spring into work at Fiction Labs.';
+  expect(letterIssues(content, text, 'Fiction Labs')).toEqual([]);
+  expect(letterIssues(content, 'I write Go and Spring.').map((i) => i.value)).toEqual([
+    'Go',
+    'Spring',
+  ]);
+});
 it('never promotes a vacancy requirement into personal evidence', () => {
   const text = 'Worked at Fiction Labs. 27% with Kubernetes.';
   const issues = letterIssues({ headline: data.headline, blocks: data.facts }, text);

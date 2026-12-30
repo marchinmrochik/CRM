@@ -1,15 +1,15 @@
 import type { Block, Draft, Requirement } from './resume';
 
-type Wording = { factId: string; text: string };
+type Wording = { factId: string; text: string; newWords?: string[] };
 export interface Proposal {
   revision: number;
   headline: Wording | null;
   blocks: Wording[];
   requirements: Omit<Requirement, 'id'>[];
-  issues?: Draft['issues'];
   skipped: number;
+  kept?: number;
 }
-type Edit = { key: string; before: string; after: string };
+type Edit = { key: string; before: string; after: string; newWords?: string[] };
 const describe = (b?: Block) => (b ? [b.title, b.context, b.text].filter(Boolean).join('\n') : '');
 
 export function compareProposal(draft: Draft, proposal: Proposal) {
@@ -18,19 +18,26 @@ export function compareProposal(draft: Draft, proposal: Proposal) {
     draft.profileSnapshot.facts.filter((f) => f.approved).map((f) => [f.id, f]),
   );
   const before = draft.content;
-  const blocks = proposal.blocks.map((b) => {
-    const f = facts.get(b.factId)!;
-    return { ...b, kind: f.kind, title: f.title, context: f.context };
+  const added = new Map(proposal.blocks.map((b) => [b.factId, b.newWords]));
+  const blocks = proposal.blocks.map(({ factId, text }) => {
+    const f = facts.get(factId)!;
+    return { factId, text, kind: f.kind, title: f.title, context: f.context };
   });
   const previous = new Map(before.blocks.map((b) => [b.factId, b]));
   const next = new Map(blocks.map((b) => [b.factId, b]));
   const headline = proposal.headline?.text ?? before.headline;
   if (headline !== before.headline)
-    edits.push({ key: 'headline', before: before.headline, after: headline });
+    edits.push({
+      key: 'headline',
+      before: before.headline,
+      after: headline,
+      newWords: proposal.headline?.newWords,
+    });
   for (const key of new Set([...previous.keys(), ...next.keys()])) {
     const a = previous.get(key),
       b = next.get(key);
-    if (describe(a) !== describe(b)) edits.push({ key, before: describe(a), after: describe(b) });
+    if (describe(a) !== describe(b))
+      edits.push({ key, before: describe(a), after: describe(b), newWords: added.get(key) });
   }
   const order = before.blocks.filter((b) => next.has(b.factId));
   const reordered = blocks.filter((b) => previous.has(b.factId));
