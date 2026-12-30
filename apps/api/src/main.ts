@@ -24,6 +24,7 @@ import { SettingsController } from './settings.controller';
 import { SettingsService } from './settings.service';
 import { AnalyticsService } from './analytics.service';
 import { AnalyticsController } from './analytics.controller';
+import { NotificationsController } from './notifications/notifications.controller';
 import { PreparationController } from './preparation/preparation.controller';
 import { AnswerCheckService } from './preparation/answer-check.service';
 import { CatalogService } from './preparation/catalog.service';
@@ -74,6 +75,7 @@ class SafeErrors implements ExceptionFilter {
     SettingsController,
     AiController,
     PreparationController,
+    NotificationsController,
   ],
   providers: [
     Database,

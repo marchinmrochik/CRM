@@ -40,6 +40,7 @@ Run `node scripts/test-backup.mjs` with the pinned PostgreSQL image available lo
 - **Today:** query ownership/time limits, loading/empty/error/populated states, action callbacks and persisted follow-up API response.
 - **Navigation:** direct links, reload, Back/Forward, opened records, not-found pages, unsaved changes, keyboard and mobile menu.
 - **Questions and answers with AI:** batches, pause, cancel, usage limit, repeats in other words, an answer saved before its check, and the owner's final grade.
+- **Notifications:** interval, quiet hours across midnight and clock changes, one summary after a pause, two workers, a refused message, no private text.
 - **Preparation:** repeated catalog fill, owner boundaries, choice from several directions, one to three wordings, bulk changes, duplicates, file validation, consent for a partial import and export round trip.
 - **Shared UI:** labels, pending form state, duplicate-click prevention, retained input after error, reset on success, language persistence, dialogs and mobile width.
 - **Localization:** EN/RU/UK placeholders, interpolation, dates, statuses, event labels and preservation of personal wording.

@@ -263,6 +263,14 @@ model WorkerHeartbeat {
   queueHealthy Boolean @default(false)
   aiStatus String
   ai Json @default("{\"defaultProvider\": \"none\", \"providers\": {}}")
+  notifications Boolean @default(false)
+}
+
+model SentNotification {
+  ownerId String
+  key String
+  sentAt DateTime
+  @@id([ownerId, key])
 }
 
 model Setting {

@@ -41,6 +41,7 @@ export const operationTitles: Record<string, string> = {
   'resume.import': 'Resume import',
   'resume.analyze': 'Resume analysis',
   'questions.generate': 'Preparing questions',
+  'notification.test': 'Test notification',
   'answer.grade': 'Answer check',
   diagnostic: 'Test task',
 };

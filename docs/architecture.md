@@ -61,6 +61,12 @@ Generated resumes use one column of real text and embedded Noto Sans fonts. A bo
 - AI only proposes a grade for an answer. A repetition is recorded by the owner's choice, once, in `PlanService.answer`.
 - `QuestionReview` holds what the owner remembers about a question and does not depend on the plan or its dates. Each repetition adds one `AnswerAttempt`; its number is unique for the question, so a repeated request records nothing. Changing the plan or the topics deletes neither.
 
+## Notifications
+
+- `notifications/notification.domain.ts` decides what to show; it takes the time as a parameter. `sender.ts` only shows it, through `scripts/notify.ps1` on Windows. Tests use a sender that shows nothing.
+- `SentNotification` is written before a message is shown, so a restart or a second worker does not repeat it.
+- A message holds numbers only: no company, role, question or name.
+
 ## Web application
 
 1. Every section and every opened record has its own address. Files in `apps/web/app` only connect an address to a page from `apps/web/features/<section>`.

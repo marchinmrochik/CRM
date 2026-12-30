@@ -26,6 +26,10 @@ import type { Contacts } from './ai/redaction';
 import { runAiTask } from './ai/runner';
 import { aiTasks, isAiTask, type AiTaskId } from './ai/tasks';
 import type { GeneratedQuestion } from './ai/tasks/questions-generate';
+import { NotificationService } from './notifications/notification.service';
+import { systemSender } from './notifications/sender';
+import { PlanService } from './preparation/plan.service';
+import { StudyService } from './preparation/study.service';
 import { GenerationService } from './preparation/generation.service';
 import type { AiTask } from './ai/task';
 import type { OperationRun, Prisma } from './generated/prisma/client';
@@ -35,7 +39,13 @@ const workerId = randomUUID(),
   resumes = new ResumeService(db, new CrmService(db)),
   operations = new OperationsService(db, resumes),
   appSettings = new SettingsService(db),
-  generation = new GenerationService(db, operations, new AiService(operations, appSettings));
+  generation = new GenerationService(db, operations, new AiService(operations, appSettings)),
+  notifications = new NotificationService(
+    db,
+    appSettings,
+    new PlanService(db, new StudyService(db)),
+    systemSender,
+  );
 /** Jobs in progress; aborted when the owner cancels a run or the worker stops. */
 const active = new Set<AbortController>();
 const connection = {
@@ -161,6 +171,9 @@ const worker = new Worker(
       if (run.kind === 'backup.daily') {
         await runBackup(run, appSettings, controller.signal);
         await operations.finish(run.id, attempt.id, { verified: true });
+      } else if (run.kind === 'notification.test') {
+        await notifications.test(run.ownerId);
+        await operations.finish(run.id, attempt.id, { shown: true });
       } else if (run.kind === 'diagnostic') {
         const { scenario } = run.input as { scenario: string };
         if (scenario === 'slow') await new Promise((r) => setTimeout(r, 10000));
@@ -244,7 +257,8 @@ const worker = new Worker(
   { connection, concurrency: 2, lockDuration: 30000, stalledInterval: 10000, maxStalledCount: 2 },
 );
 worker.on('error', () => log('queue_connection_failed'));
-let checkBackupsAt = 0;
+let checkBackupsAt = 0,
+  checkNotificationsAt = 0;
 async function tick() {
   if (ticking || stopping) return;
   ticking = true;
@@ -255,6 +269,11 @@ async function tick() {
       await scheduleBackup(ownerId, appSettings, operations).catch(() =>
         log('backup_schedule_failed'),
       );
+    }
+    if (Date.now() >= checkNotificationsAt) {
+      checkNotificationsAt = Date.now() + 60000;
+      // Showing a message can take seconds, and other work does not wait for it.
+      void notifications.run(ownerId).catch(() => log('notification_failed'));
     }
     queueHealthy = (await redis.ping()) === 'PONG';
     const pending = await db.operationRun.findMany({
@@ -283,7 +302,12 @@ async function tick() {
     try {
       const ai = workerAi();
       aiStatus = overallState((await appSettings.get(ownerId, 'ai.routing')).value, ai);
-      const state = { queueHealthy, aiStatus, ai: ai as unknown as Prisma.InputJsonValue };
+      const state = {
+        queueHealthy,
+        aiStatus,
+        ai: ai as unknown as Prisma.InputJsonValue,
+        notifications: systemSender.supported,
+      };
       await db.workerHeartbeat.upsert({
         where: { id: workerId },
         create: { id: workerId, ...state },

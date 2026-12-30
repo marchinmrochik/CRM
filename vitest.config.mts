@@ -8,6 +8,7 @@ const integration = [
   'tests/analytics-database.test.ts',
   'tests/preparation-database.test.ts',
   'tests/study-plan-database.test.ts',
+  'tests/notifications-database.test.ts',
   'tests/question-generation.test.ts',
 ];
 export default defineConfig({

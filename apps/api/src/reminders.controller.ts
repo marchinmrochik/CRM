@@ -31,6 +31,22 @@ const filter = z
 const dismissal = version
   .extend({ eventId: z.string().min(1).max(100), kind: reminderKind, zone: timeZone })
   .strict();
+/** Applications without an answer whose follow-up or "no response" day has come. */
+export async function dueReminders(
+  db: Database,
+  settings: SettingsService,
+  owner: string,
+  zone: string,
+  now: Date,
+) {
+  const { value } = await settings.get(owner, 'application.reminders');
+  const reminders = schedule(zone, value, now);
+  const rows = await db.application.findMany({
+    where: { ownerId: owner, status: 'applied' },
+    select: { id: true, submittedAt: true, events },
+  });
+  return rows.filter((row) => reminders(row).some((item) => item.daysLeft <= 0));
+}
 @Controller('api/v1/reminders')
 export class RemindersController {
   constructor(
