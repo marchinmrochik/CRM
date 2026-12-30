@@ -1,4 +1,5 @@
 'use client';
+import { CoverLetter } from './cover-letter';
 import { Reminders } from './reminders';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -79,6 +80,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
       <div className="detail-grid">
         <div className="stack">
           {a.status === 'applied' && <Reminders id={id} />} <ApplicationDetails application={a} />
+          <CoverLetter application={a} />
           <DeleteRecord kind="applications" record={a} />
           <section className="panel">
             <h2>{t('Update application')}</h2>

@@ -1,3 +1,4 @@
+import { proposeLetter, saveLetter } from './cover-letter';
 import { BadRequestException, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { createHash } from 'node:crypto';
@@ -23,6 +24,12 @@ export class ResumeController {
     @Inject(OperationsService) private readonly operations: OperationsService,
     @Inject(ResumeAnalysisService) private readonly analysis: ResumeAnalysisService,
   ) {}
+  @Post('applications/:id/letter/draft') letter(@Param('id') id: string, @Body() body: unknown) {
+    return proposeLetter(this.resumes.db, this.ai, ownerId, id, body);
+  }
+  @Put('applications/:id/letter') saveLetter(@Param('id') id: string, @Body() body: unknown) {
+    return saveLetter(this.resumes.db, ownerId, id, body);
+  }
   @Post('profile/extract')
   @UseInterceptors(
     FileInterceptor('file', {

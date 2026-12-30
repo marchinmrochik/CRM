@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { Database } from './database';
 import { CrmService } from './crm.service';
+import { assertLetterCurrent } from './cover-letter';
 import { ReadbackError } from './resume-readback';
 import { ResumeService } from './resume.service';
 import { OperationsService, workerInterrupted } from './operations.service';
@@ -106,6 +107,8 @@ async function runAi(
     appSettings.get(run.ownerId, 'ai.routing'),
     resumes.profile(run.ownerId),
   ]);
+  if (run.kind === 'letter.draft')
+    await assertLetterCurrent(db, run.ownerId, run.input, profile?.revision);
   const { output, details } = await runAiTask(aiTasks[run.kind] as AiTask, run.input, {
     route: routeFor(routing, run.kind, defaultProvider),
     fallbackRule: routing.fallbackRule,

@@ -311,3 +311,27 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.cover-letter .button-row {
+  flex-wrap: wrap;
+}
+.cover-letter .description,
+.letter-editor,
+.letter-warning {
+  overflow-wrap: anywhere;
+}
+.letter-editor .field {
+  margin-top: 14px;
+}
+.letter-warning {
+  background: #fffaeb;
+  border: 1px solid #e7c487;
+  color: #674613;
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 12px;
+}
+.letter-warning ul {
+  margin-bottom: 0;
+  padding-left: 20px;
+}

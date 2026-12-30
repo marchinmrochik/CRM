@@ -218,3 +218,13 @@ export function verifyFacts(approved: ResumeContent, draft: ResumeContent): Fact
   }
   return issues;
 }
+
+export function letterIssues(approved: ResumeContent, text: string) {
+  const source = [
+    approved.headline,
+    ...approved.blocks.flatMap((b) => [b.title, b.context, b.text]),
+  ].join('\n');
+  return unsupported(source, text)
+    .slice(0, 10)
+    .map(({ kind, value }) => ({ kind, value }));
+}

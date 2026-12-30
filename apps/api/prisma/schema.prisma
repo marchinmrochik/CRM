@@ -64,6 +64,8 @@ model Application {
   level String?
   stack String?
   stopConditions String?
+  coverLetter String?
+  letterLanguage String?
   salaryAmount Decimal? @db.Decimal(14, 2)
   salaryCurrency String?
   salaryPeriod String?

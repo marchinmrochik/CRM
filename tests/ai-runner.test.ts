@@ -429,6 +429,15 @@ describe('choice of the provider', () => {
 describe('test provider', () => {
   const factId = randomUUID();
   const samples: Record<keyof typeof fixtures, unknown> = {
+    'letter.draft': {
+      applicationId: randomUUID(),
+      revision: 0,
+      profileRevision: 1,
+      language: 'en',
+      headline: 'Developer',
+      vacancy: { title: 'Developer', company: 'Example', description: 'React required.' },
+      facts: [{ factId, kind: 'skill', title: 'Skills', text: 'React', context: '' }],
+    },
     'resume.tailor': {
       draftId: randomUUID(),
       revision: 0,

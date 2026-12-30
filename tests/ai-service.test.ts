@@ -1,3 +1,4 @@
+import { assertLetterCurrent, proposeLetter, saveLetter } from '../apps/api/src/cover-letter';
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { AiService, type RetryChoice } from '../apps/api/src/ai/ai.service';
@@ -315,4 +316,63 @@ it('limits tailoring to the selected draft and approved evidence, independently 
     headline: { decision: 'accepted' },
   });
   expect((await resumes.draft(owner, draftId)).revision).toBe(0);
+});
+
+it('scopes and checks the application letter independently of later profile edits', async () => {
+  const vacancy = await db.vacancy.findFirstOrThrow({ where: { ownerId: owner } });
+  const a = await crm.createApplication(owner, { vacancyId: vacancy.id });
+  const proposal = { revision: 0, language: 'en', consent: true };
+  const letter = { text: 'My experience includes React.', language: 'en' };
+  const profile = await resumes.profile(owner);
+  try {
+    await expect(
+      proposeLetter(db, ai, owner, a.id, { ...proposal, consent: false }),
+    ).rejects.toThrow();
+    await expect(proposeLetter(db, ai, 'unrelated', a.id, proposal)).rejects.toThrow('not found');
+    const run = await proposeLetter(db, ai, owner, a.id, proposal);
+    const stored = await operations.get(owner, run.id);
+    expect(JSON.stringify(stored.input)).not.toMatch(
+      /synthetic@example|Synthetic Candidate|coverLetter/,
+    );
+    await assertLetterCurrent(db, owner, stored.input, profile!.revision);
+    await expect(assertLetterCurrent(db, owner, stored.input, 99)).rejects.toThrow('changed');
+    const rejected = await saveLetter(db, owner, a.id, {
+      revision: 0,
+      letter: { ...letter, text: 'Kubernetes developer' },
+    });
+    expect(rejected).toMatchObject({
+      saved: false,
+      issues: [{ kind: 'technology', value: 'Kubernetes' }],
+    });
+    expect((await crm.application(owner, a.id)).coverLetter).toBeNull();
+    await expect(saveLetter(db, 'other', a.id, { revision: 0, letter })).rejects.toThrow(
+      'not found',
+    );
+    await saveLetter(db, owner, a.id, { revision: 0, letter });
+    await expect(saveLetter(db, owner, a.id, { revision: 0, letter: null })).rejects.toThrow(
+      'changed',
+    );
+    await expect(proposeLetter(db, ai, owner, a.id, proposal)).rejects.toThrow('changed');
+    await expect(assertLetterCurrent(db, owner, stored.input, profile!.revision)).rejects.toThrow(
+      'changed',
+    );
+    const changed = await resumes.saveProfile(owner, {
+      revision: profile!.revision,
+      content: { ...profile!.content, facts: [] },
+    });
+    await expect(proposeLetter(db, ai, owner, a.id, { ...proposal, revision: 1 })).rejects.toThrow(
+      'Confirm at least',
+    );
+    const saved = await crm.application(owner, a.id);
+    expect(saved.coverLetter).toBe(letter.text);
+    expect(JSON.stringify(saved.events)).not.toContain(letter.text);
+    expect((await crm.exportData(owner)).applications.find((x) => x.id === a.id)?.coverLetter).toBe(
+      letter.text,
+    );
+    await saveLetter(db, owner, a.id, { revision: 1, letter: null });
+    expect((await crm.application(owner, a.id)).coverLetter).toBeNull();
+    await resumes.saveProfile(owner, { revision: changed.revision, content: profile!.content });
+  } finally {
+    await db.application.deleteMany({ where: { id: a.id, ownerId: owner } });
+  }
 });

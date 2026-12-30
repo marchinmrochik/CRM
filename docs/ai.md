@@ -41,6 +41,10 @@ The original text and detected contact fields stay in the local preview. The pro
 
 Only suggestions with matching source excerpts can be added. New facts start unapproved. Filling empty contact fields or adding selected facts changes the editor only. Saving the profile is a separate action.
 
+### Cover letters
+
+The owner can write a letter without a provider. With explicit confirmation the letter.draft task uses the captured vacancy title, company and description, requested language and approved profile text. It excludes application notes, prior letters and contact fields. The worker checks both revisions. Suggestions remain separate until the owner chooses to edit one. Saving checks the text against the current approved profile and refuses unresolved matches. Later changes to that profile do not rewrite saved letters. The application export includes the saved text and language. As with other AI tasks, the operation history stores the input and suggestion independently of the application.
+
 ### Tailored resumes
 
 The API compares the proposal and every saved draft against approved evidence. Each block uses its own source. The headline can use the approved profile. The checks recognize date and number formats, common technology and degree aliases, and employer names in work history and known phrases. A field shows up to ten unmatched claims per check. The check cannot establish meaning, recognize every name or detect all unsupported claims. Review every change. Unresolved matches prevent queuing, rendering and publishing a PDF.

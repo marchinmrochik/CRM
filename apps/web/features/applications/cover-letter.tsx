@@ -1,0 +1,217 @@
+'use client';
+import { useState } from 'react';
+import { api, type Application } from '../../lib/api';
+import { useRefresh } from '../../components/actions';
+import { AiTaskStatus, useAiTask } from '../../components/ai-task';
+import { useLocale } from '../../components/locale';
+import { Dialog, ErrorNotice, Field } from '../../components/ui';
+import { useConfirmLeave, useUnsavedChanges } from '../../components/unsaved-changes';
+import type { Locale } from '../../lib/translations';
+
+const categories = {
+  date: 'Date',
+  number: 'Number',
+  employer: 'Employer',
+  technology: 'Technology',
+  degree: 'Degree',
+};
+type Issue = { kind: keyof typeof categories; value: string };
+type Suggestion = { revision: number; language: Locale; text: string; issues: Issue[] };
+
+export function CoverLetter({ application }: { application: Application }) {
+  const { t } = useLocale();
+  const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState('');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(application.coverLetter!);
+      setNotice('Letter copied');
+    } catch {
+      setNotice('Select the saved text and copy it manually.');
+    }
+  }
+  return (
+    <section className="panel cover-letter">
+      <h2>{t('Cover letter')}</h2>
+      {application.coverLetter && (
+        <p lang={application.letterLanguage ?? undefined} className="description">
+          {application.coverLetter}
+        </p>
+      )}
+      <div className="button-row">
+        <button
+          className="button"
+          onClick={() => {
+            setOpen(true);
+            setNotice('');
+          }}
+        >
+          {t(application.coverLetter ? 'Edit letter' : 'Write a letter')}
+        </button>
+        {application.coverLetter && (
+          <button className="button" onClick={() => void copy()}>
+            {t('Copy letter')}
+          </button>
+        )}
+      </div>
+      {notice && <p role="status">{t(notice)}</p>}
+      {open && <LetterEditor application={application} close={() => setOpen(false)} />}
+    </section>
+  );
+}
+
+function Warnings({ issues }: { issues: Issue[] }) {
+  const { t } = useLocale();
+  if (!issues.length) return null;
+  return (
+    <div role="alert" className="letter-warning">
+      <strong>{t('Check these facts before saving the letter.')}</strong>
+      <ul>
+        {issues.map(({ kind, value }, i) => (
+          <li key={i}>
+            {t(categories[kind])} · {value}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+function LetterEditor({ application, close }: { application: Application; close: () => void }) {
+  const { t, locale } = useLocale();
+  const refresh = useRefresh();
+  const ask = useConfirmLeave();
+  const [original] = useState(application);
+  const [language, setLanguage] = useState<Locale>(original.letterLanguage ?? locale);
+  const [text, setText] = useState(original.coverLetter ?? '');
+  const [issues, setIssues] = useState<Issue[]>([]);
+  const [error, setError] = useState<Error | null>(null);
+  const [busy, setBusy] = useState(false);
+  const ai = useAiTask<Suggestion>('letter.draft', original.id);
+  const result = ai.run?.result;
+  const current =
+    result?.revision === original.revision && result.language === language ? result : null;
+  const path = 'applications/' + original.id + '/letter';
+  const dirty =
+    text !== (original.coverLetter ?? '') ||
+    (!!original.coverLetter && language !== original.letterLanguage);
+  useUnsavedChanges(dirty);
+  async function save(remove = false) {
+    if (remove && !confirm(t('Remove the saved cover letter?'))) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const reply = await api<{ saved: boolean; issues: Issue[] }>(
+        path,
+        { revision: original.revision, letter: remove ? null : { language, text } },
+        'PUT',
+      );
+      if (!reply.saved) {
+        setIssues(reply.issues);
+        return;
+      }
+      await refresh();
+      close();
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error('Request failed.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function suggest() {
+    if (
+      confirm(
+        t(
+          'Send the captured vacancy and confirmed profile facts to the configured AI provider to draft a letter? Contact fields and your existing letter are excluded.',
+        ),
+      )
+    )
+      void ai.start(path + '/draft', { revision: original.revision, language, consent: true });
+  }
+  return (
+    <Dialog
+      title={t('Cover letter')}
+      onClose={() => {
+        if (!busy && ask()) close();
+      }}
+    >
+      <div className="letter-editor">
+        <Field label={t('Letter language')}>
+          <select
+            value={language}
+            disabled={busy}
+            onChange={(e) => setLanguage(e.target.value as Locale)}
+          >
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+          </select>
+        </Field>
+        {ai.state === 'ready' && (
+          <button className="button" disabled={busy || ai.pending} onClick={suggest}>
+            {t('Suggest a letter')}
+          </button>
+        )}
+        <AiTaskStatus ai={ai} manual={t('You can write your letter here without AI.')} />
+        {current && (
+          <section className="info-banner">
+            <strong>{t('Suggested letter')}</strong>
+            <p lang={language} className="description">
+              {current.text}
+            </p>
+            <Warnings issues={current.issues} />
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  text.trim() &&
+                  !confirm(t('Replace the text in the editor with this suggestion?'))
+                )
+                  return;
+                setText(current.text);
+                setIssues(current.issues);
+              }}
+            >
+              {t('Use this suggestion')}
+            </button>
+          </section>
+        )}
+        <Field label={t('Letter text')}>
+          <textarea
+            lang={language}
+            value={text}
+            rows={8}
+            maxLength={4000}
+            disabled={busy}
+            onChange={(e) => {
+              setText(e.target.value);
+              setIssues([]);
+            }}
+          />
+        </Field>
+        <Warnings issues={issues} />
+        <ErrorNotice error={error} />
+        <div className="button-row">
+          <button
+            type="button"
+            className="button primary"
+            disabled={busy || !text.trim() || !dirty}
+            onClick={() => void save()}
+          >
+            {t('Save letter')}
+          </button>
+          {original.coverLetter && (
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => void save(true)}
+            >
+              {t('Remove letter')}
+            </button>
+          )}
+        </div>
+      </div>
+    </Dialog>
+  );
+}

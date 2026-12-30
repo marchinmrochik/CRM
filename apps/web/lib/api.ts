@@ -98,6 +98,8 @@ export interface Application {
   url?: string;
   level?: string | null;
   stack?: string | null;
+  coverLetter?: string | null;
+  letterLanguage?: 'en' | 'ru' | 'uk' | null;
   stopConditions?: string | null;
   salaryAmount?: string;
   salaryCurrency?: string;
