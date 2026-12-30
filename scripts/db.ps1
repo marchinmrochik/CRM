@@ -1,7 +1,9 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('init', 'start', 'status', 'logs', 'stop', 'restart', 'shell', 'reset')]
-    [string]$Action
+    [string]$Action,
+    # Only for start.ps1, which has asked the owner and saved a backup.
+    [switch]$Confirmed
 )
 
 $ErrorActionPreference = 'Stop'
@@ -131,10 +133,11 @@ try {
             Write-Host 'Not erased: .env with your owner password, backups, Redis, the test stack and other Docker projects.'
             Write-Host 'PDF files in storage/resumes stay on disk, but the empty database no longer knows them and the app cannot show them.'
             Write-Host 'Copy the ones you need, then delete the rest yourself.'
-            Write-Host 'To keep a copy of everything, cancel and run: node scripts/backup.mjs create'
-            Write-Host 'Then check that the copy can be restored: node scripts/backup.mjs verify backups/<printed-directory>'
-            $taskAnswer = Read-Host "Type 'reset $taskProject' to continue"
-            if ($taskAnswer -cne "reset $taskProject") {
+            if (-not $Confirmed) {
+                Write-Host 'To keep a copy of everything, cancel and run: node scripts/backup.mjs create'
+                Write-Host 'Then check that the copy can be restored: node scripts/backup.mjs verify backups/<printed-directory>'
+            }
+            if (-not $Confirmed -and (Read-Host "Type 'reset $taskProject' to continue") -cne "reset $taskProject") {
                 Write-Host 'Cancelled. Nothing was erased.'
                 return
             }

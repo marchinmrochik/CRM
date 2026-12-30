@@ -3,6 +3,8 @@
 param([switch]$Autostart)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
+# The version of pnpm is fixed by the project, so its advice to update would only mislead.
+$env:PNPM_CONFIG_UPDATE_NOTIFIER = 'false'
 . (Join-Path $PSScriptRoot 'common.ps1')
 $taskUrl = 'http://127.0.0.1:43170'
 
@@ -13,7 +15,11 @@ function Confirm-Step([string]$Question, [string]$Yes) {
     Write-Host $Question -ForegroundColor Yellow
     if ($Autostart) { return $false }
     # A digit does not depend on the keyboard language.
-    return "$(Read-Host "Type 1 and press Enter to $Yes. Press only Enter to cancel")".Trim() -eq '1'
+    $taskPrompt = "Type 1 and press Enter to $Yes, or type 0 and press Enter to cancel"
+    $taskAnswer = "$(Read-Host $taskPrompt)".Trim()
+    # Enter alone is easy to press by mistake, so it is asked once more.
+    if (-not $taskAnswer) { $taskAnswer = "$(Read-Host "Nothing was typed. $taskPrompt")".Trim() }
+    return $taskAnswer -eq '1'
 }
 
 function Assert-Node {
@@ -135,13 +141,14 @@ function Test-OldDatabase {
 
 function Invoke-Migration {
     if (Test-OldDatabase) {
-        $taskQuestion = 'Your database was created by an older version of JobHunt and cannot be updated. It must be erased and created again. ' +
-            'First a backup copy is saved in the folder backups. Then you see what will be erased and confirm it once more.'
+        $taskQuestion = 'Your database was created by an older version of JobHunt and cannot be updated. ' +
+            'It will be erased with all vacancies, applications and the profile in it, and an empty one is created. A copy is saved in the folder backups first.'
         $taskStopped = 'The app was not started, because the database is from an older version. Nothing was erased. Double-click start.cmd again when you are ready.'
-        if (-not (Confirm-Step $taskQuestion 'save the backup copy and continue')) { throw $taskStopped }
+        if (-not (Confirm-Step $taskQuestion 'save the copy and create an empty database')) { throw $taskStopped }
         & node scripts/backup.mjs create
         if ($LASTEXITCODE -ne 0) { throw 'The backup copy was not saved. Nothing was erased.' }
-        & (Join-Path $PSScriptRoot 'db.ps1') reset
+        # The owner has just agreed to exactly this, and the copy is saved.
+        & (Join-Path $PSScriptRoot 'db.ps1') reset -Confirmed
         if (Test-OldDatabase) { throw $taskStopped }
     }
     & pnpm db:migrate

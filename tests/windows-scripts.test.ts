@@ -259,21 +259,25 @@ describe.skipIf(!powershell)('Windows scripts', () => {
     );
 
     it(
-      'offers a backup and the confirmed reset for a database from an older version',
+      'saves a backup and erases a database from an older version after one yes',
       () => {
         setUp({ migrations: ['20250101_initial'] });
-        const refused = project.run('start.ps1');
+        const refused = project.run('start.ps1', { answers: ['0'] });
         expect(refused.code).toBe(1);
         expect(refused.output).toContain('created by an older version of JobHunt');
-        const unconfirmed = project.run('start.ps1', { answers: ['1', 'yes'] });
-        expect(unconfirmed.code).toBe(1);
-        expect(unconfirmed.output).toContain('Nothing was erased');
+        expect(refused.output).toContain('Nothing was erased');
+        // Enter alone is asked once more and then means no.
+        const empty = project.run('start.ps1', { answers: ['', ''] });
+        expect(empty.code).toBe(1);
+        expect(empty.output.split('ASK ')).toHaveLength(3);
         const before = project.calls();
+        expect(before).not.toContain('backup');
         expect(before).not.toContain(erased);
         expect(before).not.toContain('pnpm db:migrate');
 
-        const reset = project.run('start.ps1', { answers: ['1', 'reset jobhunt-crm'] });
+        const reset = project.run('start.ps1', { answers: ['', '1'] });
         expect(reset, reset.output).toMatchObject({ code: 0 });
+        expect(reset.output).not.toContain("Type 'reset");
         const calls = project.calls();
         expect(calls.indexOf('backup')).toBeGreaterThan(-1);
         expect(calls.indexOf('backup')).toBeLessThan(calls.indexOf(erased));
