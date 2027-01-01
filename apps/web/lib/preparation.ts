@@ -11,7 +11,6 @@ export const levelNames: Record<Level, string> = {
 export const languageNames: Record<Locale, string> = {
   en: 'English',
   ru: 'Русский',
-  uk: 'Українська',
 };
 export const languages = Object.keys(languageNames) as Locale[];
 export const questionStates = ['draft', 'approved'] as const;

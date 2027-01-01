@@ -28,7 +28,6 @@ const data = letterDraft.input.parse({
 it.each([
   ['en', 'Hello'],
   ['ru', 'Здравствуйте'],
-  ['uk', 'Вітаю'],
 ])('drafts in %s using only the vacancy and approved evidence', async (language, opening) => {
   let sent = '';
   const { output } = await runAiTask(

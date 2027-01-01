@@ -13,7 +13,7 @@ wasm.numThreads = self.crossOriginIsolated
   ? Math.min(8, Math.max(1, navigator.hardwareConcurrency - 1))
   : 1;
 
-const languages: Record<string, string> = { en: 'english', ru: 'russian', uk: 'ukrainian' };
+const languages: Record<string, string> = { en: 'english', ru: 'russian' };
 let loaded: { model: string; speech: Promise<AutomaticSpeechRecognitionPipeline> } | null = null;
 function load(model: string) {
   if (loaded?.model !== model)

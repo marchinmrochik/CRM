@@ -7,13 +7,13 @@ import { Dialog, Field, Form } from '../../components/ui';
 
 export function CompanyDialog({ company, onClose }: { company?: Company; onClose: () => void }) {
   const { t } = useLocale();
-  const ask = useConfirmLeave();
+  const confirmLeave = useConfirmLeave();
   const refresh = useRefresh();
   return (
     <Dialog
       title={company ? t('Edit company') : t('Add company')}
-      onClose={() => {
-        if (ask()) onClose();
+      onClose={async () => {
+        if (await confirmLeave()) onClose();
       }}
     >
       <Form

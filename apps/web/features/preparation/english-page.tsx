@@ -16,6 +16,7 @@ import {
 } from '../../lib/english';
 import { gradeNames } from '../../lib/preparation';
 import { useAction, useRefresh } from '../../components/actions';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice, Field, Form } from '../../components/ui';
@@ -134,8 +135,10 @@ function Cards({ kind, cards }: { kind: CardKind; cards: EnglishCard[] }) {
                 <button
                   className="text-button danger"
                   aria-label={t('Delete card: {text}', { text: card.prompt })}
-                  onClick={() => {
-                    if (confirm(t('Delete this card?')))
+                  onClick={async () => {
+                    if (
+                      await ask({ text: t('Delete this card?'), action: t('Delete'), danger: true })
+                    )
                       void run(() => api(`english/cards/${card.key}`, {}, 'DELETE'));
                   }}
                 >

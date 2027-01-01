@@ -3,6 +3,7 @@ import { fromZone, toZone } from '../../lib/zoned-time';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, iso, type Action, type Interview, type Application } from '../../lib/api';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { Dialog, ErrorNotice, Field, Form } from '../../components/ui';
 import { useAction, useRefresh } from '../../components/actions';
@@ -31,16 +32,15 @@ export function DeleteRecord({
 }) {
   const { t } = useLocale();
   const router = useRouter();
-  const ask = useConfirmLeave();
   const { error, run } = useAction();
   const [button, message] = records[kind];
   return (
     <div>
       <button
-        className="text-button"
+        className="text-button danger"
         type="button"
-        onClick={() => {
-          if ((kind !== 'applications' || ask()) && confirm(t(message)))
+        onClick={async () => {
+          if (await ask({ text: t(message), action: t(button), danger: true }))
             void run(async () => {
               await api(kind + '/' + record.id + '/delete', {
                 confirm: true,
@@ -86,7 +86,7 @@ export function ActivityControls({
 }) {
   const { t } = useLocale();
   const { error, run } = useAction();
-  const ask = useConfirmLeave();
+  const confirmLeave = useConfirmLeave();
   const refresh = useRefresh();
   const [editing, setEditing] = useState<{ entry: Activity; revision: number } | null>(null);
   const [edit, remove, message] = titles[entry.kind];
@@ -105,8 +105,8 @@ export function ActivityControls({
         <button
           type="button"
           className="text-button"
-          onClick={() => {
-            if (confirm(t(message)))
+          onClick={async () => {
+            if (await ask({ text: t(message), action: t(remove), danger: true }))
               void run(() =>
                 save({
                   revision: application.revision,
@@ -123,8 +123,8 @@ export function ActivityControls({
       {editing && (
         <Dialog
           title={t(edit)}
-          onClose={() => {
-            if (ask()) setEditing(null);
+          onClose={async () => {
+            if (await confirmLeave()) setEditing(null);
           }}
         >
           <Form

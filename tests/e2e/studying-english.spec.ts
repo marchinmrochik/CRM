@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 const root = '/api/v1/';
 const headers = { 'X-Jobhunt-Client': 'web', Origin: 'http://127.0.0.1:43170' };
@@ -62,8 +62,8 @@ test('English is practised without AI and with it, and a mistake becomes a card'
     await page.getByRole('link', { name: 'Back to English' }).click();
     const mistakes = page.locator('section').filter({ hasText: 'My mistakes' });
     await expect(mistakes.getByRole('link', { name: /I has/ })).toBeVisible();
-    page.once('dialog', (dialog) => void dialog.accept());
     await mistakes.getByRole('button', { name: /Delete card/ }).click();
+    await respond(page, 'yes');
     await expect(mistakes).toHaveCount(0);
 
     const voice = await page.request.get('/preparation/english/practice/voice');

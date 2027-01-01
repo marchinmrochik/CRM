@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import core from '../apps/api/questions/core.json';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CrmService } from '../apps/api/src/crm.service';
 import { Database } from '../apps/api/src/database';
@@ -79,7 +80,7 @@ it('fills and erases the demo without touching other data', async () => {
   await demo.prepare();
   const of = { ownerId: demoOwner };
   expect(await db.application.count({ where: of })).toBe(5);
-  expect(await db.question.count({ where: of })).toBeGreaterThan(200);
+  expect(await db.question.count({ where: of })).toBe(core.questions.length);
   expect(await db.candidateProfile.count({ where: of })).toBe(1);
   const artifact = await db.resumeArtifact.create({
     data: { ...of, name: 'Demo', storageKey: `${randomUUID()}.pdf`, checksum: 'x', size: 1 },

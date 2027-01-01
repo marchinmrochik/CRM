@@ -103,4 +103,8 @@ it('keeps rejected edits, omissions and requirements when accepting only one cha
   expect(all.content.blocks.map((b) => b.factId)).toEqual([c.id, a.id]);
   expect(all.content.headline).toBe('React');
   expect(all.requirements.map((r) => r.quote)).toEqual(['Docker']);
+  const own = review.apply((k) => k !== c.id, { [a.id]: 'My React', [c.id]: 'No', headline: 'Me' });
+  expect(own.content.headline).toBe('Me');
+  expect(own.content.blocks.find((b) => b.factId === a.id)?.text).toBe('My React');
+  expect(own.content.blocks.find((b) => b.factId === c.id)?.text).toBe(c.text);
 });

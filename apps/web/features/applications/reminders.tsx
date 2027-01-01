@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useAction } from '../../components/actions';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
 
@@ -62,8 +63,9 @@ export function ReminderActions({ row }: { row: Reminder }) {
                 <button
                   type="button"
                   className="button"
-                  onClick={() => {
-                    if (confirm(t('Mark this application as having no response?')))
+                  onClick={async () => {
+                    const text = t('Mark this application as having no response?');
+                    if (await ask({ text, action: t('Mark as no response') }))
                       void run(() =>
                         api('applications/' + row.id + '/transition', {
                           revision: row.revision,

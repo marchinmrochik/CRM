@@ -295,8 +295,8 @@ describe('topics of a vacancy', () => {
   const technologies = [
     ...systemDirections.flatMap((direction) => direction.technologies),
     ...systemSharedTopics,
-    { key: 'elixir', names: ['Elixir', 'Эликсир', 'Еліксир'] },
-    { key: 'cplusplus', names: ['C++', 'C++', 'C++'] },
+    { key: 'elixir', names: ['Elixir', 'Эликсир'] },
+    { key: 'cplusplus', names: ['C++', 'C++'] },
   ].map((item) => ({ ...item, id: item.key }));
   it.each([
     ['Node.js, React and TypeScript', ['nodejs', 'react', 'typescript']],
@@ -324,5 +324,5 @@ it('writes calendar days for the interface', () => {
   expect(dayAfter(1, new Date(2027, 0, 31, 23, 59))).toBe('2027-02-01');
   expect(dayAfter(0, new Date(2027, 11, 5, 0, 0))).toBe('2027-12-05');
   expect(formatDay('en', '2027-02-01')).toBe('1 Feb 2027');
-  expect(formatDay('uk', '2027-02-01')).toContain('2027');
+  expect(formatDay('ru', '2027-02-01')).toContain('2027');
 });

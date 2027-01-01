@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 test('reminder periods recalculate due items, respect dismissal and require manual status confirmation', async ({
   page,
 }) => {
@@ -44,17 +44,18 @@ test('reminder periods recalculate due items, respect dismissal and require manu
     await page.goto(path);
     await expect(button('Mark as no response')).toBeVisible();
     await expect(button('Dismiss follow-up')).toHaveCount(0);
-    await expect(page.getByLabel('New status')).toHaveValue('applied');
+    const status = page.locator('.detail-heading .badge');
+    await expect(status).toHaveText('Applied');
     await page.screenshot({ path: 'test-results/reminders-desktop.png' });
     await page.setViewportSize({ width: 390, height: 844 });
     await button('Mark as no response').scrollIntoViewIfNeeded();
     await page.screenshot({ path: 'test-results/reminders-phone.png' });
-    page.once('dialog', (d) => void d.dismiss());
     await button('Mark as no response').click();
-    await expect(page.getByLabel('New status')).toHaveValue('applied');
-    page.once('dialog', (d) => void d.accept());
+    await respond(page, 'no');
+    await expect(status).toHaveText('Applied');
     await button('Mark as no response').click();
-    await expect(page.getByLabel('New status')).toHaveValue('no_response');
+    await respond(page, 'yes');
+    await expect(status).toHaveText('No response');
     await expect(page.getByRole('heading', { name: 'Application reminders' })).toHaveCount(0);
   } finally {
     const { version } = await read();

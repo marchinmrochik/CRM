@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ConfirmDialog } from './confirm';
 import { LocaleProvider } from './locale';
 import { UnsavedChangesGuard } from './unsaved-changes';
 
@@ -15,6 +16,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <LocaleProvider>
       <UnsavedChangesGuard />
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <ConfirmDialog />
     </LocaleProvider>
   );
 }

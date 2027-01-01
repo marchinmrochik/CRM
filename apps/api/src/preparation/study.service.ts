@@ -129,10 +129,10 @@ export class StudyService {
     const level = levelInTitle(vacancy.title);
     return topicsInText(
       `${vacancy.title}\n${vacancy.description}`,
-      technologies.map(({ id, key, nameEn, nameRu, nameUk }) => ({
+      technologies.map(({ id, key, nameEn, nameRu }) => ({
         id,
         key,
-        names: [nameEn, nameRu, nameUk],
+        names: [nameEn, nameRu],
       })),
     ).map((technologyId) => ({ technologyId, level }));
   }

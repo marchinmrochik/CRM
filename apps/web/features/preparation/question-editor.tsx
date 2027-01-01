@@ -13,6 +13,7 @@ import {
   type QuestionContent,
 } from '../../lib/preparation';
 import type { Locale } from '../../lib/translations';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice, Field, Form } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
@@ -173,8 +174,9 @@ export function QuestionEditor({
           <button
             type="button"
             className="text-button"
-            onClick={() => {
-              if (!confirm(t('Delete this question?'))) return;
+            onClick={async () => {
+              const text = t('Delete this question?');
+              if (!(await ask({ text, action: t('Delete'), danger: true }))) return;
               setDeleteError(null);
               onDelete().catch(setDeleteError);
             }}

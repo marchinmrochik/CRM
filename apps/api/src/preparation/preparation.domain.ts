@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const levels = ['junior', 'middle', 'senior'] as const;
-export const languages = ['en', 'ru', 'uk'] as const;
+export const languages = ['en', 'ru'] as const;
 export const states = ['draft', 'approved'] as const;
 export const maxWordings = 3;
 export const maxKeyPoints = 12;
@@ -68,15 +68,11 @@ export const bulkInput = z.strictObject({
 });
 
 const name = z.string().trim().max(100).refine(plain).default('');
-/** One name is enough: it is used in the languages that were left empty. */
+/** One name is enough: it is used in the other language too. */
 export const namesInput = z
-  .strictObject({ en: name, ru: name, uk: name })
-  .refine((names) => names.en || names.ru || names.uk, { path: ['name'] })
-  .transform(({ en, ru, uk }) => ({
-    nameEn: en || ru || uk,
-    nameRu: ru || en || uk,
-    nameUk: uk || en || ru,
-  }));
+  .strictObject({ en: name, ru: name })
+  .refine((names) => names.en || names.ru, { path: ['name'] })
+  .transform(({ en, ru }) => ({ nameEn: en || ru, nameRu: ru || en }));
 export type NameColumns = z.infer<typeof namesInput>;
 const version = z.number().int().positive();
 export const directionInput = z.strictObject({ names: namesInput });

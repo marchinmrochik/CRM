@@ -1,14 +1,15 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { api, type Resume } from '../../lib/api';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { useRefresh } from '../../components/actions';
-import { Dialog, ErrorNotice, Field } from '../../components/ui';
+import { Dialog, Field, FormActions } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
-
+import { CurrencyOptions } from './currency-options';
 import {
   initialDraft as empty,
   manualEdit,
@@ -18,6 +19,10 @@ import {
 const now = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 type Result = { duplicate: true } | { duplicate: false; id: string };
+
+const event = 'jobhunt:quick-add';
+/** Opens the window from any page. */
+export const quickAdd = () => void dispatchEvent(new Event(event));
 
 export function QuickEntry() {
   const { t, label } = useLocale();
@@ -93,6 +98,14 @@ export function QuickEntry() {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    const start = () => {
+      setDraft((old) => (old.targetId ? old : { ...old, targetId: crypto.randomUUID() }));
+      setOpen(true);
+    };
+    addEventListener(event, start);
+    return () => removeEventListener(event, start);
+  }, []);
   return (
     <>
       <button
@@ -100,10 +113,7 @@ export function QuickEntry() {
         className="button primary quick-entry"
         aria-label={t('Quick add')}
         title={t('Quick add')}
-        onClick={() => {
-          if (!draft.targetId) setDraft({ ...draft, targetId: crypto.randomUUID() });
-          setOpen(true);
-        }}
+        onClick={quickAdd}
       >
         <Plus size={18} aria-hidden="true" />
         <span>{t('Quick add')}</span>
@@ -210,24 +220,22 @@ export function QuickEntry() {
                   <Field label={caption('stopConditions', 'Mandatory conditions')}>
                     <textarea {...input('stopConditions')} maxLength={10000} rows={2} />
                   </Field>
-                  <Field label={caption('amount', 'Salary amount')}>
-                    <input
-                      {...input('amount')}
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      max="999999999999.99"
-                      required={!!(draft.currency || draft.period)}
-                    />
-                  </Field>
-                  <div className="form-row">
-                    <Field label={caption('currency', 'Currency code')}>
+                  <div className="form-row salary">
+                    <Field label={caption('amount', 'Salary amount')}>
                       <input
-                        {...input('currency')}
-                        maxLength={3}
-                        pattern="[A-Za-z]{3}"
-                        required={!!draft.amount}
+                        {...input('amount')}
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        max="999999999999.99"
+                        required={!!(draft.currency || draft.period)}
                       />
+                    </Field>
+                    <Field label={caption('currency', 'Currency code')}>
+                      <select {...input('currency')} required={!!draft.amount}>
+                        <option value="">—</option>
+                        <CurrencyOptions current={draft.currency} />
+                      </select>
                     </Field>
                     <Field label={caption('period', 'Pay period')}>
                       <select {...input('period')} required={!!draft.amount}>
@@ -278,14 +286,12 @@ export function QuickEntry() {
                       </select>
                     </Field>
                     {resumes.isPending && <p role="status">{t('Loading…')}</p>}
-                    <ErrorNotice error={resumes.error} />
                   </>
                 )}
                 {duplicate && (
                   <p role="alert">{t('This link or company and role already exists.')}</p>
                 )}
-                <ErrorNotice error={error} />
-                <div className="form-row">
+                <FormActions error={error ?? resumes.error}>
                   <button type="submit" className="button primary">
                     {t(busy ? 'Saving…' : duplicate ? 'Save anyway' : 'Save application')}
                   </button>
@@ -293,8 +299,9 @@ export function QuickEntry() {
                     <button
                       type="button"
                       className="button"
-                      onClick={() => {
-                        if (confirm(t('Discard this draft?'))) {
+                      onClick={async () => {
+                        const text = t('Discard this draft?');
+                        if (await ask({ text, action: t('Discard draft'), danger: true })) {
                           setDraft(empty);
                           setDuplicate(false);
                           setError(null);
@@ -305,7 +312,7 @@ export function QuickEntry() {
                       {t('Discard draft')}
                     </button>
                   )}
-                </div>
+                </FormActions>
               </fieldset>
             </form>
           )}

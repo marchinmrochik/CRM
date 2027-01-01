@@ -133,6 +133,9 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await expect(page.locator('.diff-after')).toContainText('through profiling');
   await expect(page.getByRole('dialog').getByText('Unsupported', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/screens/review.png' });
+  await page.getByRole('button', { name: 'Edit change 1' }).click();
+  await expect(page.locator('[data-resume-field^="fact-text"]:focus')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Review and publish' }).click();
   await page
     .getByLabel('I reviewed every change and confirm the resume accurately reflects my experience.')
     .check();
@@ -165,11 +168,9 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await page.screenshot({ path: 'test-results/pdf-phone.png' });
   await report.getByRole('button', { name: 'Attach this PDF' }).click();
   await expect(page).toHaveURL(new RegExp('/applications/' + app.id + '$'), { timeout: 15000 });
-  await expect(page.getByLabel('Resume actually sent')).toHaveValue(version.artifactId);
-  await expect(page.getByLabel('New status')).toHaveValue('draft');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByLabel('New status').selectOption('applied');
-
+  await expect(page.getByLabel('Resume actually sent')).toHaveValue(version.artifactId);
   await page.getByRole('button', { name: 'Update status' }).click();
   await expect(page.getByRole('link', { name: 'Published version 1' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Submitted document' })).toBeVisible();
@@ -188,16 +189,13 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await page.goto(versionUrl);
   await page.getByTestId('language-switch').selectOption('ru');
   await expect(page.getByText('Неизменяемая опубликованная версия', { exact: true })).toBeVisible();
-  await page.getByTestId('language-switch').selectOption('uk');
-  await expect(page.getByText('Незмінна опублікована версія', { exact: true })).toBeVisible();
   await expect(page.locator('.resume-paper')).toContainText('React and TypeScript');
-  await page.screenshot({ path: 'test-results/screens/version-ukrainian.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/screens/version-russian.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: 'test-results/screens/mobile-version.png', fullPage: true });
   await page.goto(draftUrl);
-  await expect(page.getByRole('heading', { name: 'Содержание резюме' })).not.toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Зміст резюме' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Содержание резюме' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: 'test-results/screens/mobile-editor.png', fullPage: true });
 });

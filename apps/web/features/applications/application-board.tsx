@@ -1,11 +1,12 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { api, iso, statuses, type ApplicationRow, type Resume } from '../../lib/api';
+import { nextStatuses, statuses, type ApplicationRow, type Resume } from '../../lib/api';
 import { useLocale } from '../../components/locale';
-import { Badge, Dialog, Field, Form } from '../../components/ui';
+import { Badge, Dialog } from '../../components/ui';
 import { useRefresh } from '../../components/actions';
 import { useConfirmLeave } from '../../components/unsaved-changes';
+import { StatusForm } from './status-form';
 
 type Move = { row: ApplicationRow; status: string };
 const dragType = 'application/x-jobhunt-card';
@@ -16,7 +17,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
   const [message, setMessage] = useState('');
   const [limits, setLimits] = useState<Record<string, number>>({});
   const refresh = useRefresh();
-  const ask = useConfirmLeave();
+  const confirmLeave = useConfirmLeave();
   const propose = (row: ApplicationRow, status: string) => {
     if (!status || row.status === status) return;
     setMessage('');
@@ -86,13 +87,11 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
                     onChange={(e) => propose(row, e.target.value)}
                   >
                     <option value="">{t('Move to…')}</option>
-                    {statuses
-                      .filter((k) => k !== status)
-                      .map((k) => (
-                        <option key={k} value={k}>
-                          {label(k)}
-                        </option>
-                      ))}
+                    {nextStatuses(status, !!row.submittedAt).map((next) => (
+                      <option key={next} value={next}>
+                        {label(next)}
+                      </option>
+                    ))}
                   </select>
                 </article>
               ))}
@@ -111,8 +110,8 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
       {move && (
         <Dialog
           title={t('Update status')}
-          onClose={() => {
-            if (ask()) setMove(null);
+          onClose={async () => {
+            if (await confirmLeave()) setMove(null);
           }}
         >
           <p>
@@ -123,25 +122,11 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
           <p>
             {label(move.row.status)} → {label(move.status)}
           </p>
-          <Form
-            protectEdits
+          <StatusForm
+            application={move.row}
+            status={move.status}
+            resumes={resumes}
             submit={t('Confirm move')}
-            onSubmit={async (data) => {
-              const submission = !move.row.submittedAt && move.status === 'applied';
-              const resume = data.get('resume');
-              await api('applications/' + move.row.id + '/transition', {
-                revision: move.row.revision,
-                status: move.status,
-                reopen: data.has('reopen'),
-                ...(submission
-                  ? {
-                      submittedAt: iso(data.get('submittedAt')),
-                      noResume: resume === 'none',
-                      resumeId: resume === 'none' ? undefined : resume,
-                    }
-                  : {}),
-              });
-            }}
             onDone={() => {
               setMessage(
                 t('{title} moved to {status}.', {
@@ -152,40 +137,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
               setMove(null);
               void refresh();
             }}
-          >
-            {!move.row.submittedAt && move.status === 'applied' && (
-              <>
-                <Field label={t('Submission date (for Applied)')}>
-                  <input
-                    name="submittedAt"
-                    type="datetime-local"
-                    required
-                    defaultValue={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-                      .toISOString()
-                      .slice(0, 16)}
-                  />
-                </Field>
-                <Field label={t('Resume actually sent')}>
-                  <select name="resume" required defaultValue={move.row.resumeId ?? ''}>
-                    <option value="">{t('Select a resume')}</option>
-                    <option value="none">{t('No resume was used for this application')}</option>
-                    {resumes.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.name}
-                        {r.version ? ' · v' + r.version.number : ''}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </>
-            )}
-            {['accepted', 'withdrawn', 'rejected', 'no_response'].includes(move.row.status) && (
-              <label className="check">
-                <input type="checkbox" name="reopen" required />
-                {t('I confirm reopening this application')}
-              </label>
-            )}
-          </Form>
+          />
         </Dialog>
       )}
     </>

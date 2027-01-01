@@ -1,5 +1,5 @@
-/** English, Russian and Ukrainian. */
-export type Names = [string, string, string];
+/** English and Russian. */
+export type Names = [string, string];
 export interface SystemTechnology {
   key: string;
   names: Names;
@@ -7,7 +7,7 @@ export interface SystemTechnology {
 export interface SystemDirection extends SystemTechnology {
   technologies: SystemTechnology[];
 }
-const same = (name: string): Names => [name, name, name];
+const same = (name: string): Names => [name, name];
 
 /**
  * Entries that every workspace starts with. A key is permanent: it connects the entry with the
@@ -35,7 +35,7 @@ export const systemDirections: SystemDirection[] = [
       { key: 'vue', names: same('Vue') },
       { key: 'javascript', names: same('JavaScript') },
       { key: 'typescript', names: same('TypeScript') },
-      { key: 'html-css', names: ['HTML and CSS', 'HTML и CSS', 'HTML і CSS'] },
+      { key: 'html-css', names: ['HTML and CSS', 'HTML и CSS'] },
     ],
   },
   {
@@ -44,65 +44,61 @@ export const systemDirections: SystemDirection[] = [
     technologies: [
       {
         key: 'docker-kubernetes',
-        names: ['Docker and Kubernetes', 'Docker и Kubernetes', 'Docker і Kubernetes'],
+        names: ['Docker and Kubernetes', 'Docker и Kubernetes'],
       },
       { key: 'ci-cd', names: same('CI/CD') },
       { key: 'terraform', names: same('Terraform') },
       { key: 'aws', names: same('AWS') },
       { key: 'azure', names: same('Azure') },
       { key: 'google-cloud', names: same('Google Cloud') },
-      { key: 'linux-networks', names: ['Linux and networks', 'Linux и сети', 'Linux і мережі'] },
-      { key: 'monitoring', names: ['Monitoring', 'Мониторинг', 'Моніторинг'] },
+      { key: 'linux-networks', names: ['Linux and networks', 'Linux и сети'] },
+      { key: 'monitoring', names: ['Monitoring', 'Мониторинг'] },
     ],
   },
   {
     key: 'qa',
-    names: ['QA', 'Тестирование (QA)', 'Тестування (QA)'],
+    names: ['QA', 'Тестирование (QA)'],
     technologies: [
       {
         key: 'manual-testing',
-        names: ['Manual testing', 'Ручное тестирование', 'Ручне тестування'],
+        names: ['Manual testing', 'Ручное тестирование'],
       },
       {
         key: 'test-automation-javascript',
-        names: [
-          'Test automation with JavaScript',
-          'Автотесты на JavaScript',
-          'Автотести на JavaScript',
-        ],
+        names: ['Test automation with JavaScript', 'Автотесты на JavaScript'],
       },
       {
         key: 'test-automation-python',
-        names: ['Test automation with Python', 'Автотесты на Python', 'Автотести на Python'],
+        names: ['Test automation with Python', 'Автотесты на Python'],
       },
       {
         key: 'test-automation-java',
-        names: ['Test automation with Java', 'Автотесты на Java', 'Автотести на Java'],
+        names: ['Test automation with Java', 'Автотесты на Java'],
       },
     ],
   },
   {
     key: 'data-ai',
-    names: ['Data and AI', 'Данные и AI', 'Дані та AI'],
+    names: ['Data and AI', 'Данные и AI'],
     technologies: [
-      { key: 'sql-analytics', names: ['SQL and analytics', 'SQL и аналитика', 'SQL і аналітика'] },
+      { key: 'sql-analytics', names: ['SQL and analytics', 'SQL и аналитика'] },
       {
         key: 'data-engineering',
-        names: ['Data engineering', 'Инженерия данных', 'Інженерія даних'],
+        names: ['Data engineering', 'Инженерия данных'],
       },
       {
         key: 'machine-learning',
-        names: ['Machine learning', 'Машинное обучение', 'Машинне навчання'],
+        names: ['Machine learning', 'Машинное обучение'],
       },
       {
         key: 'llm-applications',
-        names: ['LLM applications', 'Приложения с LLM', 'Застосунки з LLM'],
+        names: ['LLM applications', 'Приложения с LLM'],
       },
     ],
   },
   {
     key: 'mobile',
-    names: ['Mobile', 'Мобильная разработка', 'Мобільна розробка'],
+    names: ['Mobile', 'Мобильная разработка'],
     technologies: [
       { key: 'android-kotlin', names: same('Android (Kotlin)') },
       { key: 'ios-swift', names: same('iOS (Swift)') },
@@ -112,40 +108,36 @@ export const systemDirections: SystemDirection[] = [
   },
   {
     key: 'security',
-    names: ['Security', 'Безопасность', 'Безпека'],
+    names: ['Security', 'Безопасность'],
     technologies: [
       {
         key: 'application-security',
-        names: ['Application security', 'Безопасность приложений', 'Безпека застосунків'],
+        names: ['Application security', 'Безопасность приложений'],
       },
       {
         key: 'infrastructure-security',
-        names: ['Infrastructure security', 'Безопасность инфраструктуры', 'Безпека інфраструктури'],
+        names: ['Infrastructure security', 'Безопасность инфраструктуры'],
       },
       {
         key: 'penetration-testing',
-        names: [
-          'Penetration testing',
-          'Тестирование на проникновение',
-          'Тестування на проникнення',
-        ],
+        names: ['Penetration testing', 'Тестирование на проникновение'],
       },
     ],
   },
 ];
 /** Topics that are offered with every direction. */
 export const systemSharedTopics: SystemTechnology[] = [
-  { key: 'algorithms', names: ['Algorithms', 'Алгоритмы', 'Алгоритми'] },
-  { key: 'databases', names: ['Databases', 'Базы данных', 'Бази даних'] },
-  { key: 'apis-networks', names: ['APIs and networks', 'API и сети', 'API і мережі'] },
+  { key: 'algorithms', names: ['Algorithms', 'Алгоритмы'] },
+  { key: 'databases', names: ['Databases', 'Базы данных'] },
+  { key: 'apis-networks', names: ['APIs and networks', 'API и сети'] },
   { key: 'git', names: same('Git') },
   {
     key: 'system-design',
-    names: ['System design', 'Проектирование систем', 'Проєктування систем'],
+    names: ['System design', 'Проектирование систем'],
   },
   {
     key: 'behavioural',
-    names: ['Behavioural questions', 'Поведенческие вопросы', 'Поведінкові запитання'],
+    names: ['Behavioural questions', 'Поведенческие вопросы'],
   },
-  { key: 'english', names: ['English', 'Английский язык', 'Англійська мова'] },
+  { key: 'english', names: ['English', 'Английский язык'] },
 ];

@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 test('a letter works without AI and requires review even when suggested', async ({ page }) => {
   const headers = {
@@ -88,27 +88,27 @@ test('a letter works without AI and requires review even when suggested', async 
     await route({ tasks: { 'letter.draft': { provider: 'fake' } } });
     await page.reload();
     await page.getByRole('button', { name: 'Edit letter' }).click();
-    await editor.getByLabel('Letter language').selectOption('uk');
-    page.once('dialog', (d) => void d.accept());
+    await editor.getByLabel('Letter language').selectOption('ru');
     await editor.getByRole('button', { name: 'Suggest a letter' }).click();
-    await expect(editor.getByText(/Вітаю!/)).toBeVisible({ timeout: 20000 });
+    await respond(page, 'yes');
+    await expect(editor.getByText(/Здравствуйте!/)).toBeVisible({ timeout: 20000 });
     await expect(text).toHaveValue('I use React.');
     await page.screenshot({ path: 'test-results/letter-desktop.png' });
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await editor.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
     await page.screenshot({ path: 'test-results/letter-phone.png' });
-    page.once('dialog', (d) => void d.accept());
     await editor.getByRole('button', { name: 'Use this suggestion' }).click();
-    await expect(text).toHaveValue(/Вітаю!/);
-    await text.fill('Вітаю! Працюю з React.');
+    await respond(page, 'yes');
+    await expect(text).toHaveValue(/Здравствуйте!/);
+    await text.fill('Здравствуйте! Работаю с React.');
     await save.click();
     await expect(editor).toHaveCount(0);
     await page.reload();
-    await expect(page.locator('.cover-letter')).toContainText('Вітаю! Працюю з React.');
+    await expect(page.locator('.cover-letter')).toContainText('Здравствуйте! Работаю с React.');
     await page.getByRole('button', { name: 'Edit letter' }).click();
-    await expect(editor.getByLabel('Letter language')).toHaveValue('uk');
-    page.once('dialog', (d) => void d.accept());
+    await expect(editor.getByLabel('Letter language')).toHaveValue('ru');
     await editor.getByRole('button', { name: 'Remove letter' }).click();
+    await respond(page, 'yes');
     await expect(page.getByRole('button', { name: 'Write a letter' })).toBeVisible();
   } finally {
     await route(initial.value);

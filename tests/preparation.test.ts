@@ -20,7 +20,7 @@ const valid = {
   keyPoints: ['A function'],
 };
 describe('built-in catalog', () => {
-  it('has unique permanent keys and names in three languages', () => {
+  it('has unique permanent keys and names in both languages', () => {
     const entries = [
       ...systemDirections.flatMap((direction) => direction.technologies),
       ...systemSharedTopics,
@@ -47,7 +47,6 @@ describe('built-in catalog', () => {
     expect(namesInput.parse({ ru: 'Сети' })).toEqual({
       nameEn: 'Сети',
       nameRu: 'Сети',
-      nameUk: 'Сети',
     });
     expect(namesInput.safeParse({ en: ' ' }).success).toBe(false);
   });
@@ -72,7 +71,7 @@ describe('question file', () => {
   ])('refuses %s', (_name, content, message) => {
     expect(() => readQuestionFile(content)).toThrow(message);
   });
-  it('names every wrong field once and explains it in all languages', () => {
+  it('names every wrong field once and explains it in both languages', () => {
     const [record] = checkRecords(
       [
         {
@@ -130,7 +129,7 @@ describe('choice of topics', () => {
   const entry = (id: string, change: object = {}) => ({
     id,
     key: id,
-    names: { en: id, ru: id, uk: id },
+    names: { en: id, ru: id },
     hidden: false,
     system: true,
     version: 1,

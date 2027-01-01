@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, withProfile } from './fixtures';
 import { PDFDocument } from 'pdf-lib';
 test('manual CRM journey persists submission evidence and interview history', async ({ page }) => {
   const name = `Review Company ${Date.now()}`;
@@ -31,7 +31,7 @@ test('manual CRM journey persists submission evidence and interview history', as
   const applicationUrl = page.url();
   await page.getByRole('button', { name: 'Edit details' }).click();
   await page.getByLabel('Salary amount').fill('4200.50');
-  await page.getByLabel('Currency code').fill('EUR');
+  await page.getByLabel('Currency code').selectOption('EUR');
   await page.getByRole('button', { name: 'Add contact' }).click();
   await page.getByLabel('Contact name').fill('Example Recruiter');
   await page.getByLabel('Contact method').fill('Chat');
@@ -43,7 +43,12 @@ test('manual CRM journey persists submission evidence and interview history', as
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.reload();
   await expect(page.getByText(/4200.5 EUR/)).toBeVisible();
-  await expect(page.getByLabel('New status').locator('option')).toHaveCount(9);
+  await expect(page.getByLabel('New status').locator('option')).toHaveText([
+    'Choose a status',
+    'Applied',
+    'Withdrawn',
+  ]);
+  await withProfile(page);
   await page.getByRole('link', { name: 'Create tailored resume', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByLabel('Target vacancy')).not.toHaveValue('');
@@ -68,13 +73,16 @@ test('manual CRM journey persists submission evidence and interview history', as
     .fill('Synthetic review note: recruiter contacted.');
   await page.getByRole('button', { name: 'Add note' }).click();
   await expect(page.getByText('Synthetic review note: recruiter contacted.')).toBeVisible();
+  await page.getByText('New action', { exact: true }).click();
   await page.getByLabel('Action', { exact: true }).fill('Send follow-up');
   await page.getByLabel('Due date', { exact: true }).fill('2026-10-10T12:00');
   await page.getByRole('button', { name: 'Add next action' }).click();
   await expect(page.getByText('Send follow-up', { exact: true })).toBeVisible();
+  await page.getByText('New interview', { exact: true }).click();
   await page.getByLabel('Scheduled date').fill('2026-10-12T14:00');
   await page.getByRole('button', { name: 'Schedule interview' }).click();
   await expect(page.getByText('Recruiter interview scheduled', { exact: true })).toBeVisible();
+  await page.getByText('Record the result', { exact: true }).click();
   await page.getByLabel('Outcome').fill('Proceed to technical interview');
   await page.getByRole('button', { name: 'Save outcome' }).click();
   await expect(page.getByText('Interview Completed', { exact: true })).toBeVisible();

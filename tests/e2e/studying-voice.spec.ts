@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 test.use({
   launchOptions: {
@@ -124,8 +124,8 @@ test('an answer is spoken, corrected and sent, and only this screen has the micr
   await page.getByRole('button', { name: 'Turn sound off' }).click();
   expect((await spoken()).at(-1)).toBe('stop');
 
-  page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Finish interview' }).click();
+  await respond(page, 'yes');
   await expect(page).toHaveURL(new RegExp(`/interview/${id}$`));
   await expect(page.getByText('Prepared text, corrected by hand.')).toBeVisible();
 });

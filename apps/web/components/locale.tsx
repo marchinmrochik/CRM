@@ -19,7 +19,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const stored = localStorage.getItem('jobhunt.locale');
-      if (stored === 'en' || stored === 'ru' || stored === 'uk') setLocale(stored);
+      if (stored === 'en' || stored === 'ru') setLocale(stored);
     } catch {
       /* Browsing restrictions must not prevent language selection. */
     }
@@ -60,7 +60,6 @@ export function LanguageSelect(props: React.ComponentProps<'select'>) {
     <select {...props} value={locale} onChange={(event) => setLocale(event.target.value as Locale)}>
       <option value="en">English</option>
       <option value="ru">Русский</option>
-      <option value="uk">Українська</option>
     </select>
   );
 }

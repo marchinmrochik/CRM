@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 const run = Date.now();
 const record = (wording: string, change: object = {}) => ({
@@ -73,22 +73,18 @@ test('the owner adds a technology and combines topics of two directions', async 
 
   await section(page).getByRole('link', { name: 'What to study' }).click();
   await expect(page.getByLabel(`Level: ${name}`)).toHaveValue('senior');
-  page.once('dialog', (question) => void question.dismiss());
   await page.getByRole('checkbox', { name: 'Vue', exact: true }).check();
   await section(page).getByRole('link', { name: 'Overview' }).click();
+  await respond(page, 'no');
   await expect(page).toHaveURL('/preparation/topics');
   await expect(page.getByRole('checkbox', { name: 'Vue', exact: true })).toBeChecked();
 
   await page.getByRole('checkbox', { name: 'Vue', exact: true }).uncheck();
   await page.goto('/settings/topics');
   await backend.locator('summary').click();
-  let warning = '';
-  page.once('dialog', (question) => {
-    warning = question.message();
-    void question.dismiss();
-  });
   await backend.getByRole('button', { name: `Delete: ${name}` }).click();
-  expect(warning).toContain('disappears from your topics');
+  await expect(page.getByRole('alertdialog')).toContainText('disappears from your topics');
+  await respond(page, 'no');
 });
 test('a question is written, edited, approved and deleted', async ({ page }) => {
   const text = `What is a closure ${run}?`;
@@ -134,8 +130,8 @@ test('a question is written, edited, approved and deleted', async ({ page }) => 
   await expect(page.getByLabel('State')).toHaveValue('approved');
   await expect(page.getByLabel('Search questions')).toHaveValue(String(run));
   await row(page, text).getByRole('link').click();
-  page.once('dialog', (question) => void question.accept());
   await page.getByRole('button', { name: 'Delete question' }).click();
+  await respond(page, 'yes');
   await expect(page).toHaveURL('/preparation/questions');
   await page.getByLabel('Search questions').fill(text);
   await expect(page.getByText('No questions here')).toBeVisible();
@@ -185,7 +181,7 @@ test('a file is previewed, imported with consent and exported again', async ({ p
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(row(page, 'Approved')).toHaveCount(1);
   await page.getByLabel('Select all on this page').check();
-  page.once('dialog', (question) => void question.accept());
   await page.getByRole('button', { name: 'Delete' }).click();
+  await respond(page, 'yes');
   await expect(page.getByText('Questions: 50 · Page 1')).toBeVisible();
 });

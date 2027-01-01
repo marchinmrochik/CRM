@@ -294,7 +294,6 @@ enum StudyLevel {
 enum StudyLanguage {
   en
   ru
-  uk
 }
 
 enum QuestionState {
@@ -326,7 +325,6 @@ model Direction {
   key String
   nameEn String
   nameRu String
-  nameUk String
   position Int
   hidden Boolean @default(false)
   system Boolean @default(false)
@@ -343,7 +341,6 @@ model Technology {
   key String
   nameEn String
   nameRu String
-  nameUk String
   position Int
   shared Boolean @default(false)
   hidden Boolean @default(false)

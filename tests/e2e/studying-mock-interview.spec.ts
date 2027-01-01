@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 const root = '/api/v1/';
 const headers = { 'X-Jobhunt-Client': 'web', Origin: 'http://127.0.0.1:43170' };
@@ -54,8 +54,8 @@ test('a mock interview runs with AI, survives a reload and gives a review to stu
       390,
     );
     await page.setViewportSize({ width: 1280, height: 900 });
-    page.once('dialog', (dialog) => void dialog.accept());
     await page.getByRole('button', { name: 'Finish interview' }).click();
+    await respond(page, 'yes');
 
     await page.getByRole('button', { name: 'Review with AI' }).click();
     await expect(page.getByText('Prepared summary of the test provider.')).toBeVisible({
@@ -77,8 +77,8 @@ test('a mock interview runs with AI, survives a reload and gives a review to stu
     await expect(past).toContainText('Answered: 2');
     await past.getByRole('link').click();
     await expect(page.getByText('Prepared summary of the test provider.')).toBeVisible();
-    page.once('dialog', (dialog) => void dialog.accept());
     await page.getByRole('button', { name: 'Delete this interview' }).click();
+    await respond(page, 'yes');
     await expect(page).toHaveURL('/preparation/interview');
     await expect(past).toHaveCount(0);
   } finally {

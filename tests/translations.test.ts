@@ -10,7 +10,7 @@ import {
   type Locale,
 } from '../apps/web/lib/translations';
 describe('localization preserves evidence and user text', () => {
-  it.each(['en', 'ru', 'uk'] as Locale[])(
+  it.each(['en', 'ru'] as Locale[])(
     'interpolates %s numbers and leaves unavailable values visible',
     (locale) => {
       expect(translate(locale, 'Draft applications: {count}', { count: 0 })).toContain('0');
@@ -37,12 +37,10 @@ describe('localization preserves evidence and user text', () => {
     },
   );
   it('provides nonempty translations and matching interpolation keys', () => {
-    for (const [en, ru, uk] of messages) {
+    for (const [en, ru] of messages) {
       expect(ru.trim(), en).not.toBe('');
-      expect(uk.trim(), en).not.toBe('');
       const keys = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
       expect(keys(ru), en).toEqual(keys(en));
-      expect(keys(uk), en).toEqual(keys(en));
     }
   });
   it.each([
@@ -83,7 +81,6 @@ describe('localization preserves evidence and user text', () => {
   });
   it('translates core application statuses and keeps unknown events intact', () => {
     expect(statusLabel('ru', 'applied')).toBe('Отправлен');
-    expect(statusLabel('uk', 'applied')).toBe('Надіслано');
     for (const label of [
       'Milestone corrected',
       'Next action completed',

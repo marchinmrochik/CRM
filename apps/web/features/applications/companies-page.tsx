@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react';
 import { DeleteRecord } from './record-controls';
 import { api, type Company } from '../../lib/api';
 import { useAction } from '../../components/actions';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Badge, Empty, ErrorNotice } from '../../components/ui';
@@ -63,12 +64,13 @@ export function CompaniesPage() {
                 </button>
                 <button
                   className="text-button"
-                  onClick={() =>
-                    confirm(t('Archive this company? Existing history will be preserved.')) &&
-                    void run(() =>
-                      api(`companies/${company.id}/archive`, { revision: company.revision }),
-                    )
-                  }
+                  onClick={async () => {
+                    const text = t('Archive this company? Existing history will be preserved.');
+                    if (await ask({ text, action: t('Archive') }))
+                      void run(() =>
+                        api(`companies/${company.id}/archive`, { revision: company.revision }),
+                      );
+                  }}
                 >
                   {t('Archive')}
                 </button>

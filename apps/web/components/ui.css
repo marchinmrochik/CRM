@@ -39,6 +39,14 @@
 .button.primary:hover {
   background: var(--accent-strong);
 }
+.button.danger {
+  background: #b3382c;
+  border-color: #b3382c;
+  color: #fff;
+}
+.button.danger:hover {
+  background: #96291f;
+}
 .text-button {
   position: relative;
   border: 0;
@@ -51,6 +59,9 @@
 }
 .text-button:hover {
   text-decoration: underline;
+}
+.text-button.danger {
+  color: #a83428;
 }
 .icon-button {
   border: 0;
@@ -246,6 +257,65 @@ input:not([type='checkbox'], [type='file']),
 select {
   min-height: 41px;
 }
+select {
+  cursor: pointer;
+}
+/* Chrome and Edge draw the list with these styles, other browsers keep their own one. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    gap: 8px;
+  }
+  select:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+  select::picker-icon {
+    content: '';
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    margin: -4px 3px 0 auto;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate 0.15s;
+  }
+  select:open::picker-icon {
+    margin-top: 4px;
+    rotate: 225deg;
+  }
+  ::picker(select) {
+    position-try-order: normal;
+    margin-block: 4px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 12px 34px #102d2829;
+  }
+  option {
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+  option:is(:hover, :focus-visible) {
+    background: var(--accent-soft);
+    outline: 0;
+  }
+  option:checked {
+    font-weight: 600;
+  }
+  option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--accent);
+  }
+}
 input[type='checkbox'] {
   width: 17px;
   height: 17px;
@@ -265,10 +335,50 @@ fieldset {
 fieldset select {
   width: 100%;
 }
+.choice {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+}
+.choice:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.choice :is(strong, span) {
+  display: block;
+}
+.form-row.salary {
+  grid-template-columns: 1.2fr 1fr 1.2fr;
+}
+.form-actions .error {
+  margin-bottom: 12px;
+}
+fieldset > .button-row,
+fieldset > details,
+.panel > .button-row:not(:last-child),
+form:not(:last-child) {
+  margin-bottom: 16px;
+}
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 15px;
+}
+details > summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+details[open] > summary {
+  margin-bottom: 8px;
 }
 .check {
   display: flex;
@@ -279,12 +389,23 @@ fieldset select {
 .modal {
   border: 0;
   border-radius: 16px;
-  padding: 24px;
-  width: min(580px, calc(100vw - 24px));
+  padding: 0;
+  width: min(620px, calc(100vw - 24px));
   max-width: none;
-  max-height: 90vh;
+  max-height: min(90dvh, 860px);
+  overflow: hidden;
   color: var(--ink);
   box-shadow: 0 20px 80px #102d2840;
+}
+.modal.wide {
+  width: min(900px, calc(100vw - 24px));
+}
+.modal:focus-visible {
+  outline: 0;
+}
+.modal[open] {
+  display: flex;
+  flex-direction: column;
 }
 .modal::backdrop {
   background: #102d2880;
@@ -294,10 +415,44 @@ fieldset select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
+  padding: 18px 16px 14px 24px;
 }
 .modal-title h2 {
   margin: 0;
+}
+.modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 24px 0;
+}
+.modal-body::after {
+  content: '';
+  display: block;
+  height: 24px;
+}
+.modal-body:has(.form-actions)::after {
+  display: none;
+}
+.modal-body .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 6px -24px 0;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.modal.confirm {
+  width: min(440px, calc(100vw - 24px));
+  padding: 24px;
+}
+.confirm p {
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+.confirm .button-row {
+  justify-content: flex-end;
 }
 .item-row {
   display: flex;
@@ -415,8 +570,15 @@ tbody tr:last-child > * {
   .search {
     flex-basis: 100%;
   }
-  .modal {
-    padding: 18px;
+  .modal-title {
+    padding: 14px 10px 10px 18px;
+  }
+  .modal-body {
+    padding-inline: 18px;
+  }
+  .modal-body .form-actions {
+    margin-inline: -18px;
+    padding: 12px 18px;
   }
   /* Smaller text makes phones zoom into the field. */
   input,

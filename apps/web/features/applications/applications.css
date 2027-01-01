@@ -52,8 +52,36 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 14px 0;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.vacancy-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.contact .button {
+  margin-top: 2px;
+}
+.add-form {
+  margin-top: 12px;
+}
+.add-form > summary {
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+.add-form > summary::-webkit-details-marker {
+  display: none;
+}
+.add-form[open] > summary {
+  margin-bottom: 14px;
+}
+.more-fields {
+  margin-bottom: 14px;
+}
+.more-fields summary {
+  margin-bottom: 12px;
 }
 .vacancy-footer {
   display: flex;

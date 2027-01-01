@@ -6,6 +6,7 @@ import { ArrowUpRight, Plus } from 'lucide-react';
 import { DeleteRecord } from './record-controls';
 import { api, type Application, type Vacancy } from '../../lib/api';
 import { useAction } from '../../components/actions';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { Badge, Empty, ErrorNotice } from '../../components/ui';
@@ -31,11 +32,12 @@ export function VacanciesPage() {
   const tailor = async (vacancy: Vacancy) => {
     if (
       available &&
-      !confirm(
-        t(
+      !(await ask({
+        text: t(
           'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
         ),
-      )
+        action: t('Send to AI'),
+      }))
     )
       return;
     setCreating(true);
@@ -66,7 +68,10 @@ export function VacanciesPage() {
     const repeat = (vacancy._count?.applications ?? 0) > 0;
     if (
       repeat &&
-      !confirm(t('This vacancy already has an application. Create a separate application?'))
+      !(await ask({
+        text: t('This vacancy already has an application. Create a separate application?'),
+        action: t('Create application'),
+      }))
     )
       return;
     const application = await api<Application>('applications', {
@@ -95,7 +100,13 @@ export function VacanciesPage() {
               <p className="eyebrow">{vacancy.company.name}</p>
               <h2>{vacancy.title}</h2>
               <p className="muted">
-                {known(vacancy.location)} · {label(vacancy.workMode)} · {known(vacancy.source)}
+                {[
+                  vacancy.location !== 'Unknown' && vacancy.location,
+                  vacancy.workMode !== 'unknown' && label(vacancy.workMode),
+                  known(vacancy.source),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
             <Badge value={vacancy.disposition} />
@@ -103,10 +114,8 @@ export function VacanciesPage() {
           <p className="vacancy-excerpt">{vacancy.description}</p>
           <VacancyChecks vacancy={vacancy} />
           <div className="vacancy-footer">
-            <span>
-              {t('Eligibility:')} <strong>{label(vacancy.eligibility)}</strong>
-            </span>
-            <div className="button-row">
+            <label className="vacancy-state">
+              {t('Vacancy status')}
               <select
                 aria-label={t('Disposition for {title}', { title: vacancy.title })}
                 value={vacancy.disposition}
@@ -125,6 +134,9 @@ export function VacanciesPage() {
                   </option>
                 ))}
               </select>
+            </label>
+            <div className="button-row">
+              <DeleteRecord kind="vacancies" record={vacancy} />
               <button className="button" onClick={() => setEditing(vacancy)}>
                 {t('Edit')}
               </button>
@@ -135,7 +147,6 @@ export function VacanciesPage() {
               >
                 {t(available ? 'Tailor with AI' : 'Create resume draft')}
               </button>
-              <DeleteRecord kind="vacancies" record={vacancy} />
               <button className="button primary" onClick={() => void run(() => prepare(vacancy))}>
                 {t('Prepare application')}
                 <ArrowUpRight size={15} />

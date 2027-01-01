@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useLocale } from '../../components/locale';
 import type { Draft, FactIssue } from '../../lib/resume';
+import { focusResumeField } from './focus-field';
 import { useResumeHref } from './links';
 
 const kinds = {
@@ -44,13 +45,7 @@ export function FactIssues({ issues, draft }: { issues?: FactIssue[]; draft: Dra
               <button
                 type="button"
                 className="fact-target"
-                onClick={() =>
-                  document
-                    .querySelector<HTMLElement>(
-                      '[data-resume-field="fact-' + field + (factId ?? '') + '"]',
-                    )
-                    ?.focus()
-                }
+                onClick={() => focusResumeField(`${field}:${factId ?? ''}`)}
               >
                 {label}
               </button>

@@ -3,12 +3,14 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AiTaskStatus, useAiTask, type AiRun } from '../../components/ai-task';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
 import { api } from '../../lib/api';
 import { compareProposal, type Proposal } from '../../lib/proposal';
 import type { Draft } from '../../lib/resume';
 import { VacancyChecks } from '../../components/vacancy-checks';
+import { useUnsavedChanges } from '../../components/unsaved-changes';
 import { Comparison } from './change-list';
 
 export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boolean }) {
@@ -18,17 +20,20 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
   const client = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  useUnsavedChanges(Object.keys(texts).length > 0);
   const result = ai.run?.result;
   const current = result?.revision === draft.revision ? result : null;
   const path = 'resume-drafts/' + draft.id;
   if (!unavailable && !ai.run && ai.state !== 'ready' && !ai.error) return null;
   const start = async () => {
     if (
-      !confirm(
-        t(
+      !(await ask({
+        text: t(
           'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
         ),
-      )
+        action: t('Send to AI'),
+      }))
     )
       return;
     await ai.start(path + '/tailor', { revision: draft.revision, consent: true });
@@ -41,7 +46,9 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
     ? [...review.edits.map((e) => e.key), ...review.rows.map((_, i) => 'requirement-' + i)]
     : [];
   const decisions = ai.run?.decisions ?? {};
-  const selected = (key: string) => decisions[key]?.decision === 'accepted';
+  // A wording that the owner has changed is wanted, unless they reject it later.
+  const selected = (key: string) =>
+    decisions[key] ? decisions[key].decision === 'accepted' : key in texts;
   const partial = keys.some((key) => decisions[key]) && !keys.every(selected);
   const busy = disabled || saving;
   async function submit(fn: () => Promise<void>) {
@@ -54,6 +61,14 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
     } finally {
       setSaving(false);
     }
+  }
+  function change(key: string, text?: string) {
+    setTexts((old) => {
+      const next = { ...old };
+      if (text === undefined) delete next[key];
+      else next[key] = text;
+      return next;
+    });
   }
   function choose(keys: string[], decision: 'accepted' | 'rejected') {
     const id = ai.run?.id;
@@ -100,9 +115,12 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
   function apply() {
     if (!review) return;
     void submit(async () => {
-      const changes = review.apply((key) => !partial || selected(key));
+      if (Object.entries(texts).some(([key, text]) => selected(key) && !text.trim()))
+        throw new Error(t('Fill in the empty text or reject the suggestion.'));
+      const changes = review.apply((key) => !partial || selected(key), texts);
       if (!changes.content.blocks.length) throw new Error(t('Keep at least one resume section.'));
       await api(path, { name: draft.name, revision: draft.revision, ...changes }, 'PATCH');
+      setTexts({});
       await client.invalidateQueries({ queryKey: ['resume-draft', draft.id] });
       await client.invalidateQueries({ queryKey: ['resume-drafts'] });
     });
@@ -128,11 +146,16 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
         <p role="alert">{t('AI could not start. Your manual draft is ready.')}</p>
       )}
       <AiTaskStatus ai={ai} manual={t('You can edit the draft below by hand.')} />
+      {result && !current && (
+        <p className="muted">
+          {t('The draft has changed since the proposal. Edit any text below before publishing.')}
+        </p>
+      )}
       {current && review && (
         <>
           <p className="muted">
             {t(
-              'Proposed changes are separate from the saved draft. Check the evidence before saving.',
+              'Nothing is saved yet. Change any suggested text right here, accept or reject it, then save. You can edit everything again in the draft below.',
             )}
           </p>
           {current.skipped > 0 && (
@@ -181,7 +204,19 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
                     <strong>
                       {headline ? t('Professional headline') : (f?.title ?? t('Section order'))}
                     </strong>
-                    <Comparison before={edit.before} after={edit.after} />
+                    <Comparison before={edit.before} after={edit.after}>
+                      {edit.text !== undefined && (
+                        <ProposedText
+                          name={headline ? t('Professional headline') : (f?.title ?? '')}
+                          place={edit.place ?? ''}
+                          limit={headline ? 160 : 2000}
+                          original={edit.text}
+                          value={texts[edit.key]}
+                          disabled={busy}
+                          onChange={(text) => change(edit.key, text)}
+                        />
+                      )}
+                    </Comparison>
                     {!!edit.newWords?.length && (
                       <p className="muted">
                         {t('New words, check that they are true: {words}', {
@@ -261,5 +296,45 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
         </>
       )}
     </section>
+  );
+}
+/** The suggested wording is a field, so it is clear that it can be changed. */
+function ProposedText({
+  name,
+  place,
+  limit,
+  original,
+  value,
+  disabled,
+  onChange,
+}: {
+  name: string;
+  place: string;
+  limit: number;
+  original: string;
+  value?: string;
+  disabled: boolean;
+  onChange: (text?: string) => void;
+}) {
+  const { t } = useLocale();
+  return (
+    <>
+      {place && <p>{place}</p>}
+      <textarea
+        aria-label={t('Suggested text, can be changed: {name}', { name })}
+        rows={Math.min(10, Math.max(2, Math.ceil(original.length / 55)))}
+        maxLength={limit}
+        disabled={disabled}
+        value={value ?? original}
+        onChange={(event) =>
+          onChange(event.target.value === original ? undefined : event.target.value)
+        }
+      />
+      {value !== undefined && (
+        <button type="button" className="text-button" onClick={() => onChange()}>
+          {t('Return the text of AI')}
+        </button>
+      )}
+    </>
   );
 }

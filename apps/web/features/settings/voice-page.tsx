@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ReadAloudSettings } from './read-aloud-settings';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
@@ -11,7 +12,7 @@ import './settings.css';
 
 const notes: Record<string, string> = {
   'whisper-base': 'Faster. Enough for clear English.',
-  'whisper-small': 'Slower and more accurate. Better for Russian and Ukrainian.',
+  'whisper-small': 'Slower and more accurate. Better for Russian.',
 };
 export function VoicePage() {
   const { t } = useLocale();
@@ -103,11 +104,11 @@ function Model({
           <button
             className="text-button danger"
             disabled={pending}
-            onClick={() => {
-              if (
-                confirm(t('Delete the files of {name} from this computer?', { name: model.name }))
-              )
-                void run('DELETE');
+            onClick={async () => {
+              const text = t('Delete the files of {name} from this computer?', {
+                name: model.name,
+              });
+              if (await ask({ text, action: t('Delete'), danger: true })) void run('DELETE');
             }}
           >
             {t('Delete the files')}

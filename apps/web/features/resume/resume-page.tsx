@@ -84,6 +84,7 @@ function TailoredResumes() {
 }
 function ResumeFiles() {
   const { t } = useLocale();
+  const resumeHref = useResumeHref();
   const refresh = useRefresh();
   const resumes = useQuery({
     queryKey: ['resumes'],
@@ -93,7 +94,9 @@ function ResumeFiles() {
     <section className="panel">
       <h2>{t('Your resume library')}</h2>
       <p className="muted">
-        {t('Upload an existing PDF. Each file is immutable and can be pinned to an application.')}
+        {t('Upload an existing PDF. Each file is immutable and can be pinned to an application.')}{' '}
+        {t('To take facts from a PDF, load it in the profile:')}{' '}
+        <Link href={resumeHref('profile')}>{t('Open profile')}</Link>
       </p>
       <Form
         submit={t('Upload PDF')}

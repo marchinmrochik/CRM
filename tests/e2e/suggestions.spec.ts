@@ -114,13 +114,16 @@ test('validated test-only analysis requires individual approval and never publis
   }
   await page.goto(`/resume/drafts/${draft.id}`);
   await expect(page.getByRole('heading', { name: 'Extracted requirements' })).toBeVisible();
-  const requirementsForm = page
-    .getByRole('button', { name: 'Add reviewed requirements' })
-    .locator('..');
+  const form = (button: string) =>
+    page
+      .locator('form')
+      .filter({ has: page.getByRole('button', { name: button }) })
+      .first();
+  const requirementsForm = form('Add reviewed requirements');
   await requirementsForm.getByRole('checkbox').check();
   await requirementsForm.getByRole('button', { name: 'Add reviewed requirements' }).click();
   await expect(page.getByLabel('Exact vacancy quote')).toHaveValue('React required.');
-  const acceptForm = page.getByRole('button', { name: 'Accept suggestion' }).first().locator('..');
+  const acceptForm = form('Accept suggestion');
   await acceptForm.getByRole('checkbox').check();
   await acceptForm.getByRole('button', { name: 'Accept suggestion' }).click();
   await expect(page.getByText('Suggestion accepted', { exact: true })).toBeVisible();

@@ -1,6 +1,5 @@
-import { test, expect } from './fixtures';
+import { respond, withProfile, test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
-import { setTimeout as delay } from 'node:timers/promises';
 import type { Page } from '@playwright/test';
 const headers = {
   Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
@@ -68,8 +67,8 @@ test('every section opens by link, survives reload and follows Back and Forward'
     await expectPage(page, path, name, section);
     await expect(page.locator('.section-nav [aria-current="page"]')).toHaveText(name);
   }
-  await page.getByTestId('language-switch').selectOption('uk');
-  await expect(page).toHaveTitle('Стан системи · Job Search OS');
+  await page.getByTestId('language-switch').selectOption('ru');
+  await expect(page).toHaveTitle('Состояние системы · Job Search OS');
 });
 test('an opened application has its own address', async ({ page }) => {
   const title = `Navigation Engineer ${Date.now()}`;
@@ -110,104 +109,100 @@ test('unknown addresses and records show a clear not-found page', async ({ page 
   await page.getByRole('link', { name: 'Go to Today' }).click();
   await expectPage(page, '/today', 'Today');
 });
-for (const fallback of [false, true]) {
-  test(
-    'unsaved changes are kept unless the owner agrees to leave ' +
-      (fallback ? 'without navigation API' : 'with navigation API'),
-    async ({ page }) => {
-      if (fallback)
-        await page.addInitScript(() => {
-          Object.defineProperty(window, 'navigation', { value: undefined, configurable: true });
-        });
-      let answer = false;
-      let answerDelay = 0;
-      const questions: string[] = [];
-      page.on('dialog', async (dialog) => {
-        questions.push(dialog.type());
-        if (answerDelay) await delay(answerDelay);
-        await (answer ? dialog.accept() : dialog.dismiss());
-      });
-      const phone = page.getByLabel('Phone');
-      const link = (name: string) => menu(page).getByRole('link', { name, exact: true });
-      const stays = async (type: string) => {
-        await expect.poll(() => questions.splice(0)).toEqual([type]);
-        await expect(page).toHaveURL('/resume/profile');
-        await expect(phone).toHaveValue('+000 unsaved');
-      };
-      await page.goto('/today');
-      await link('Resume').click();
-      await page.getByRole('link', { name: 'Profile', exact: true }).click();
-      await link('Settings').click();
-      await expectPage(page, '/settings', 'Settings');
-      await page.goBack();
-      await phone.fill('+000 unsaved');
+test('unsaved changes are kept unless the owner agrees to leave', async ({ page }) => {
+  let agree = false;
+  page.on('dialog', async (dialog) => {
+    // The browser asks by itself only when the page closes.
+    expect(dialog.type()).toBe('beforeunload');
+    await (agree ? dialog.accept() : dialog.dismiss());
+  });
+  const question = page.getByRole('alertdialog');
+  const phone = page.getByLabel('Phone');
+  const link = (name: string) => menu(page).getByRole('link', { name, exact: true });
+  const unchanged = async () => {
+    await expect(question).toHaveCount(0);
+    await expect(page).toHaveURL('/resume/profile');
+    await expect(phone).toHaveValue('+000 unsaved');
+  };
+  const stays = async () => {
+    await expect(question).toContainText('You have unsaved changes.');
+    await respond(page, 'no');
+    await unchanged();
+  };
+  const go = (steps: number) => page.evaluate((by) => history.go(by), steps);
+  await page.goto('/today');
+  await link('Resume').click();
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
+  await link('Settings').click();
+  await expectPage(page, '/settings', 'Settings');
+  await page.goBack();
+  await phone.fill('+000 unsaved');
 
-      await link('Today').click();
-      await stays('confirm');
-      await page.getByRole('link', { name: 'All resumes', exact: true }).click();
-      await stays('confirm');
-      await page.evaluate(() => history.back());
-      await stays('confirm');
-      await page.evaluate(() => history.forward());
-      await stays('confirm');
-      await page.evaluate(() => history.go(-2));
-      await stays('confirm');
-      if (!fallback) {
-        // The second press arrives while the question about the first one is still open.
-        const browser = await page.context().newCDPSession(page);
-        answerDelay = 300;
-        for (const step of [-1, 1]) {
-          const { currentIndex, entries } = await browser.send('Page.getNavigationHistory');
-          for (const steps of [step, 2 * step]) {
-            const entry = entries[currentIndex + steps];
-            if (entry)
-              void browser
-                .send('Page.navigateToHistoryEntry', { entryId: entry.id })
-                .catch(() => {});
-            await page.waitForTimeout(80);
-          }
-          await page.waitForTimeout(1000);
-          await stays('confirm');
-        }
-        answerDelay = 0;
-      }
-      await page.evaluate(() => location.reload());
-      await stays('beforeunload');
-      await page.close({ runBeforeUnload: true });
-      await stays('beforeunload');
-      await page.getByRole('button', { name: 'Sign out' }).click();
-      await stays('confirm');
+  await link('Today').click();
+  await stays();
+  await page.getByRole('link', { name: 'All resumes', exact: true }).click();
+  await stays();
+  for (const steps of [-1, 1, -2]) {
+    await go(steps);
+    await stays();
+  }
+  // The second press arrives while the question about the first one is still open.
+  const browser = await page.context().newCDPSession(page);
+  for (const step of [-1, 1]) {
+    const { currentIndex, entries } = await browser.send('Page.getNavigationHistory');
+    for (const steps of [step, 2 * step]) {
+      const entry = entries[currentIndex + steps];
+      if (entry)
+        void browser.send('Page.navigateToHistoryEntry', { entryId: entry.id }).catch(() => {});
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(1000);
+    await stays();
+  }
+  await page.evaluate(() => location.reload());
+  await unchanged();
+  await page.close({ runBeforeUnload: true });
+  await unchanged();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await stays();
 
-      answer = true;
-      await page.reload();
-      await expect(phone).not.toHaveValue('+000 unsaved');
-      expect(questions.splice(0)).toEqual(['beforeunload']);
-      await phone.fill('+000 unsaved');
-      answer = false;
-      await page.evaluate(() => history.back());
-      await stays('confirm');
-      answer = true;
-      await page.evaluate(() => history.back());
-      await expectPage(page, '/resume', 'Resume');
-      await expect.poll(() => questions.splice(0)).toEqual(['confirm']);
-      await page.goForward();
-      await expect(phone).not.toHaveValue('+000 unsaved');
-      await phone.fill('+000 unsaved');
-      await link('Preparation').click();
-      await expectPage(page, '/preparation', 'Preparation');
-      expect(questions.splice(0)).toEqual(['confirm']);
-      await page.goBack();
-      await expectPage(page, '/resume/profile', 'Profile', 'Resume');
-      expect(questions).toEqual([]);
-    },
-  );
-}
+  agree = true;
+  await page.reload();
+  await expect(phone).not.toHaveValue('+000 unsaved');
+  await phone.fill('+000 unsaved');
+  await go(-1);
+  await stays();
+  await go(-1);
+  await respond(page, 'yes');
+  await expectPage(page, '/resume', 'Resume');
+  await expect(question).toHaveCount(0);
+  await page.goForward();
+  await expect(phone).not.toHaveValue('+000 unsaved');
+  await phone.fill('+000 unsaved');
+  await link('Preparation').click();
+  await respond(page, 'yes');
+  await expectPage(page, '/preparation', 'Preparation');
+  await page.goBack();
+  await expectPage(page, '/resume/profile', 'Profile', 'Resume');
+  await expect(question).toHaveCount(0);
+});
+test('a resume without a profile leads to the profile', async ({ page }) => {
+  await page.route('**/api/v1/profile', (route) => route.fulfill({ json: null }));
+  await page.goto('/resume');
+  await page.getByRole('button', { name: 'Create tailored resume' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('A resume is made from your profile');
+  await expect(dialog.getByRole('button', { name: 'Create draft' })).toHaveCount(0);
+  await dialog.getByRole('link', { name: 'Fill in the profile' }).click();
+  await expect(page).toHaveURL('/resume/profile');
+});
 test('creating a resume does not open its window again after Back', async ({ page }) => {
   const id = randomUUID();
   // Only the finished creation matters here, so the draft itself is not stored.
   await page.route('**/api/v1/resume-drafts', (route) =>
     route.request().method() === 'POST' ? route.fulfill({ json: { id } }) : route.continue(),
   );
+  await withProfile(page);
   const application = await createApplication(page, 'Draft Window Engineer');
   await page.goto(`/applications/${application.id}`);
   await page.getByRole('link', { name: 'Create tailored resume' }).click();
@@ -240,7 +235,7 @@ test('all pages fit a phone and the menu stays within reach', async ({ page }) =
   const { id } = await createApplication(page, 'Phone Layout Engineer');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/today');
-  for (const locale of ['en', 'ru', 'uk']) {
+  for (const locale of ['en', 'ru']) {
     await page.getByTestId('language-switch').selectOption(locale);
     for (const { path } of [...sections, ...pages, { path: `/applications/${id}` }]) {
       await page.goto(path);
@@ -262,53 +257,39 @@ test('all pages fit a phone and the menu stays within reach', async ({ page }) =
   await expect(page.getByRole('main').getByRole('button', { name: 'Sign out' })).toBeVisible();
 });
 
-for (const fallback of [false, true]) {
-  test(
-    'cancelled navigation keeps notes and vacancy edits ' +
-      (fallback ? 'without navigation API' : 'with navigation API'),
-    async ({ page }) => {
-      if (fallback)
-        await page.addInitScript(() =>
-          Object.defineProperty(window, 'navigation', { value: undefined, configurable: true }),
-        );
-      const title = 'History ' + randomUUID();
-      const { id } = await createApplication(page, title);
-      await page.goto('/applications');
-      await page.getByRole('link', { name: new RegExp(title) }).click();
-      const note = page.locator('textarea[name=content]');
-      await note.fill('Synthetic note');
-      const cancel = async (action: () => Promise<unknown>) => {
-        const question = page.waitForEvent('dialog', { timeout: 5000 });
-        const pending = action();
-        const dialog = await question;
-        expect(dialog.type()).toBe('confirm');
-        await dialog.dismiss();
-        await pending;
-      };
-      await cancel(() => page.evaluate(() => history.back()));
-      await expect(page).toHaveURL('/applications/' + id);
-      await expect(note).toHaveValue('Synthetic note');
-      await page.getByRole('button', { name: 'Add note', exact: true }).click();
-      await expect(note).toHaveValue('');
-      await page.goBack();
-      await expect(page).toHaveURL('/applications');
-      await page.getByRole('link', { name: 'Vacancies', exact: true }).click();
-      await page.getByRole('button', { name: 'Save vacancy', exact: true }).click();
-      const role = page.getByLabel('Role title');
-      await role.fill('Keep me');
-      if (fallback) await page.setViewportSize({ width: 390, height: 844 });
-      await expect(role).toBeInViewport();
-      await page.screenshot({
-        path: test.info().outputPath(fallback ? 'phone.png' : 'desktop.png'),
-      });
-      await cancel(() => page.keyboard.press('Escape'));
-      await expect(role).toHaveValue('Keep me');
-      await cancel(() => page.evaluate(() => history.back()));
-      await expect(page).toHaveURL('/applications/vacancies');
-      await expect(role).toHaveValue('Keep me');
-      page.once('dialog', (dialog) => dialog.accept());
-      await page.keyboard.press('Escape');
-      await expect(role).toBeHidden();
-    },
-  );
-}
+test('cancelled navigation keeps notes and vacancy edits', async ({ page }) => {
+  const title = 'History ' + randomUUID();
+  const { id } = await createApplication(page, title);
+  await page.goto('/applications');
+  await page.getByRole('link', { name: new RegExp(title) }).click();
+  const note = page.locator('textarea[name=content]');
+  await note.fill('Synthetic note');
+  const cancel = async (action: () => Promise<unknown>) => {
+    await action();
+    await respond(page, 'no');
+  };
+  await cancel(() => page.evaluate(() => history.back()));
+  await expect(page).toHaveURL('/applications/' + id);
+  await expect(note).toHaveValue('Synthetic note');
+  await page.getByRole('button', { name: 'Add note', exact: true }).click();
+  await expect(note).toHaveValue('');
+  await page.goBack();
+  await expect(page).toHaveURL('/applications');
+  await page.getByRole('link', { name: 'Vacancies', exact: true }).click();
+  await page.getByRole('button', { name: 'Save vacancy', exact: true }).click();
+  const role = page.getByLabel('Role title');
+  await role.fill('Keep me');
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(role).toBeInViewport();
+    await page.screenshot({ path: test.info().outputPath(`${width}.png`) });
+  }
+  await cancel(() => page.keyboard.press('Escape'));
+  await expect(role).toHaveValue('Keep me');
+  await cancel(() => page.evaluate(() => history.back()));
+  await expect(page).toHaveURL('/applications/vacancies');
+  await expect(role).toHaveValue('Keep me');
+  await page.keyboard.press('Escape');
+  await respond(page, 'yes');
+  await expect(role).toBeHidden();
+});

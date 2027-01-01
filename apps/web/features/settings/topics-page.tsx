@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { api } from '../../lib/api';
 import type { Catalog, CatalogEntry, Technology } from '../../lib/preparation';
 import { useAction } from '../../components/actions';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
@@ -193,16 +194,16 @@ function EntryActions({
           className="text-button"
           aria-label={t('Delete: {name}', { name })}
           disabled={pending}
-          onClick={() =>
-            confirm(
-              t(
-                kind === 'technologies'
-                  ? 'Delete "{name}"? It also disappears from your topics in What to study.'
-                  : 'Delete "{name}"?',
-                { name },
-              ),
-            ) && run(() => api(`preparation/${kind}/${entry.id}`, {}, 'DELETE'))
-          }
+          onClick={async () => {
+            const text = t(
+              kind === 'technologies'
+                ? 'Delete "{name}"? It also disappears from your topics in What to study.'
+                : 'Delete "{name}"?',
+              { name },
+            );
+            if (await ask({ text, action: t('Delete'), danger: true }))
+              run(() => api(`preparation/${kind}/${entry.id}`, {}, 'DELETE'));
+          }}
         >
           {t('Delete')}
         </button>

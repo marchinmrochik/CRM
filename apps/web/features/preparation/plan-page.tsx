@@ -79,9 +79,9 @@ function PlanState({ plan }: { plan: StudyPlan }) {
         </p>
         <button
           className="button"
-          onClick={() => {
+          onClick={async () => {
             // The form below starts again from the saved plan.
-            if (confirmLeave())
+            if (await confirmLeave())
               void run(() =>
                 api('preparation/plan/pause', { version: plan.version, paused: !paused }),
               );

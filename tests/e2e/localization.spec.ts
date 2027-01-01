@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures';
-test('Russian and Ukrainian interfaces preserve language and candidate data', async ({ page }) => {
+test('The Russian interface preserves language and candidate data', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('language-switch').selectOption('ru');
   await expect(page.getByRole('heading', { name: 'Сегодня', exact: true })).toBeVisible();
@@ -16,22 +16,20 @@ test('Russian and Ukrainian interfaces preserve language and candidate data', as
   await page.locator('.table-link').first().click();
   await expect(page.getByRole('heading', { name: 'История событий' })).toBeVisible();
   await expect(page.locator('.timeline')).not.toContainText('Application draft created');
-  await page.getByTestId('language-switch').selectOption('uk');
-  await expect(page.getByRole('heading', { name: 'Історія подій' })).toBeVisible();
   await expect(page.locator('.detail-heading')).toContainText(company!);
   await page.getByRole('link', { name: 'Статистика', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Порівняння джерел' })).toBeVisible();
-  await page.getByRole('link', { name: 'Налаштування', exact: true }).click();
-  await page.getByRole('link', { name: 'Стан системи', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Якщо щось не працює' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Сравнение источников' })).toBeVisible();
+  await page.getByRole('link', { name: 'Настройки', exact: true }).click();
+  await page.getByRole('link', { name: 'Состояние системы', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Если что-то не работает' })).toBeVisible();
   await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
-  await page.getByRole('link', { name: 'Сьогодні', exact: true }).click();
-  await page.screenshot({ path: 'test-results/screens/ukrainian.png', fullPage: true });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await page.getByRole('link', { name: 'Сегодня', exact: true }).click();
+  await page.screenshot({ path: 'test-results/screens/russian.png', fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.screenshot({ path: 'test-results/screens/ukrainian-mobile.png', fullPage: true });
-  await page.getByTestId('language-switch').selectOption('ru');
-  await expect(page.getByRole('heading', { name: 'Сегодня', exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/screens/russian-mobile.png', fullPage: true });
+  await page.getByTestId('language-switch').selectOption('en');
+  await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

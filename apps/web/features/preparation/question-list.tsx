@@ -11,6 +11,7 @@ import {
   type QuestionPage,
 } from '../../lib/preparation';
 import { useAction } from '../../components/actions';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { Badge, Empty, ErrorNotice } from '../../components/ui';
 
@@ -43,7 +44,14 @@ export function QuestionList({
     setEverything(false);
   };
   const apply = async (action: 'approve' | 'delete') => {
-    if (action === 'delete' && !confirm(t('Delete the selected questions: {count}?', { count })))
+    if (
+      action === 'delete' &&
+      !(await ask({
+        text: t('Delete the selected questions: {count}?', { count }),
+        action: t('Delete'),
+        danger: true,
+      }))
+    )
       return;
     setPending(true);
     await run(async () => {

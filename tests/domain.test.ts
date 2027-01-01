@@ -7,6 +7,7 @@ import {
   statuses,
   terminal,
 } from '../apps/api/src/domain';
+import { nextStatuses } from '../apps/web/lib/api';
 describe('Application lifecycle', () => {
   it.each(statuses)('rejects an unchanged %s status', (status) =>
     expect(transitionProblem(status, status, status !== 'draft', false)).toBeTruthy(),
@@ -57,4 +58,12 @@ describe('Application lifecycle', () => {
     expect(vacancyInput.parse(data).eligibility).toBe('unknown');
     expect(vacancyInput.safeParse({ ...data, url: 'javascript:alert(1)' }).success).toBe(false);
   });
+});
+
+it('the menu of statuses offers exactly what the API accepts', () => {
+  for (const submitted of [true, false])
+    for (const current of statuses)
+      expect(nextStatuses(current, submitted), `${current} ${submitted}`).toEqual(
+        statuses.filter((next) => !transitionProblem(current, next, submitted, true)),
+      );
 });

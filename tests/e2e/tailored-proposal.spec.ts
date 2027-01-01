@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 test('a saved vacancy opens a grounded proposal and keeps missing skills out of the draft', async ({
   page,
@@ -59,11 +59,11 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
     await page.goto('/applications/vacancies');
     const start = card.getByRole('button', { name: 'Tailor with AI' });
     const previous = (await read('resume-drafts')).length;
-    page.once('dialog', (d) => void d.dismiss());
     await start.click();
+    await respond(page, 'no');
     expect((await read('resume-drafts')).length).toBe(previous);
-    page.once('dialog', (d) => void d.accept());
     await start.click();
+    await respond(page, 'yes');
     await expect(page).toHaveURL(/\/resume\/drafts\//);
     const path = 'resume-drafts/' + new URL(page.url()).pathname.split('/').at(-1);
     const panel = page.locator('.proposal');
@@ -108,6 +108,9 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
     await expect(panel.getByRole('button', { name: 'Save accepted changes' })).toBeDisabled();
     await panel.getByRole('button', { name: 'Accept all changes' }).click();
     await expect(accept).toHaveAttribute('aria-pressed', 'true');
+    const suggested = panel.getByLabel(/^Suggested text, can be changed/).last();
+    const own = (await suggested.inputValue()) + ' In my own words.';
+    await suggested.fill(own);
     await apply.click();
     await expect(
       page.getByText('Revision ' + (before.revision + 1), { exact: true }),
@@ -115,6 +118,8 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
     const saved = await read(path);
     expect(saved.requirements[1]).toMatchObject({ state: 'unsupported', factIds: [] });
     expect(JSON.stringify(saved.content)).not.toContain('Kubernetes');
+    const { headline, blocks } = saved.content;
+    expect([headline, ...blocks.map(({ text }: { text: string }) => text)]).toContain(own);
     expect(saved.versions).toHaveLength(0);
     await route({ all: { provider: 'none' } });
     await page.goto('/applications/vacancies');

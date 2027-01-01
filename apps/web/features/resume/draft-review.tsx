@@ -6,6 +6,7 @@ import type { Draft } from '../../lib/resume';
 import { useLocale } from '../../components/locale';
 import { Dialog, Form } from '../../components/ui';
 import { ChangeList } from './change-list';
+import { focusResumeField } from './focus-field';
 import { ResumePreview } from './resume-preview';
 
 export function DraftReview({
@@ -19,11 +20,24 @@ export function DraftReview({
 }) {
   const { t, label } = useLocale();
   const client = useQueryClient();
+  const edit = (field: string) => {
+    onClose();
+    // The field cannot take the focus while the window covers it.
+    requestAnimationFrame(() => focusResumeField(field));
+  };
   return (
-    <Dialog title={t('Review before publication')} onClose={onClose}>
+    <Dialog wide title={t('Review before publication')} onClose={onClose}>
       <div className="review-summary">
-        <p>{t('Changes are compared with the base draft or the last published version.')}</p>
-        <ChangeList changes={draft.diff} />
+        <p className="info-banner">
+          {t(
+            'Every text can still be changed: press Edit next to it. A published version stays as it is, but you can change the draft and publish a new one.',
+          )}
+        </p>
+        <h3>{t('What has changed')}</h3>
+        <p className="muted">
+          {t('Changes are compared with the base draft or the last published version.')}
+        </p>
+        <ChangeList changes={draft.diff} onEdit={edit} />
         <h3>{t('Requirement coverage')}</h3>
         {draft.requirements.length ? (
           draft.requirements.map((r) => (
@@ -48,10 +62,11 @@ export function DraftReview({
         <p className="muted">
           {t('Preview shows content; download the PDF to check exact pagination.')}
         </p>
-        <ResumePreview profile={draft.profileSnapshot} content={draft.content} />
+        <ResumePreview profile={draft.profileSnapshot} content={draft.content} onEdit={edit} />
       </div>
       <Form
         submit={t('Publish version and PDF')}
+        cancel={t('Back to editing')}
         onSubmit={async (data) => {
           if (data.get('approved') !== 'on')
             throw new Error(t('Confirm the accuracy of the resume before publishing.'));

@@ -33,6 +33,9 @@ const vacancySnapshotSchema = z.object({
   url: z.string(),
 });
 const revision = z.number().int().nonnegative();
+/** The code lets the web app lead the owner to the profile. */
+const profileProblem = (message: string) => new BadRequestException({ code: 'PROFILE', message });
+
 @Injectable()
 export class ResumeService {
   constructor(
@@ -130,11 +133,11 @@ export class ResumeService {
     ]);
     if (data.vacancyRevision !== undefined && vacancy.revision !== data.vacancyRevision)
       throw new ConflictException('Vacancy changed. Reload before retrying.');
-    if (!profile) throw new BadRequestException('Save your profile before creating a resume.');
+    if (!profile) throw profileProblem('Save your profile before creating a resume.');
     const snapshot = parse(profileSchema, profile.content);
     const content = fromProfile(snapshot);
     if (!content.blocks.length)
-      throw new BadRequestException('Approve at least one profile fact before creating a resume.');
+      throw profileProblem('Approve at least one profile fact before creating a resume.');
     return this.db.resumeDraft.create({
       data: {
         ownerId,
@@ -310,7 +313,7 @@ export class ResumeService {
       this.version(ownerId, id),
       this.profile(ownerId),
     ]);
-    if (!profile) throw new BadRequestException('Save your profile before creating a resume.');
+    if (!profile) throw profileProblem('Save your profile before creating a resume.');
     const snapshot = parse(profileSchema, profile.content);
     const old = parse(contentSchema, version.content);
     // Reuse wording only for facts which are still approved and unchanged in the current profile.

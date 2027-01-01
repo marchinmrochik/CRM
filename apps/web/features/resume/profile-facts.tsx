@@ -1,6 +1,7 @@
 'use client';
 import { Plus } from 'lucide-react';
 import { factKinds, type Fact, type FactKind } from '../../lib/resume';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { Field } from '../../components/ui';
 import { EmploymentFields, reorder, RowControls } from './employment';
@@ -31,6 +32,7 @@ export function ProfileFacts({
   onChange: (facts: Fact[]) => void;
 }) {
   const { t, label } = useLocale();
+  const waiting = facts.filter((fact) => !fact.approved).length;
   const edit = (id: string, patch: Partial<Fact>) =>
     onChange(facts.map((f) => (f.id === id ? { ...f, approved: false, ...patch } : f)));
   const add = (kind: FactKind) => {
@@ -45,15 +47,18 @@ export function ProfileFacts({
         ?.focus(),
     );
   };
-  function changeCategory(f: Fact, kind: FactKind) {
+  async function changeCategory(f: Fact, kind: FactKind) {
     if (kind === 'experience') return edit(f.id, { kind, job: employment(f) });
     if (!f.job) return edit(f.id, { kind });
     const { company, start, end, current, details, bullets } = f.job;
     if (
       (company || start || end || current || bullets.length > 1) &&
-      !confirm(
-        t('Convert the job to plain text? Dates and bullets will no longer be separate fields.'),
-      )
+      !(await ask({
+        text: t(
+          'Convert the job to plain text? Dates and bullets will no longer be separate fields.',
+        ),
+        action: t('Convert'),
+      }))
     )
       return;
     edit(f.id, {
@@ -71,6 +76,24 @@ export function ProfileFacts({
         <h2>{t('Profile facts')}</h2>
         <span className="muted">{facts.length} / 60</span>
       </div>
+      {waiting > 0 && (
+        <div className="info-banner approve-all">
+          <span>
+            {t('Not confirmed: {count}. They cannot enter a resume.', { count: waiting })}
+          </span>
+          <button
+            type="button"
+            className="button"
+            onClick={async () => {
+              const text = t('Did you read every fact, and is all of it true?');
+              if (await ask({ text, action: t('Yes, confirm all') }))
+                onChange(facts.map((fact) => ({ ...fact, approved: true })));
+            }}
+          >
+            {t('Confirm all facts')}
+          </button>
+        </div>
+      )}
       <div className="profile-toolbar" role="group" aria-label={t('Add fact')}>
         {factKinds.map((k) => (
           <button
@@ -109,7 +132,7 @@ export function ProfileFacts({
             <Field label={t('Fact category')}>
               <select
                 value={f.kind}
-                onChange={(e) => changeCategory(f, e.target.value as FactKind)}
+                onChange={(e) => void changeCategory(f, e.target.value as FactKind)}
               >
                 {factKinds.map((k) => (
                   <option key={k} value={k}>

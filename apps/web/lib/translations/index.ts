@@ -11,7 +11,7 @@ import { statusLabels } from './statuses';
 import { today } from './today';
 import { voice } from './voice';
 
-export type Locale = 'en' | 'ru' | 'uk';
+export type Locale = 'en' | 'ru';
 
 // English source strings are stable UI keys; candidate-authored content is never translated.
 // A text used by several sections belongs to "common".
@@ -33,7 +33,6 @@ export const messages = Object.values(sections).flat();
 const dictionaries = {
   en: new Map(messages.map(([en]) => [en, en])),
   ru: new Map(messages.map(([en, ru]) => [en, ru])),
-  uk: new Map(messages.map(([en, , uk]) => [en, uk])),
 };
 export function translate(
   locale: Locale,
@@ -46,13 +45,13 @@ export function translate(
 
 export function statusLabel(locale: Locale, value: string) {
   return (
-    statusLabels[value]?.[{ en: 0, ru: 1, uk: 2 }[locale]] ??
+    statusLabels[value]?.[locale === 'ru' ? 1 : 0] ??
     value.replaceAll('_', ' ').replace(/^./, (s) => s.toUpperCase())
   );
 }
 export function formatDate(locale: Locale, value?: string) {
   return value
-    ? new Intl.DateTimeFormat({ en: 'en-GB', ru: 'ru-RU', uk: 'uk-UA' }[locale], {
+    ? new Intl.DateTimeFormat({ en: 'en-GB', ru: 'ru-RU' }[locale], {
         dateStyle: 'medium',
         timeStyle: 'short',
       }).format(new Date(value))
@@ -60,7 +59,7 @@ export function formatDate(locale: Locale, value?: string) {
 }
 /** A calendar day such as 2027-01-31. It is the same day in every time zone. */
 export function formatDay(locale: Locale, day: string) {
-  return new Intl.DateTimeFormat({ en: 'en-GB', ru: 'ru-RU', uk: 'uk-UA' }[locale], {
+  return new Intl.DateTimeFormat({ en: 'en-GB', ru: 'ru-RU' }[locale], {
     dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(new Date(`${day}T00:00:00Z`));

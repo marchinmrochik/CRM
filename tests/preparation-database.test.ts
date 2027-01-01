@@ -18,7 +18,7 @@ const system = [
   ...systemDirections.flatMap((direction) => direction.technologies),
   ...systemSharedTopics,
 ];
-const names = (en: string) => ({ en, ru: '', uk: '' });
+const names = (en: string) => ({ en, ru: '' });
 const technology = async (key: string, of = owner) => {
   const row = (await catalogs.catalog(of)).technologies.find((item) => item.key === key);
   if (!row) throw new Error(`No technology ${key}`);
@@ -84,7 +84,7 @@ describe('study catalog', () => {
     const php = await technology('php');
     await catalogs.changeTechnology(owner, vue.id, {
       version: vue.version,
-      names: { en: 'Vue 3', ru: 'Vue 3', uk: 'Vue 3' },
+      names: { en: 'Vue 3', ru: 'Vue 3' },
       placement: { shared: false, directionIds: [mobile.id] },
     });
     await catalogs.changeTechnology(owner, php.id, { version: php.version, hidden: true });
@@ -118,7 +118,7 @@ describe('study catalog', () => {
     expect(rust).toMatchObject({
       key: 'rust',
       system: false,
-      names: { en: 'Rust', ru: 'Rust', uk: 'Rust' },
+      names: { en: 'Rust', ru: 'Rust' },
     });
     expect((await technology('rust')).directionIds.sort()).toEqual([backend.id, devops.id].sort());
     await expect(

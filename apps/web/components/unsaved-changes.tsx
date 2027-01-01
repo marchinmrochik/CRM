@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { ask } from './confirm';
 import { translate } from '../lib/translations';
 import { useLocale } from './locale';
 
@@ -22,13 +23,17 @@ export function useUnsavedChanges(dirty: boolean) {
     };
   }, [dirty]);
 }
-/** Links and browser buttons are covered by the guard. Call this before leaving from code. */
+/** Links and browser buttons are covered by the guard. Wait for this before leaving from code. */
 export function useConfirmLeave() {
   const { locale } = useLocale();
   return useCallback(
-    () =>
+    async () =>
       !editors.size ||
-      confirm(translate(locale, 'You have unsaved changes. Leave without saving?')),
+      ask({
+        text: translate(locale, 'You have unsaved changes. Leave without saving?'),
+        action: translate(locale, 'Leave without saving'),
+        danger: true,
+      }),
     [locale],
   );
 }
@@ -39,11 +44,12 @@ export function useConfirmLeave() {
  */
 export function UnsavedChangesGuard() {
   const confirmLeave = useConfirmLeave();
-  const ask = useRef(confirmLeave);
+  const question = useRef(confirmLeave);
   useLayoutEffect(() => {
-    ask.current = confirmLeave;
+    question.current = confirmLeave;
   }, [confirmLeave]);
   useLayoutEffect(() => {
+    let allowed: Element | null = null;
     const unload = (event: BeforeUnloadEvent) => {
       if (editors.size) event.preventDefault();
     };
@@ -53,20 +59,25 @@ export function UnsavedChangesGuard() {
       if (
         !link ||
         !link.href ||
+        link === allowed ||
         link.hasAttribute('download') ||
         (link.target && link.target !== '_self') ||
         link.origin !== location.origin ||
         link.pathname + link.search === currentPage()
       )
         return;
-      if (!ask.current()) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      event.preventDefault();
+      event.stopPropagation();
+      void question.current().then((leave) => {
+        if (!leave) return;
+        allowed = link;
+        link.click();
+        allowed = null;
+      });
     };
     addEventListener('beforeunload', unload);
     addEventListener('click', click, true);
-    const stopWatching = watchHistory(() => ask.current());
+    const stopWatching = watchHistory(() => question.current());
     return () => {
       removeEventListener('beforeunload', unload);
       removeEventListener('click', click, true);
@@ -75,20 +86,25 @@ export function UnsavedChangesGuard() {
   }, []);
   return null;
 }
-/** Back and Forward change the address first, so a refused move is undone by moving back. */
-function watchHistory(confirmLeave: () => boolean) {
+/**
+ * Back and Forward change the address first, so the move is undone by moving back at once. The
+ * owner answers on the page with the changes, and the move is repeated after "yes".
+ */
+function watchHistory(confirmLeave: () => Promise<boolean>) {
   const { navigation } = window as unknown as { navigation?: BrowserNavigation };
-  if (!navigation) return watchLegacyHistory(confirmLeave);
+  if (!navigation) return () => {};
   const read = () => ({ key: navigation.currentEntry?.key ?? '', page: currentPage() });
   let shown = read();
   let returning = false;
+  let asking = false;
+  let agreed = '';
   const change = (event: Event) => {
     if ((event as Event & { navigationType: string | null }).navigationType !== 'traverse')
       shown = read();
   };
   // Names the entry instead of counting steps, so it is right whatever other moves are under way.
-  const goBack = () => {
-    const { committed, finished } = navigation.traverseTo(shown.key);
+  const go = (key: string) => {
+    const { committed, finished } = navigation.traverseTo(key);
     // A newer move cancels this one and is answered by the next event.
     committed.catch(() => {});
     finished.catch(() => {});
@@ -98,68 +114,36 @@ function watchHistory(confirmLeave: () => boolean) {
     if (returning) {
       event.stopImmediatePropagation();
       if (target.key === shown.key) returning = false;
-      else goBack();
-    } else if (target.page === shown.page || target.key === shown.key || confirmLeave()) {
-      shown = target;
-    } else {
-      returning = true;
-      event.stopImmediatePropagation();
-      goBack();
+      else go(shown.key);
+      return;
     }
+    if (
+      !editors.size ||
+      target.key === agreed ||
+      target.page === shown.page ||
+      target.key === shown.key
+    ) {
+      shown = target;
+      if (target.key === agreed) agreed = '';
+      return;
+    }
+    returning = true;
+    event.stopImmediatePropagation();
+    go(shown.key);
+    if (asking) return;
+    asking = true;
+    void confirmLeave().then((leave) => {
+      asking = false;
+      if (!leave) return;
+      returning = false;
+      agreed = target.key;
+      go(target.key);
+    });
   };
   navigation.addEventListener('currententrychange', change);
   addEventListener('popstate', traverse);
   return () => {
     navigation.removeEventListener('currententrychange', change);
     removeEventListener('popstate', traverse);
-  };
-}
-
-// Store the position alongside Next's state for same-document history traversal.
-function watchLegacyHistory(confirmLeave: () => boolean) {
-  const push = history.pushState;
-  const replace = history.replaceState;
-  const marker = '__jobhuntPosition';
-  let index: number = history.state?.[marker] ?? 0;
-  let page = currentPage();
-  let returning = false;
-  const stamp = (data: unknown, position: number) => ({
-    ...(data && typeof data === 'object' ? data : {}),
-    [marker]: position,
-  });
-  replace.call(history, stamp(history.state, index), '');
-  const pushEntry: History['pushState'] = (data, title, url) => {
-    push.call(history, stamp(data, index + 1), title, url);
-    index++;
-    page = currentPage();
-  };
-  const replaceEntry: History['replaceState'] = (data, title, url) => {
-    replace.call(history, stamp(data, index), title, url);
-    page = currentPage();
-  };
-  history.pushState = pushEntry;
-  history.replaceState = replaceEntry;
-  const traverse = (event: PopStateEvent) => {
-    if (returning) {
-      returning = false;
-      event.stopImmediatePropagation();
-      return;
-    }
-    const next = currentPage();
-    const position = event.state?.[marker] ?? index - 1;
-    if (page !== next && !confirmLeave()) {
-      event.stopImmediatePropagation();
-      returning = true;
-      history.go(index - position || 1);
-      return;
-    }
-    index = position;
-    page = next;
-  };
-  addEventListener('popstate', traverse);
-  return () => {
-    removeEventListener('popstate', traverse);
-    if (history.pushState === pushEntry) history.pushState = push;
-    if (history.replaceState === replaceEntry) history.replaceState = replace;
   };
 }

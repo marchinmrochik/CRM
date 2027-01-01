@@ -202,7 +202,7 @@ export class GenerationService {
     const { fresh, repeated } = withoutRepeats(
       questions,
       known.map((wording) => wording.text),
-      [name, technology.nameEn, technology.nameRu, technology.nameUk],
+      [name, technology.nameEn, technology.nameRu],
     );
     await insertQuestions(
       tx,

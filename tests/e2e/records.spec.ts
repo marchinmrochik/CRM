@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 test('edits and deletes each record, preserves submitted text and rejects stale updates', async ({
   page,
 }) => {
@@ -38,15 +38,14 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(dialog).toHaveCount(0);
   };
-  const accept = () => page.once('dialog', (d) => void d.accept());
   await page.goto('/applications/companies');
   const card = page.locator('section.panel').filter({ hasText: company });
   await card.getByRole('button', { name: 'Edit', exact: true }).click();
   await dialog.getByLabel('Company name').fill(company + ' updated');
   await save();
   await expect(card.getByText(company + ' updated')).toBeVisible();
-  accept();
   await card.getByRole('button', { name: 'Delete company' }).click();
+  await respond(page, 'yes');
   await expect(card.getByText(/Move or delete linked vacancies/)).toBeVisible();
   await page.goto('/applications/vacancies');
   const vacancy = page.locator('.vacancy-card').filter({ hasText: title });
@@ -64,8 +63,8 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
   expect(
     (await entry()).notes.find((n: { id: string }) => n.id === record.notes[0].id).content,
   ).toBe('Original note');
-  accept();
   await page.keyboard.press('Escape');
+  await respond(page, 'yes');
   await expect(dialog).toHaveCount(0);
   await page.reload();
   await page
@@ -100,31 +99,30 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
   await btn('Save details').click();
   await expect(page.getByText('Updated person')).toBeVisible();
   await btn('Edit details').click();
-  accept();
   await btn('Remove contact').click();
   await btn('Save details').click();
   await expect(page.getByText('Updated person')).toHaveCount(0);
   for (const kind of ['note', 'action', 'interview']) {
-    accept();
     await btn('Delete ' + kind)
       .last()
       .click();
+    await respond(page, 'yes');
     await expect(
       page.getByText(kind[0].toUpperCase() + kind.slice(1) + ' deleted', { exact: true }),
     ).toBeVisible();
   }
-  accept();
   await btn('Delete application').click();
+  await respond(page, 'yes');
   await expect(page).toHaveURL(/\/applications$/);
   expect((await page.request.get('/api/v1/' + path)).status()).toBe(404);
   await page.goto('/applications/vacancies');
   await expect(vacancy).toBeVisible();
-  accept();
   await vacancy.getByRole('button', { name: 'Delete vacancy' }).click();
+  await respond(page, 'yes');
   await expect(vacancy).toHaveCount(0);
   await page.goto('/applications/companies');
   await expect(card).toBeVisible();
-  accept();
   await card.getByRole('button', { name: 'Delete company' }).click();
+  await respond(page, 'yes');
   await expect(card).toHaveCount(0);
 });

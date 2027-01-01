@@ -5,7 +5,7 @@ import { languages, normalized } from '../../preparation/preparation.domain';
 import { InvalidAnswer } from '../errors';
 import { defineAiTask } from '../task';
 
-const languageNames = { en: 'English', ru: 'Russian', uk: 'Ukrainian' };
+const languageNames = { en: 'English', ru: 'Russian' };
 const mostMistakes = 3;
 /** Quotes are compared without letter case, spaces and the shape of quotation marks. */
 const comparable = (text: string) =>

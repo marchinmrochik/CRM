@@ -49,12 +49,46 @@
   gap: 10px;
 }
 .first-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
   margin: 0;
-  padding-left: 20px;
+  padding: 0;
+  list-style: none;
 }
 .first-steps li {
-  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
-.first-steps a {
+.first-steps :is(a, button) {
   display: block;
+  padding: 0;
+  font-size: 14px;
+}
+.first-steps .muted {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.step-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.first-steps .done {
+  background: var(--accent-soft);
+}
+.done .step-mark {
+  background: var(--accent);
+  color: #fff;
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { timeZone } from '../reminders';
 
-export const notificationLanguages = ['en', 'ru', 'uk'] as const;
+export const notificationLanguages = ['en', 'ru'] as const;
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 export const notificationSettings = z
   .object({
@@ -55,14 +55,6 @@ const texts = {
     neutral: 'На сегодня есть дела.',
     neutralSoon: (minutes: number) => `Следующее событие через ${minutes} мин.`,
     test: 'Уведомления работают.',
-  },
-  uk: {
-    questions: (count: number) => `Питань на сьогодні: ${count}.`,
-    applications: (count: number) => `Відгуків чекають дії: ${count}.`,
-    interview: (minutes: number) => `Співбесіда через ${minutes} хв.`,
-    neutral: 'На сьогодні є справи.',
-    neutralSoon: (minutes: number) => `Наступна подія через ${minutes} хв.`,
-    test: 'Сповіщення працюють.',
   },
 };
 export const testText = (language: NotificationSettings['language']) => texts[language].test;

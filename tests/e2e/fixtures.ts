@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 import { setTimeout as delay } from 'node:timers/promises';
 export { expect } from '@playwright/test';
 // The API allows 3000 reads and 120 changes a minute. Scenarios run faster than a person works, so
@@ -18,3 +18,11 @@ export const test = base.extend<{ requestLimits: void }>({
     { auto: true, timeout: 140000 },
   ],
 });
+/** Answers the question that the app asks in its own window. */
+export const respond = (page: Page, choice: 'yes' | 'no') =>
+  page.locator(`[data-answer="${choice}"]`).click();
+/** A resume can be made only from a profile with a confirmed fact. */
+export const withProfile = (page: Page) =>
+  page.route('**/api/v1/profile', (route) =>
+    route.fulfill({ json: { revision: 1, content: { facts: [{ id: 'fact', approved: true }] } } }),
+  );

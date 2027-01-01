@@ -24,8 +24,8 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
   return (
     <Dialog
       title={vacancy ? t('Edit vacancy') : t('Save vacancy')}
-      onClose={() => {
-        if (confirmLeave()) onClose();
+      onClose={async () => {
+        if (await confirmLeave()) onClose();
       }}
     >
       <ErrorNotice error={companies.error} />
@@ -44,7 +44,12 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
           onSubmit={(data) =>
             api(
               vacancy ? `vacancies/${vacancy.id}` : 'vacancies',
-              { ...Object.fromEntries(data), revision: vacancy?.revision },
+              {
+                ...Object.fromEntries(data),
+                source: data.get('source') || 'Manual',
+                location: data.get('location') || 'Unknown',
+                revision: vacancy?.revision,
+              },
               vacancy ? 'PATCH' : 'POST',
             )
           }
@@ -68,10 +73,18 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
           </Field>
           <div className="form-row">
             <Field label={t('Source')}>
-              <input name="source" defaultValue={vacancy?.source ?? 'Manual'} required />
+              <input
+                name="source"
+                defaultValue={vacancy?.source === 'Manual' ? '' : vacancy?.source}
+                placeholder={t('For example, LinkedIn')}
+              />
             </Field>
             <Field label={t('Location / region')}>
-              <input name="location" defaultValue={vacancy?.location ?? 'Unknown'} />
+              <input
+                name="location"
+                defaultValue={vacancy?.location === 'Unknown' ? '' : vacancy?.location}
+                placeholder={t('City, country or region')}
+              />
             </Field>
           </div>
           <Field label={t('Original URL (optional)')}>
@@ -87,13 +100,11 @@ export function VacancyDialog({ vacancy, onClose }: { vacancy?: Vacancy; onClose
                 ))}
               </select>
             </Field>
-            <Field label={t('Eligibility')}>
+            <Field label={t('Can you work there?')}>
               <select name="eligibility" defaultValue={vacancy?.eligibility ?? 'unknown'}>
-                {['unknown', 'eligible', 'ineligible'].map((value) => (
-                  <option key={value} value={value}>
-                    {label(value)}
-                  </option>
-                ))}
+                <option value="unknown">{t('Not checked')}</option>
+                <option value="eligible">{t('Yes, I can')}</option>
+                <option value="ineligible">{t('No, it does not accept me')}</option>
               </select>
             </Field>
           </div>

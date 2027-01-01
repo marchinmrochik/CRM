@@ -9,8 +9,17 @@ export interface Proposal {
   skipped: number;
   kept?: number;
 }
-type Edit = { key: string; before: string; after: string; newWords?: string[] };
-const describe = (b?: Block) => (b ? [b.title, b.context, b.text].filter(Boolean).join('\n') : '');
+/** `text` is the part that AI has written. The owner can change it before saving. */
+type Edit = {
+  key: string;
+  before: string;
+  after: string;
+  place?: string;
+  text?: string;
+  newWords?: string[];
+};
+const place = (b: Block) => [b.title, b.context].filter(Boolean).join('\n');
+const describe = (b?: Block) => (b ? [place(b), b.text].filter(Boolean).join('\n') : '');
 
 export function compareProposal(draft: Draft, proposal: Proposal) {
   const edits: Edit[] = [];
@@ -31,13 +40,23 @@ export function compareProposal(draft: Draft, proposal: Proposal) {
       key: 'headline',
       before: before.headline,
       after: headline,
+      text: headline,
       newWords: proposal.headline?.newWords,
     });
   for (const key of new Set([...previous.keys(), ...next.keys()])) {
     const a = previous.get(key),
       b = next.get(key);
-    if (describe(a) !== describe(b))
-      edits.push({ key, before: describe(a), after: describe(b), newWords: added.get(key) });
+    if (describe(a) === describe(b)) continue;
+    // The place is shown only when it changes too, so that the eye goes to the wording.
+    const moved = !a || !b || place(a) !== place(b);
+    edits.push({
+      key,
+      before: moved ? describe(a) : a.text,
+      after: moved ? describe(b) : b.text,
+      place: moved && b ? place(b) : '',
+      text: b?.text,
+      newWords: added.get(key),
+    });
   }
   const order = before.blocks.filter((b) => next.has(b.factId));
   const reordered = blocks.filter((b) => previous.has(b.factId));
@@ -57,12 +76,13 @@ export function compareProposal(draft: Draft, proposal: Proposal) {
     });
   for (const before of pending) rows.push({ before });
 
-  function apply(accept: (key: string) => boolean) {
+  /** `texts` holds the wordings that the owner changed. */
+  function apply(accept: (key: string) => boolean, texts: Record<string, string> = {}) {
     const selected = new Map(previous);
     for (const { key } of edits) {
       if (!accept(key)) continue;
       const b = next.get(key);
-      if (b) selected.set(key, b);
+      if (b) selected.set(key, { ...b, text: texts[key] ?? b.text });
       else selected.delete(key);
     }
     const arranged = accept('order')
@@ -74,7 +94,10 @@ export function compareProposal(draft: Draft, proposal: Proposal) {
       return after ? [{ ...after, id: before?.id ?? crypto.randomUUID() }] : [];
     });
     return {
-      content: { headline: accept('headline') ? headline : before.headline, blocks: result },
+      content: {
+        headline: accept('headline') ? (texts.headline ?? headline) : before.headline,
+        blocks: result,
+      },
       requirements,
     };
   }

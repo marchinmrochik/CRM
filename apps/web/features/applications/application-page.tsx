@@ -2,9 +2,10 @@
 import { CoverLetter } from './cover-letter';
 import { Reminders } from './reminders';
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { DeleteRecord, ActivityControls } from './record-controls';
-import { api, ApiError, iso, statuses, type Application, type Resume } from '../../lib/api';
+import { api, ApiError, iso, type Application, type Resume } from '../../lib/api';
 import { fromZone } from '../../lib/zoned-time';
 import { InterviewTime } from './interview-time';
 import { useRefresh } from '../../components/actions';
@@ -13,6 +14,7 @@ import { NotFound } from '../../components/not-found';
 import { PageTitle } from '../../components/page-header';
 import { Badge, ErrorNotice, Field, Form } from '../../components/ui';
 import { ApplicationDetails } from './application-details';
+import { StatusForm } from './status-form';
 import './applications.css';
 
 export function ApplicationPage({ id }: { id: string }) {
@@ -73,7 +75,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
         </div>
         <Badge value={a.status} />
         <Link
-          className="button primary"
+          className={a.submittedAt ? 'button' : 'button primary'}
           href={`/resume?create=true&vacancy=${a.vacancy.id}&application=${id}`}
         >
           {t('Create tailored resume')}
@@ -81,113 +83,17 @@ function ApplicationDetail({ application: a }: { application: Application }) {
       </header>
       <div className="detail-grid">
         <div className="stack">
-          {a.status === 'applied' && <Reminders id={id} />} <ApplicationDetails application={a} />
-          <CoverLetter application={a} />
-          <DeleteRecord kind="applications" record={a} />
+          {a.status === 'applied' && <Reminders id={id} />}
           <section className="panel">
             <h2>{t('Update application')}</h2>
-            <Form
+            <p>{t('Status now: {status}', { status: label(a.status) })}</p>
+            <StatusForm
               key={a.revision}
+              application={{ ...a, resumeId: a.resume?.id }}
+              resumes={resumes.data}
               submit={t('Update status')}
-              onSubmit={(data) =>
-                api(`applications/${id}/transition`, {
-                  status: data.get('status'),
-                  revision: a.revision,
-                  occurredAt: data.get('occurredAt') ? iso(data.get('occurredAt')) : undefined,
-                  reopen: data.get('reopen') === 'on',
-                  correct: data.get('correct') === 'on',
-                  ...(!a.submittedAt && data.get('status') === 'applied'
-                    ? {
-                        submittedAt: iso(data.get('submittedAt')),
-                        resumeId: data.get('resumeId') || undefined,
-                        noResume: data.get('noResume') === 'on',
-                      }
-                    : {}),
-                })
-              }
               onDone={() => void refresh()}
-            >
-              <Field label={t('New status')}>
-                <select name="status" defaultValue={a.status}>
-                  {statuses.map((s) => (
-                    <option key={s} value={s}>
-                      {label(s)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {!a.submittedAt && (
-                <>
-                  <Field label={t('Submission date (for Applied)')}>
-                    <input
-                      name="submittedAt"
-                      type="datetime-local"
-                      defaultValue={new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-                        .toISOString()
-                        .slice(0, 16)}
-                    />
-                  </Field>
-                  <Field label={t('Resume actually sent')}>
-                    <select
-                      key={resumes.data ? 'loaded' : 'loading'}
-                      name="resumeId"
-                      defaultValue={a.resume?.id ?? ''}
-                    >
-                      <option value="">{t('Select a resume')}</option>
-                      {resumes.data?.map((r) => (
-                        <option value={r.id} key={r.id}>
-                          {r.name}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <label className="check">
-                    <input type="checkbox" name="noResume" />
-                    {t('No resume was used for this application')}
-                  </label>
-                </>
-              )}
-              {a.submittedAt && (
-                <Field label={t('Status date (defaults to now)')}>
-                  <input name="occurredAt" type="datetime-local" />
-                </Field>
-              )}
-              {a.submittedAt && a.status !== 'applied' && (
-                <label className="check">
-                  <input name="correct" type="checkbox" />
-                  {t('Correct the last status and exclude it from statistics')}
-                </label>
-              )}
-              {['accepted', 'rejected', 'no_response', 'withdrawn'].includes(a.status) && (
-                <label className="check">
-                  <input name="reopen" type="checkbox" />
-                  {t('I confirm reopening this application')}
-                </label>
-              )}
-            </Form>
-          </section>
-          <section className="panel">
-            <h2>{t(a.submittedAt ? 'Submitted document' : 'Application draft PDF')}</h2>
-            {a.resume?.version && (
-              <p>
-                <Link href={`/resume/versions/${a.resume.version.id}`}>
-                  {t('Published version {number}', { number: a.resume.version.number })}
-                </Link>
-              </p>
-            )}
-            {a.resume ? (
-              <a className="document" href={`/api/v1/resumes/${a.resume.id}/download`} download>
-                {a.resume.name} ↓
-              </a>
-            ) : (
-              <p className="muted">
-                {a.noResume
-                  ? t('Submitted without a resume.')
-                  : t(
-                      'No document pinned. Upload a PDF in Resume, then select it when marking Applied.',
-                    )}
-              </p>
-            )}
+            />
           </section>
           <section className="panel">
             <h2>{t('Next actions')}</h2>
@@ -220,30 +126,32 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 )}
               </div>
             ))}
-            <Form
-              submit={t('Add next action')}
-              onSubmit={(data) =>
-                api(`applications/${id}/actions`, {
-                  title: data.get('title'),
-                  dueAt: iso(data.get('dueAt')),
-                })
-              }
-              onDone={() => void refresh()}
-            >
-              <Field label={t('Action')}>
-                <input
-                  name="title"
-                  required
-                  placeholder={t('Follow up with recruiter')}
-                  maxLength={300}
-                />
-              </Field>
-              <Field label={t('Due date')}>
-                <input name="dueAt" type="datetime-local" required />
-              </Field>
-            </Form>
+            <AddForm title={t('New action')}>
+              <Form
+                submit={t('Add next action')}
+                onSubmit={(data) =>
+                  api(`applications/${id}/actions`, {
+                    title: data.get('title'),
+                    dueAt: iso(data.get('dueAt')),
+                  })
+                }
+                onDone={() => void refresh()}
+              >
+                <Field label={t('Action')}>
+                  <input
+                    name="title"
+                    required
+                    placeholder={t('Follow up with recruiter')}
+                    maxLength={300}
+                  />
+                </Field>
+                <Field label={t('Due date')}>
+                  <input name="dueAt" type="datetime-local" required />
+                </Field>
+              </Form>
+            </AddForm>
           </section>
-          <section className="panel">
+          <section className="panel" id="interviews">
             <h2>{t('Interviews')}</h2>
             <div className="button-row">
               <Link className="button" href={`/applications/${id}/prepare`}>
@@ -265,72 +173,101 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 {interview.outcome && <p>{interview.outcome}</p>}
                 <ActivityControls application={a} entry={{ kind: 'interview', item: interview }} />
                 {interview.status === 'scheduled' && (
-                  <Form
-                    submit={t('Save outcome')}
-                    onSubmit={(data) =>
-                      api(
-                        `applications/${id}/interviews/${interview.id}`,
-                        {
-                          revision: a.revision,
-                          status: data.get('status'),
-                          outcome: data.get('outcome'),
-                        },
-                        'PATCH',
-                      )
-                    }
-                    onDone={() => void refresh()}
-                  >
-                    <div className="form-row">
-                      <Field label={t('Result')}>
-                        <select name="status">
-                          <option value="completed">{t('Completed')}</option>
-                          <option value="cancelled">{t('Cancelled')}</option>
-                        </select>
-                      </Field>
-                      <Field label={t('Outcome')}>
-                        <input name="outcome" placeholder={t('Feedback or result')} />
-                      </Field>
-                    </div>
-                  </Form>
+                  <AddForm title={t('Record the result')}>
+                    <Form
+                      submit={t('Save outcome')}
+                      onSubmit={(data) =>
+                        api(
+                          `applications/${id}/interviews/${interview.id}`,
+                          {
+                            revision: a.revision,
+                            status: data.get('status'),
+                            outcome: data.get('outcome'),
+                          },
+                          'PATCH',
+                        )
+                      }
+                      onDone={() => void refresh()}
+                    >
+                      <div className="form-row">
+                        <Field label={t('Result')}>
+                          <select name="status">
+                            <option value="completed">{t('Completed')}</option>
+                            <option value="cancelled">{t('Cancelled')}</option>
+                          </select>
+                        </Field>
+                        <Field label={t('Outcome')}>
+                          <input name="outcome" placeholder={t('Feedback or result')} />
+                        </Field>
+                      </div>
+                    </Form>
+                  </AddForm>
                 )}
               </div>
             ))}
-            <Form
-              submit={t('Schedule interview')}
-              onSubmit={(data) =>
-                api(`applications/${id}/interviews`, {
-                  type: data.get('type'),
-                  scheduledAt: fromZone(
-                    String(data.get('scheduledAt')),
-                    String(data.get('timezone')),
-                  ),
-                  timezone: data.get('timezone'),
-                })
-              }
-              onDone={() => void refresh()}
-            >
-              <div className="form-row">
-                <Field label={t('Interview type')}>
-                  <select name="type">
-                    <option value="recruiter">{t('Recruiter')}</option>
-                    <option value="technical">{t('Technical')}</option>
-                    <option value="final">{t('Final')}</option>
-                    <option value="other">{t('Other')}</option>
-                  </select>
+            <AddForm title={t('New interview')}>
+              <Form
+                submit={t('Schedule interview')}
+                onSubmit={(data) =>
+                  api(`applications/${id}/interviews`, {
+                    type: data.get('type'),
+                    scheduledAt: fromZone(
+                      String(data.get('scheduledAt')),
+                      String(data.get('timezone')),
+                    ),
+                    timezone: data.get('timezone'),
+                  })
+                }
+                onDone={() => void refresh()}
+              >
+                <div className="form-row">
+                  <Field label={t('Interview type')}>
+                    <select name="type">
+                      <option value="recruiter">{t('Recruiter')}</option>
+                      <option value="technical">{t('Technical')}</option>
+                      <option value="final">{t('Final')}</option>
+                      <option value="other">{t('Other')}</option>
+                    </select>
+                  </Field>
+                  <Field label={t('Timezone')}>
+                    <input
+                      name="timezone"
+                      defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
+                      required
+                    />
+                  </Field>
+                </div>
+                <Field label={t('Scheduled date')}>
+                  <input name="scheduledAt" type="datetime-local" required />
                 </Field>
-                <Field label={t('Timezone')}>
-                  <input
-                    name="timezone"
-                    defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
-                    required
-                  />
-                </Field>
-              </div>
-              <Field label={t('Scheduled date')}>
-                <input name="scheduledAt" type="datetime-local" required />
-              </Field>
-              <p className="muted">{t('The time is on the clock of this time zone.')}</p>
-            </Form>
+                <p className="muted">{t('The time is on the clock of this time zone.')}</p>
+              </Form>
+            </AddForm>
+          </section>
+          <ApplicationDetails application={a} />
+          <CoverLetter application={a} />
+          <section className="panel">
+            <h2>{t(a.submittedAt ? 'Submitted document' : 'Application draft PDF')}</h2>
+            {a.resume?.version && (
+              <p>
+                <Link href={`/resume/versions/${a.resume.version.id}`}>
+                  {t('Published version {number}', { number: a.resume.version.number })}
+                </Link>
+              </p>
+            )}
+            {a.resume ? (
+              <a className="document" href={`/api/v1/resumes/${a.resume.id}/download`} download>
+                {a.resume.name} ↓
+              </a>
+            ) : (
+              <p className="muted">
+                {a.noResume
+                  ? t('Submitted without a resume.')
+                  : t(
+                      'No document pinned. Upload a PDF in Resume, then select it when marking Applied.',
+                    )}
+              </p>
+            )}
           </section>
         </div>
         <div className="stack">
@@ -389,6 +326,19 @@ function ApplicationDetail({ application: a }: { application: Application }) {
           </section>
         </div>
       </div>
+      <DeleteRecord kind="applications" record={a} />
     </>
+  );
+}
+/** Keeps the page short: the fields appear when something is added. */
+function AddForm({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="add-form">
+      <summary className="button">
+        <Plus size={15} aria-hidden="true" />
+        {title}
+      </summary>
+      {children}
+    </details>
   );
 }

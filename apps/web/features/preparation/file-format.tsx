@@ -5,7 +5,7 @@ import { useLocale } from '../../components/locale';
 const fields = [
   ['technology', 'Key of a technology or shared topic from the list below.'],
   ['level', 'junior, middle or senior.'],
-  ['language', 'Language of the question: en, ru or uk.'],
+  ['language', 'Language of the question: en or ru.'],
   ['wordings', 'List of one to three wordings of the question, up to 1000 characters each.'],
   ['keyPoints', 'List of one to twelve key points of a good answer, up to 500 characters each.'],
   ['sourceUrl', 'Optional. Link to the source.'],

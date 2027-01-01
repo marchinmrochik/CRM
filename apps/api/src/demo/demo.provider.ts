@@ -30,8 +30,6 @@ const summaries: Record<string, string> = {
     'A demo review: it compares the words of your answers with the key points. Real AI judges the meaning.',
   Russian:
     'Демо-разбор: он сравнивает слова ответов с главными мыслями. Настоящий ИИ оценивает смысл.',
-  Ukrainian:
-    'Демо-розбір: він порівнює слова відповідей із головними думками. Справжній ШІ оцінює зміст.',
 };
 const answers: Partial<Record<AiTaskId, (data: Data) => unknown>> = {
   'vacancy.parse': ({ description }) => {

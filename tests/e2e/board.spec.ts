@@ -30,13 +30,14 @@ test('board uses drag, the keyboard and URL filters while failed moves keep the 
   await confirm.click();
   await expect(column('Applied').getByText(title)).toBeVisible();
   const menu = page.getByLabel('Move ' + title);
-  await menu.focus();
-  await menu.press('ArrowDown');
+  await expect(menu.locator('option', { hasText: 'Draft' })).toHaveCount(0);
+  await card.dragTo(column('Draft'));
   await confirm.click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('cannot return to draft');
   await page.keyboard.press('Escape');
   await expect(column('Applied').getByText(title)).toBeVisible();
-  await menu.selectOption('responded');
+  await menu.focus();
+  for (const key of ['Space', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
   await confirm.click();
   await expect(page.getByRole('status').filter({ hasText: title })).toContainText('Responded');
   await expect(column('Responded').getByText(title)).toBeVisible();

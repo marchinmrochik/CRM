@@ -1,2 +1,2 @@
-/** English text used as the key, then Russian and Ukrainian. */
-export type Message = [string, string, string];
+/** English text used as the key, then Russian. */
+export type Message = [string, string];

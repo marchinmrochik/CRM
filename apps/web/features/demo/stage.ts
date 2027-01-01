@@ -144,14 +144,15 @@ export function createStage({ signal, playing, pace, open, ring }: Direction): S
       const target = await look(find);
       ring(target, true);
       await rest(250);
-      const ask = window.confirm;
+      target.click();
+      await sleep(350);
       // The demo works with invented data, so its own questions are answered with yes.
-      window.confirm = () => true;
-      try {
-        target.click();
+      const yes = document.querySelector<HTMLElement>('[data-answer="yes"]');
+      if (yes) {
+        ring(yes, true);
+        await rest(900);
+        yes.click();
         await sleep(350);
-      } finally {
-        window.confirm = ask;
       }
       ring(null);
       await rest(300);

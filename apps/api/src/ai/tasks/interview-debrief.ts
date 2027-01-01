@@ -4,7 +4,7 @@ import { grades } from '../../preparation/repetition';
 import { InvalidAnswer } from '../errors';
 import { defineAiTask } from '../task';
 
-const languageNames = { en: 'English', ru: 'Russian', uk: 'Ukrainian' };
+const languageNames = { en: 'English', ru: 'Russian' };
 export const interviewDebrief = defineAiTask({
   id: 'interview.debrief',
   input: z.object({

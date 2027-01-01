@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { messages, translate, type Locale } from '../../apps/web/lib/translations';
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 
 const run = Date.now();
 const local = (days: number) => {
@@ -91,8 +91,8 @@ test('a pasted vacancy becomes an application, a resume, a prepared interview an
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Create draft' }).click();
     await expect(page).toHaveURL(/\/resume\/drafts\//);
-    page.once('dialog', (question) => void question.accept());
     await page.getByRole('button', { name: 'Suggest a tailored resume' }).click();
+    await respond(page, 'yes');
     await page
       .getByRole('button', { name: 'Replace draft with proposal' })
       .click({ timeout: 30000 });
@@ -111,6 +111,7 @@ test('a pasted vacancy becomes an application, a resume, a prepared interview an
     await page.getByLabel('New status').selectOption('interview');
     await page.getByRole('button', { name: 'Update status' }).click();
     await expect(page.getByText('Applied → Interview')).toBeVisible();
+    await page.getByText('New interview', { exact: true }).click();
     await page.getByLabel('Scheduled date').fill(local(5));
     await page.getByRole('button', { name: 'Schedule interview' }).click();
     await expect(
@@ -153,8 +154,8 @@ test('a pasted vacancy becomes an application, a resume, a prepared interview an
     await page.getByLabel('Your answer').fill('A strong answer', { timeout: 20000 });
     await page.getByRole('button', { name: 'Send answer' }).click();
     await expect(page.getByText('Question 2 of 5')).toBeVisible({ timeout: 20000 });
-    page.once('dialog', (question) => void question.accept());
     await page.getByRole('button', { name: 'Finish interview' }).click();
+    await respond(page, 'yes');
     await page.getByRole('button', { name: 'Review with AI' }).click();
     await expect(page.getByText('Prepared summary of the test provider.')).toBeVisible({
       timeout: 20000,

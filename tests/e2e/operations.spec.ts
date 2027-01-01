@@ -29,8 +29,6 @@ test('background operations preserve failures and expose automatic and manual re
   await expect(detail.locator('.attempt-card')).toHaveCount(4);
   await page.getByTestId('language-switch').selectOption('ru');
   await expect(page.getByRole('heading', { name: 'История попыток' })).toBeVisible();
-  await page.getByTestId('language-switch').selectOption('uk');
-  await expect(page.getByRole('heading', { name: 'Історія спроб' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: 'test-results/screens/mobile-history.png', fullPage: true });

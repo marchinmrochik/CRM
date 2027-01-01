@@ -12,7 +12,7 @@ const recordInput = z.strictObject({ technology: z.string().trim(), ...questionF
 const problemTexts: Record<string, string> = {
   technology: 'Use a technology key from the list on this page.',
   level: 'Use junior, middle or senior.',
-  language: 'Use en, ru or uk.',
+  language: 'Use en or ru.',
   state: 'Use draft or approved.',
   wordings: 'Give one to three different wordings, up to 1000 characters each.',
   keyPoints: 'Give one to twelve key points, up to 500 characters each.',

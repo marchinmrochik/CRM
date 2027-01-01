@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { respond, test, expect } from './fixtures';
 test('Today combines work for one application and refreshes after each action', async ({
   page,
 }) => {
@@ -44,11 +44,14 @@ test('Today combines work for one application and refreshes after each action', 
   await button('Complete').click();
   await expect(card.getByText('Follow up today')).toHaveCount(0);
   await expect(card).toHaveCount(1);
-  page.once('dialog', (d) => void d.accept());
   await button('Completed').click();
+  await respond(page, 'yes');
   await expect(card.getByText('Technical interview')).toHaveCount(0);
-  page.once('dialog', (d) => void d.accept());
   await button('Record reply').click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /They wrote back/ })
+    .click();
   await expect(card).toHaveCount(0);
   const saved = await (await page.request.get('/api/v1/' + path)).json();
   expect(saved.actions[0].completedAt).toBeTruthy();

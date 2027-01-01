@@ -87,9 +87,9 @@ describe('shared UI behavior', () => {
     localStorage.setItem('jobhunt.locale', 'ru');
     render(h(LocaleProvider, { children: h(LanguagePicker) }));
     await waitFor(() => expect(document.documentElement.lang).toBe('ru'));
-    fireEvent.change(screen.getByTestId('language-switch'), { target: { value: 'uk' } });
-    await waitFor(() => expect(localStorage.getItem('jobhunt.locale')).toBe('uk'));
-    expect(document.documentElement.lang).toBe('uk');
+    fireEvent.change(screen.getByTestId('language-switch'), { target: { value: 'ru' } });
+    await waitFor(() => expect(localStorage.getItem('jobhunt.locale')).toBe('ru'));
+    expect(document.documentElement.lang).toBe('ru');
   });
 });
 describe('Today dashboard', () => {
@@ -109,7 +109,7 @@ describe('Today dashboard', () => {
     expect(screen.getByRole('status').textContent).toContain('Updating');
     await act(async () => resolve({ actions: [], interviews: [], drafts: 0 }));
     expect(await screen.findByText('Nothing needs attention here')).toBeTruthy();
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/applications/vacancies');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/applications');
   });
   it('links to the application and renders actual counts', async () => {
     vi.mocked(api).mockResolvedValue({

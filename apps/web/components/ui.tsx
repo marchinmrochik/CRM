@@ -1,13 +1,16 @@
 'use client';
 import {
   cloneElement,
+  createContext,
   isValidElement,
+  useContext,
   useEffect,
   useId,
   useRef,
   useState,
   type ReactElement,
 } from 'react';
+import Link from 'next/link';
 import { X, AlertCircle } from 'lucide-react';
 import { ApiError } from '../lib/api';
 import { useUnsavedChanges } from './unsaved-changes';
@@ -70,6 +73,11 @@ export function ErrorNotice({ error }: { error: Error | null }) {
               })}
             </small>
           ))}
+        {error instanceof ApiError && error.code === 'PROFILE' && (
+          <p>
+            <Link href="/resume/profile">{t('Open profile')}</Link>
+          </p>
+        )}
         {error instanceof ApiError && error.requestId && (
           <small>{t('Request: {id}', { id: error.requestId })}</small>
         )}
@@ -85,37 +93,85 @@ export function Empty({ title, children }: { title: string; children: React.Reac
     </div>
   );
 }
+/** Lets a form inside a dialog offer a way out next to its main button. */
+const CloseDialog = createContext<(() => void) | null>(null);
 export function Dialog({
   title,
   children,
   onClose,
+  wide = false,
 }: {
   title: string;
   children: React.ReactNode;
   onClose: () => void;
+  wide?: boolean;
 }) {
   const { t } = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
   useEffect(() => {
-    ref.current?.showModal();
+    const dialog = ref.current!;
+    dialog.showModal();
+    // Without a field to start with, the focus stays on the window and not on its close button.
+    (
+      dialog.querySelector<HTMLElement>(
+        '.modal-body :is(input:not([type="checkbox"]), select, textarea)',
+      ) ?? dialog
+    ).focus();
   }, []);
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
-      className="modal"
+      className={wide ? 'modal wide' : 'modal'}
+      aria-labelledby={id}
     >
       <div className="modal-title">
-        <h2>{title}</h2>
-        <button className="icon-button" aria-label={t('Close dialog')} onClick={onClose}>
+        <h2 id={id}>{title}</h2>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={t('Close dialog')}
+          onClick={onClose}
+        >
           <X size={20} />
         </button>
       </div>
-      {children}
+      <div className="modal-body">
+        <CloseDialog value={onClose}>{children}</CloseDialog>
+      </div>
     </dialog>
+  );
+}
+/** The buttons of a form. In a dialog they stay in sight while the fields scroll. */
+export function FormActions({
+  error = null,
+  cancel,
+  children,
+}: {
+  error?: Error | null;
+  /** Text of the button that closes the dialog. */
+  cancel?: string;
+  children: React.ReactNode;
+}) {
+  const { t } = useLocale();
+  const close = useContext(CloseDialog);
+  return (
+    <div className="form-actions">
+      <ErrorNotice error={error} />
+      <div className="button-row">
+        {children}
+        {close && (
+          <button type="button" className="button" onClick={close}>
+            {cancel ?? t('Cancel')}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 export function Form({
@@ -125,6 +181,7 @@ export function Form({
   onDone,
   protectEdits = false,
   disabled = false,
+  cancel,
 }: {
   children?: React.ReactNode;
   onSubmit: (data: FormData) => Promise<unknown>;
@@ -132,6 +189,7 @@ export function Form({
   onDone?: () => void;
   protectEdits?: boolean;
   disabled?: boolean;
+  cancel?: string;
 }) {
   const { t } = useLocale();
   const [dirty, setDirty] = useState(false);
@@ -160,10 +218,11 @@ export function Form({
     >
       <fieldset disabled={pending || disabled}>
         {children}
-        <ErrorNotice error={error} />
-        <button className="button primary" type="submit">
-          {pending ? t('Saving…') : t(submit)}
-        </button>
+        <FormActions error={error} cancel={cancel}>
+          <button className="button primary" type="submit">
+            {pending ? t('Saving…') : t(submit)}
+          </button>
+        </FormActions>
       </fieldset>
     </form>
   );

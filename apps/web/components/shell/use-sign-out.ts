@@ -8,8 +8,8 @@ export function useSignOut() {
   const client = useQueryClient();
   const confirmLeave = useConfirmLeave();
   const { error, run } = useAction();
-  const signOut = () => {
-    if (!confirmLeave()) return;
+  const signOut = async () => {
+    if (!(await confirmLeave())) return;
     void run(async () => {
       await api('auth/logout', {});
       client.setQueryData(['auth'], { authenticated: false });

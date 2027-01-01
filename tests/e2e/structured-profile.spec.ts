@@ -59,7 +59,7 @@ test('jobs, bullet order and stable profile evidence survive language changes an
         bullets: [{ text: 'Improved tests' }, { text: 'Розробка сервісу' }],
       },
     });
-    for (const lang of ['ru', 'uk', 'en']) {
+    for (const lang of ['ru', 'en']) {
       await page.getByTestId('language-switch').selectOption(lang);
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', lang);

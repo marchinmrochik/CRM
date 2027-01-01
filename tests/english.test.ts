@@ -84,7 +84,7 @@ describe('English scenarios', () => {
 describe('a check of English', () => {
   const input = {
     level: 'B2' as const,
-    explainIn: 'uk' as const,
+    explainIn: 'ru' as const,
     answers: [
       { number: 1, question: 'One?', text: 'I has  a team, and it’s big. He go home.' },
       { number: 4, question: 'Two?', text: 'We was late.' },
@@ -137,6 +137,6 @@ describe('a check of English', () => {
     const { instructions, data } = englishReview.prompt(input, (text) => text);
     expect(instructions).toContain('never judge pronunciation');
     expect(instructions).toContain('Do not judge whether the answer is technically right');
-    expect(data).toMatchObject({ explanationLanguage: 'Ukrainian', level: 'B2' });
+    expect(data).toMatchObject({ explanationLanguage: 'Russian', level: 'B2' });
   });
 });

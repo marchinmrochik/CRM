@@ -103,10 +103,8 @@ test('AI analyses a long vacancy, reports failures and can be cancelled', async 
   await expect(page.getByRole('button', { name: 'Accept suggestion' })).toBeVisible();
   const saved = await (await page.request.get(`/api/v1/resume-drafts/${draft.id}`)).json();
   expect(saved.revision).toBe(0);
-  for (const locale of ['ru', 'uk']) {
-    await page.getByTestId('language-switch').selectOption(locale);
-    await expect(page.getByText(/60\s000 (символов|символів)/)).toBeVisible();
-  }
+  await page.getByTestId('language-switch').selectOption('ru');
+  await expect(page.getByText(/60\s000 символов/)).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

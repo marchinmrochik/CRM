@@ -42,7 +42,7 @@ export const toLines = (text: string) =>
     .map((line) => line.trim())
     .filter(Boolean);
 /** What usually follows an interview, by the present status. The owner decides. */
-export const nextStatuses: Record<string, string[]> = {
+export const interviewOutcomes: Record<string, string[]> = {
   applied: ['interview', 'rejected'],
   responded: ['interview', 'rejected'],
   interview: ['offer', 'rejected'],

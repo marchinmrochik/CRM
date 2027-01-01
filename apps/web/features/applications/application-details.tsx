@@ -3,12 +3,19 @@ import { useState } from 'react';
 import { api, type Application } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Dialog, Field, Form } from '../../components/ui';
+import { CurrencyOptions } from './currency-options';
 import { useRefresh } from '../../components/actions';
 import { useConfirmLeave, useUnsavedChanges } from '../../components/unsaved-changes';
 
 export function ApplicationDetails({ application: a }: { application: Application }) {
   const { t, label } = useLocale();
   const [editing, setEditing] = useState<Application | null>(null);
+  const place = [
+    a.location !== 'Unknown' && a.location,
+    a.workMode && a.workMode !== 'unknown' && label(a.workMode),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <section className="panel">
       <h2>{t('Application details')}</h2>
@@ -27,10 +34,7 @@ export function ApplicationDetails({ application: a }: { application: Applicatio
           {t('Mandatory conditions')}: {a.stopConditions}
         </p>
       )}
-      <p>
-        {a.location === 'Unknown' ? label('unknown') : a.location} ·{' '}
-        {label(a.workMode ?? 'unknown')}
-      </p>
+      {!!place && <p>{place}</p>}
       {a.url && /^https?:\/\//i.test(a.url) && (
         <a href={a.url} target="_blank" rel="noreferrer">
           {t('Vacancy link')}
@@ -63,7 +67,7 @@ export function ApplicationDetails({ application: a }: { application: Applicatio
 function Editor({ initial: a, close }: { initial: Application; close: () => void }) {
   const { t, label } = useLocale();
   const refresh = useRefresh();
-  const ask = useConfirmLeave();
+  const confirmLeave = useConfirmLeave();
   const [contacts, setContacts] = useState(() =>
     (a.contacts ?? []).map((c) => ({ ...c, key: c.id! })),
   );
@@ -72,8 +76,8 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
   return (
     <Dialog
       title={t('Application details')}
-      onClose={() => {
-        if (ask()) close();
+      onClose={async () => {
+        if (await confirmLeave()) close();
       }}
     >
       <Form
@@ -87,7 +91,7 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
               level: data.get('level'),
               stack: data.get('stack'),
               stopConditions: data.get('stopConditions'),
-              location: data.get('location'),
+              location: data.get('location') || 'Unknown',
               workMode: data.get('workMode'),
               url: data.get('url') || null,
               salary: data.get('amount')
@@ -113,7 +117,12 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
         }}
       >
         <Field label={t('Location / region')}>
-          <input name="location" maxLength={5000} defaultValue={a.location ?? ''} />
+          <input
+            name="location"
+            maxLength={5000}
+            defaultValue={a.location === 'Unknown' ? '' : a.location}
+            placeholder={t('City, country or region')}
+          />
         </Field>
         <Field label={t('Work mode')}>
           <select name="workMode" defaultValue={a.workMode ?? 'remote'}>
@@ -138,25 +147,21 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
         <Field label={t('Mandatory conditions')}>
           <textarea name="stopConditions" maxLength={10000} defaultValue={a.stopConditions ?? ''} />
         </Field>
-        <Field label={t('Salary amount')}>
-          <input
-            type="number"
-            name="amount"
-            step="0.01"
-            min="0.01"
-            max="999999999999.99"
-            defaultValue={a.salaryAmount ?? ''}
-          />
-        </Field>
-        <div className="form-row">
-          <Field label={t('Currency code')}>
+        <div className="form-row salary">
+          <Field label={t('Salary amount')}>
             <input
-              name="currency"
-              maxLength={3}
-              required
-              pattern="[A-Za-z]{3}"
-              defaultValue={a.salaryCurrency ?? 'USD'}
+              type="number"
+              name="amount"
+              step="0.01"
+              min="0.01"
+              max="999999999999.99"
+              defaultValue={a.salaryAmount ?? ''}
             />
+          </Field>
+          <Field label={t('Currency code')}>
+            <select name="currency" defaultValue={a.salaryCurrency ?? 'USD'}>
+              <CurrencyOptions current={a.salaryCurrency} />
+            </select>
           </Field>
           <Field label={t('Pay period')}>
             <select name="period" defaultValue={a.salaryPeriod ?? 'month'}>
@@ -169,7 +174,7 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
           </Field>
         </div>
         {contacts.map((c) => (
-          <div key={c.key} className="stack">
+          <div key={c.key} className="editor-block contact">
             <Field label={t('Contact name')}>
               <input required name={'name-' + c.key} defaultValue={c.name} maxLength={200} />
             </Field>
@@ -188,30 +193,30 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
               type="button"
               className="button"
               onClick={() => {
-                if (confirm(t('Remove this contact when you save?'))) {
-                  setDirty(true);
-                  setContacts(contacts.filter((x) => x.key !== c.key));
-                }
+                setDirty(true);
+                setContacts(contacts.filter((x) => x.key !== c.key));
               }}
             >
               {t('Remove contact')}
             </button>
           </div>
         ))}
-        <button
-          type="button"
-          className="button"
-          disabled={contacts.length >= 30}
-          onClick={() => {
-            setDirty(true);
-            setContacts([
-              ...contacts,
-              { id: undefined, key: crypto.randomUUID(), name: '', channel: '', link: null },
-            ]);
-          }}
-        >
-          {t('Add contact')}
-        </button>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button"
+            disabled={contacts.length >= 30}
+            onClick={() => {
+              setDirty(true);
+              setContacts([
+                ...contacts,
+                { id: undefined, key: crypto.randomUUID(), name: '', channel: '', link: null },
+              ]);
+            }}
+          >
+            {t('Add contact')}
+          </button>
+        </div>
       </Form>
     </Dialog>
   );

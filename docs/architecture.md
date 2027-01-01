@@ -31,7 +31,7 @@
 - The application uses a restricted database role. Migrations use a separate administrative connection.
 - Logs contain identifiers and error codes, never personal text or credentials.
 - Prisma models are not returned as a public contract by new endpoints.
-- Interface text exists in English, Russian and Ukrainian.
+- Interface text exists in English and Russian.
 - Built-in study topics live in `preparation/catalog.data.ts`. Every start of the API adds the missing ones by key and changes nothing else, so a key is permanent and the owner's names, order and hidden entries stay.
 - `preparation/starter.service.ts` fills the question bank from `apps/api/questions` and from `storage/questions`, which Git ignores. It remembers what it offered, so a changed or deleted question never comes back.
 - Only approved questions are used for studying. Select them with `planQuestions` from `preparation/study.service.ts`.

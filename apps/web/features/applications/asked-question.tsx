@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { api } from '../../lib/api';
 import { toLines, type Asked, type Debrief } from '../../lib/interview-help';
 import { gradeNames, languageNames, levelNames, levels, type Level } from '../../lib/preparation';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice, Field } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
@@ -120,8 +121,9 @@ export function AskedQuestion({ applicationId, item, level, onChange }: Props) {
             <button
               className="text-button danger"
               disabled={pending}
-              onClick={() => {
-                if (confirm(t('Delete this question from the list?')))
+              onClick={async () => {
+                const text = t('Delete this question from the list?');
+                if (await ask({ text, action: t('Delete'), danger: true }))
                   void send(item.id, {}, 'DELETE');
               }}
             >

@@ -3,10 +3,11 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, type Application } from '../../lib/api';
-import { nextStatuses, type Asked, type Debrief } from '../../lib/interview-help';
+import { interviewOutcomes, type Asked, type Debrief } from '../../lib/interview-help';
 import { dayAfter } from '../../lib/preparation';
 import { useAction } from '../../components/actions';
 import { AiTaskStatus, isActiveRun, useAiTask } from '../../components/ai-task';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { NotFound } from '../../components/not-found';
 import { PageHeader } from '../../components/page-header';
@@ -190,7 +191,7 @@ function NextStep({ application }: { application: Application }) {
   const [title, setTitle] = useState(t('Ask about the result of the interview'));
   const [day, setDay] = useState(dayAfter(3));
   const [planned, setPlanned] = useState(false);
-  const statuses = nextStatuses[application.status] ?? [];
+  const statuses = interviewOutcomes[application.status] ?? [];
   return (
     <section className="panel">
       <h2>{t('Next step')}</h2>
@@ -202,8 +203,9 @@ function NextStep({ application }: { application: Application }) {
             <button
               key={status}
               className="button"
-              onClick={() => {
-                if (confirm(t('Change the status to “{status}”?', { status: label(status) })))
+              onClick={async () => {
+                const text = t('Change the status to “{status}”?', { status: label(status) });
+                if (await ask({ text, action: t('Change status') }))
                   void run(() =>
                     api(`applications/${application.id}/transition`, {
                       status,

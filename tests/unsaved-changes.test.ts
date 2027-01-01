@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { createElement as h, useEffect, type ReactNode } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConfirmDialog } from '../apps/web/components/confirm';
 import { LanguagePicker, LocaleProvider } from '../apps/web/components/locale';
 import {
   UnsavedChangesGuard,
@@ -9,7 +10,7 @@ import {
   useUnsavedChanges,
 } from '../apps/web/components/unsaved-changes';
 
-let confirmLeave: () => boolean;
+let confirmLeave: () => Promise<boolean>;
 function Editor({ dirty }: { dirty: boolean }) {
   useUnsavedChanges(dirty);
   confirmLeave = useConfirmLeave();
@@ -27,7 +28,14 @@ function page(dirty: boolean) {
   return h(
     Router,
     null,
-    h(LocaleProvider, null, h(UnsavedChangesGuard), h(LanguagePicker), h(Editor, { dirty })),
+    h(
+      LocaleProvider,
+      null,
+      h(UnsavedChangesGuard),
+      h(LanguagePicker),
+      h(Editor, { dirty }),
+      h(ConfirmDialog),
+    ),
     h('a', { href: '/today', id: 'inside' }, 'Today'),
     h('a', { href: '/api/v1/export/csv', id: 'download', download: true }, 'Export'),
     h('a', { href: 'https://example.com/', id: 'outside' }, 'Example'),
@@ -42,18 +50,20 @@ const navigation = Object.assign(new EventTarget(), {
   currentEntry: { key: 'entry-4' },
   traverseTo: returnTo,
 });
-const answer = vi.fn<() => boolean>();
 const router = vi.fn();
 beforeEach(() => {
+  // jsdom knows the element, but not how to open it.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
   history.replaceState(null, '', '/resume/profile');
   navigation.currentEntry = { key: 'entry-4' };
-  answer.mockReset();
   returnTo.mockClear();
   router.mockReset();
   vi.stubGlobal('navigation', navigation);
-  vi.stubGlobal('confirm', answer);
 });
-afterEach(() => {
+afterEach(async () => {
+  if (question()) await reply(false);
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -72,8 +82,17 @@ function traverse(index: number, address: string) {
   history.replaceState(null, '', address);
   dispatchEvent(new PopStateEvent('popstate'));
 }
+const question = () => screen.queryByRole('alertdialog');
+/** Waits for the next question and answers it. */
+async function reply(yes: boolean) {
+  const dialog = await screen.findByRole('alertdialog');
+  await act(async () => {
+    fireEvent.click(dialog.querySelector(`[data-answer="${yes ? 'yes' : 'no'}"]`)!);
+  });
+  expect(question()).toBeNull();
+}
 describe('unsaved changes protection', () => {
-  it('lets everything through while nothing is edited', () => {
+  it('lets everything through while nothing is edited', async () => {
     render(page(false));
     expect(click('inside')).toBe(true);
     traverse(3, '/resume');
@@ -81,121 +100,107 @@ describe('unsaved changes protection', () => {
     dispatchEvent(unload);
     expect(unload.defaultPrevented).toBe(false);
     expect(router).toHaveBeenCalledTimes(1);
-    expect(confirmLeave()).toBe(true);
-    expect(answer).not.toHaveBeenCalled();
+    expect(await confirmLeave()).toBe(true);
+    expect(question()).toBeNull();
   });
-  it('asks before a link, a reload and a move from code', () => {
+  it('asks before a link, a reload and a move from code', async () => {
     render(page(true));
-    answer.mockReturnValue(false);
-    expect(click('inside')).toBe(false);
-    expect(confirmLeave()).toBe(false);
+    const followed = vi.fn((event: Event) => event.preventDefault());
+    document.addEventListener('click', followed);
+    act(() => document.getElementById('inside')!.click());
+    await reply(false);
+    const allowed = confirmLeave();
+    await reply(false);
+    expect(await allowed).toBe(false);
     const unload = new Event('beforeunload', { cancelable: true });
     dispatchEvent(unload);
     expect(unload.defaultPrevented).toBe(true);
-    answer.mockReturnValue(true);
-    expect(click('inside')).toBe(true);
-    expect(answer).toHaveBeenCalledTimes(3);
+    expect(
+      followed.mock.calls.filter(([event]) => event.target instanceof HTMLAnchorElement),
+    ).toEqual([]);
+    act(() => document.getElementById('inside')!.click());
+    await reply(true);
+    expect(
+      followed.mock.calls.filter(([event]) => event.target instanceof HTMLAnchorElement),
+    ).toHaveLength(1);
+    document.removeEventListener('click', followed);
   });
   it('does not ask for links that keep the page open', () => {
     render(page(true));
     for (const id of ['download', 'outside', 'tab']) expect(click(id), id).toBe(true);
     expect(click('inside', { ctrlKey: true })).toBe(true);
-    expect(answer).not.toHaveBeenCalled();
+    expect(question()).toBeNull();
   });
   it.each([
     ['Back', 2],
     ['Forward', 5],
-  ])('undoes a refused %s without telling the router', (_name, index) => {
+  ])('undoes a refused %s without telling the router', async (_name, index) => {
     render(page(true));
-    answer.mockReturnValue(false);
-    traverse(index, '/today');
+    act(() => traverse(index, '/today'));
     expect(returnTo).toHaveBeenCalledExactlyOnceWith('entry-4');
-    traverse(4, '/resume/profile');
-    expect(answer).toHaveBeenCalledTimes(1);
+    act(() => traverse(4, '/resume/profile'));
+    await reply(false);
     expect(router).not.toHaveBeenCalled();
-    traverse(index, '/today');
-    expect(answer).toHaveBeenCalledTimes(2);
+    act(() => traverse(index, '/today'));
+    await reply(false);
+    expect(returnTo).toHaveBeenCalledTimes(2);
   });
   it.each([
     ['Backs', 3, 2],
     ['Forwards', 5, 6],
-  ])('returns to the editor after two quick %s', (_name, first, second) => {
+  ])('returns to the editor after two quick %s', async (_name, first, second) => {
     render(page(true));
-    answer.mockReturnValue(false);
-    traverse(first, '/settings');
-    traverse(second, '/today');
+    act(() => traverse(first, '/settings'));
+    act(() => traverse(second, '/today'));
     expect(returnTo.mock.calls).toEqual([['entry-4'], ['entry-4']]);
-    traverse(4, '/resume/profile');
-    expect(returnTo).toHaveBeenCalledTimes(2);
-    expect(answer).toHaveBeenCalledTimes(1);
+    act(() => traverse(4, '/resume/profile'));
+    // One more press while the question is open changes nothing.
+    act(() => traverse(first, '/settings'));
+    act(() => traverse(4, '/resume/profile'));
+    await reply(false);
+    expect(returnTo).toHaveBeenCalledTimes(3);
     expect(router).not.toHaveBeenCalled();
-    traverse(first, '/settings');
-    expect(answer).toHaveBeenCalledTimes(2);
   });
-  it('continues Back when the owner agrees to lose the changes', () => {
+  it('continues Back when the owner agrees to lose the changes', async () => {
     render(page(true));
-    answer.mockReturnValue(true);
-    traverse(3, '/today');
+    act(() => traverse(3, '/today'));
+    act(() => traverse(4, '/resume/profile'));
+    await reply(true);
+    expect(returnTo.mock.calls).toEqual([['entry-4'], ['entry-3']]);
+    act(() => traverse(3, '/today'));
     expect(router).toHaveBeenCalledTimes(1);
-    expect(returnTo).not.toHaveBeenCalled();
+    expect(question()).toBeNull();
   });
-  it('follows new history entries and ignores moves inside the same page', () => {
+  it('follows new history entries and ignores moves inside the same page', async () => {
     render(page(true));
     navigation.currentEntry = { key: 'entry-7' };
     navigation.dispatchEvent(
       Object.assign(new Event('currententrychange'), { navigationType: 'push' }),
     );
-    traverse(6, '/resume/profile#facts');
-    expect(answer).not.toHaveBeenCalled();
-    answer.mockReturnValue(false);
-    traverse(5, '/today');
+    act(() => traverse(6, '/resume/profile#facts'));
+    expect(question()).toBeNull();
+    act(() => traverse(5, '/today'));
     expect(returnTo).toHaveBeenCalledExactlyOnceWith('entry-6');
   });
-  it('still goes first and asks in the new language after it was changed', () => {
+  it('still goes first and asks in the new language after it was changed', async () => {
     render(page(true));
-    fireEvent.change(screen.getByTestId('language-switch'), { target: { value: 'uk' } });
-    answer.mockReturnValue(false);
-    traverse(3, '/today');
-    expect(answer).toHaveBeenCalledWith('Є незбережені зміни. Піти без збереження?');
+    fireEvent.change(screen.getByTestId('language-switch'), { target: { value: 'ru' } });
+    act(() => traverse(3, '/today'));
+    expect((await screen.findByRole('alertdialog')).textContent).toContain(
+      'Есть несохранённые изменения. Уйти без сохранения?',
+    );
     expect(router).not.toHaveBeenCalled();
   });
   it('stops asking after saving', () => {
     const view = render(page(true));
     view.rerender(page(false));
     expect(click('inside')).toBe(true);
-    expect(answer).not.toHaveBeenCalled();
+    expect(question()).toBeNull();
   });
-});
-
-it('restores cancelled history changes without the Navigation API and preserves router state', () => {
-  vi.stubGlobal('navigation', undefined);
-  const go = vi.spyOn(history, 'go').mockImplementation(() => {});
-  const replace = history.replaceState.bind(history);
-  history.replaceState({ router: 'a' }, '', '/today');
-  render(page(true));
-  const older = history.state;
-  history.pushState({ router: 'b' }, '', '/resume/profile');
-  const editor = history.state;
-  history.pushState({ router: 'c' }, '', '/settings');
-  const newer = history.state;
-  expect(newer.router).toBe('c');
-  const move = (state: object) => {
-    replace(
-      state,
-      '',
-      state === older ? '/today' : state === newer ? '/settings' : '/resume/profile',
-    );
-    dispatchEvent(new PopStateEvent('popstate', { state }));
-  };
-  answer.mockReturnValue(true);
-  move(editor);
-  router.mockClear();
-  answer.mockReturnValue(false);
-  move(older);
-  expect(go).toHaveBeenLastCalledWith(1);
-  move(editor);
-  move(newer);
-  expect(go).toHaveBeenLastCalledWith(-1);
-  move(editor);
-  expect(router).not.toHaveBeenCalled();
+  it('guards links and reloads without the Navigation API', async () => {
+    vi.stubGlobal('navigation', undefined);
+    render(page(true));
+    act(() => document.getElementById('inside')!.click());
+    await reply(false);
+  });
 });

@@ -3,7 +3,7 @@ import { languages, levels, normalized } from '../../preparation/preparation.dom
 import { InvalidAnswer } from '../errors';
 import { defineAiTask } from '../task';
 
-const languageNames = { en: 'English', ru: 'Russian', uk: 'Ukrainian' };
+const languageNames = { en: 'English', ru: 'Russian' };
 export const interviewTurn = defineAiTask({
   id: 'interview.turn',
   input: z.object({

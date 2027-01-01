@@ -87,7 +87,7 @@ export class MockService {
         })
       : null;
     if (input.vacancyId && !vacancy) throw new NotFoundException('Vacancy not found.');
-    const name = { en: 'nameEn', ru: 'nameRu', uk: 'nameUk' } as const;
+    const name = { en: 'nameEn', ru: 'nameRu' } as const;
     const technologies = await this.db.technology.findMany({
       where: { ownerId, id: { in: input.technologyIds } },
     });

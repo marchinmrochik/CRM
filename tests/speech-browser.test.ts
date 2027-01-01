@@ -50,16 +50,16 @@ describe('speech input', () => {
     );
     const recognizer = openRecognizer('whisper', 'whisper-base');
     expect(sent).toEqual([{ id: 1, model: 'whisper-base', language: 'en' }]);
-    const first = recognizer.recognize(new Float32Array(4), 'uk');
-    const second = recognizer.recognize(new Float32Array(4), 'uk');
+    const first = recognizer.recognize(new Float32Array(4), 'ru');
+    const second = recognizer.recognize(new Float32Array(4), 'ru');
     worker.onmessage({ data: { id: 3, text: 'two' } });
     worker.onmessage({ data: { id: 2, error: 'speech' } });
     await expect(second).resolves.toBe('two');
     await expect(first).rejects.toThrow('The speech could not be recognised.');
-    const third = recognizer.recognize(new Float32Array(4), 'uk');
+    const third = recognizer.recognize(new Float32Array(4), 'ru');
     worker.onerror();
     await expect(third).rejects.toThrow('The speech model did not start.');
-    await expect(recognizer.recognize(new Float32Array(4), 'uk')).rejects.toThrow('did not start');
+    await expect(recognizer.recognize(new Float32Array(4), 'ru')).rejects.toThrow('did not start');
     recognizer.close();
     expect(worker.terminate).toHaveBeenCalled();
   });
@@ -89,7 +89,7 @@ describe('reading aloud', () => {
     const names = (language: string) => localVoices(language, voices).map(({ name }) => name);
     expect(names('en')).toEqual(['David', 'Zira']);
     expect(names('ru')).toEqual(['Irina']);
-    expect(names('uk')).toEqual([]);
+    expect(names('de')).toEqual([]);
   });
   it('speaks with the chosen voice and speed, and never with a missing one', () => {
     const spoken: { voice?: { name: string }; rate?: number }[] = [];
@@ -101,7 +101,7 @@ describe('reading aloud', () => {
     });
     speak('Text', 'en', { on: true, speed: 1.15, voices: { en: 'zira' } });
     speak('Text', 'en', { on: true, speed: 1, voices: { en: 'cloud' } });
-    speak('Text', 'uk', { on: true, speed: 1, voices: {} });
+    speak('Text', 'de', { on: true, speed: 1, voices: {} });
     expect(spoken.map(({ voice, rate }) => [voice?.name, rate])).toEqual([
       ['Zira', 1.15],
       ['David', 1],

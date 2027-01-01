@@ -43,6 +43,7 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   await page.getByRole('button', { name: 'Update status' }).click();
   await expect(page.getByText('Applied → Interview')).toBeVisible();
   await page.getByLabel('New status').selectOption('rejected');
+  await page.getByText('Another date or a correction').click();
   await page.getByLabel('Correct the last status and exclude it from statistics').check();
   await page.getByRole('button', { name: 'Update status' }).click();
   await expect(page.getByText('Status correction', { exact: true })).toBeVisible();
@@ -84,8 +85,8 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   await expect(
     page.getByRole('heading', { name: 'Конверсия по подтверждённым этапам' }),
   ).toBeVisible();
-  await page.getByTestId('language-switch').selectOption('uk');
-  await expect(page.getByRole('heading', { name: 'Порівняння резюме' })).toBeVisible();
+  await page.getByTestId('language-switch').selectOption('ru');
+  await expect(page.getByRole('heading', { name: 'Сравнение резюме' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.screenshot({ path: 'test-results/screens/owner-mobile.png', fullPage: true });

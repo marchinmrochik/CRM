@@ -142,6 +142,17 @@ export const demoSteps: DemoStep[] = [
   },
   {
     chapter: first,
+    text: 'A suggestion is only a suggestion. Every new text is a field: change it right here, and your wording goes into the resume.',
+    play: async (stage, { t }) => {
+      const name = t('Professional headline');
+      await stage.type(
+        t('Suggested text, can be changed: {name}', { name }),
+        'Senior Full Stack Developer: TypeScript, React and Node.js',
+      );
+    },
+  },
+  {
+    chapter: first,
     text: 'The vacancy also asks for payment systems. The profile has nothing about them, so it is shown as a gap and not invented.',
     play: (stage) => stage.show(element('.evidence-unsupported')),
   },
@@ -234,6 +245,7 @@ export const demoSteps: DemoStep[] = [
       await stage.go(places.fullstack);
       await stage.choose(t('New status'), 'interview');
       await stage.click(button(t('Update status')));
+      await stage.click(button(t('New interview')));
       await stage.type(t('Scheduled date'), soon(5, '12:00'));
       await stage.click(button(t('Schedule interview')));
     },

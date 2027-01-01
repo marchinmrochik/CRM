@@ -1,11 +1,14 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { useAction } from '../../components/actions';
 import { Empty, ErrorNotice } from '../../components/ui';
 import { ReminderActions, type Reminder } from '../applications/reminders';
+import { ReplyDialog } from './reply-dialog';
 
 type Item = {
   id: string;
@@ -92,20 +95,19 @@ function FocusItem({ item, now }: { item: Item; now: Date }) {
         </button>
       ) : (
         <div className="button-row">
+          <Link href={`/${path}/${new Date(item.scheduledAt!) < now ? 'debrief' : 'prepare'}`}>
+            {t(new Date(item.scheduledAt!) < now ? 'After the interview' : 'Before the interview')}
+          </Link>
           {(['completed', 'cancelled'] as const).map((status) => (
             <button
               key={status}
               className="button"
-              onClick={() => {
-                if (
-                  confirm(
-                    t(
-                      status === 'completed'
-                        ? 'Mark this interview as completed?'
-                        : 'Mark this interview as cancelled?',
-                    ),
-                  )
-                )
+              onClick={async () => {
+                const done = status === 'completed';
+                const text = t(
+                  done ? 'Mark this interview as completed?' : 'Mark this interview as cancelled?',
+                );
+                if (await ask({ text, action: t(done ? 'It took place' : 'It was cancelled') }))
                   void run(() =>
                     api(
                       path + '/interviews/' + item.id,
@@ -126,7 +128,7 @@ function FocusItem({ item, now }: { item: Item; now: Date }) {
 }
 function FocusCard({ group, now }: { group: Group; now: Date }) {
   const { t } = useLocale();
-  const { error, run } = useAction();
+  const [replied, setReplied] = useState(false);
   const pending = group.pending;
   return (
     <article className="focus-card">
@@ -139,21 +141,19 @@ function FocusCard({ group, now }: { group: Group; now: Date }) {
       {pending && (
         <div className="focus-reminders">
           <ReminderActions row={pending} />
-          <button
-            className="button"
-            onClick={() => {
-              if (confirm(t('Did you receive a reply?')))
-                void run(() =>
-                  api('applications/' + group.id + '/transition', {
-                    revision: pending.revision,
-                    status: 'responded',
-                  }),
-                );
-            }}
-          >
+          <button type="button" className="button" onClick={() => setReplied(true)}>
             {t('Record reply')}
           </button>
-          <ErrorNotice error={error} />
+          {replied && (
+            <ReplyDialog
+              application={{
+                id: group.id,
+                revision: pending.revision,
+                title: `${group.company} · ${group.title}`,
+              }}
+              onClose={() => setReplied(false)}
+            />
+          )}
         </div>
       )}
     </article>
@@ -195,10 +195,9 @@ export function FocusPanel({
       {study}
       {!busy && !error && !cards.length && !study && (
         <Empty title={t('Nothing needs attention here')}>
-          <Link
-            href={query.data?.drafts ? '/applications?status=draft' : '/applications/vacancies'}
-          >
-            {t(query.data?.drafts ? 'Continue a draft' : 'Explore your vacancies')}
+          {t('Actions with a date, interviews and applications without a reply appear here.')}{' '}
+          <Link href={query.data?.drafts ? '/applications?status=draft' : '/applications'}>
+            {t(query.data?.drafts ? 'Continue a draft' : 'Open applications')}
           </Link>
         </Empty>
       )}

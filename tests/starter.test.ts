@@ -22,7 +22,7 @@ describe('questions of the project', () => {
     expect(records.filter((record) => record.status !== 'new')).toEqual([]);
     expect(new Set(records.map(({ question }) => question?.state))).toEqual(new Set(['approved']));
   });
-  it('cover every topic of the ready set in three languages', () => {
+  it('cover every topic of the ready set in both languages', () => {
     const count = (technology: string, language: string) =>
       records.filter(
         ({ question }) =>
@@ -32,7 +32,6 @@ describe('questions of the project', () => {
       ).length;
     for (const topic of fullStackTopics) {
       expect(count(topic, 'ru'), topic).toBeGreaterThan(0);
-      expect(count(topic, 'uk'), topic).toBe(count(topic, 'ru'));
       expect(count(topic, 'en'), topic).toBe(count(topic, 'ru'));
     }
   });

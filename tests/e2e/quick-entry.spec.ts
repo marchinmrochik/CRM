@@ -36,7 +36,7 @@ test('quick entry survives closing, warns on tracked duplicates and opens the su
   await page.screenshot({ path: 'test-results/quick-phone.png' });
   await dialog.getByRole('button', { name: 'Save anyway' }).click();
   await dialog.getByRole('link', { name: 'Open application' }).click();
-  await expect(page.getByLabel('New status')).toHaveValue('draft');
+  await expect(page.locator('.detail-heading .badge')).toHaveText('Draft');
 });
 
 test('vacancy suggestions require consent, preserve edits and become part of the saved application', async ({

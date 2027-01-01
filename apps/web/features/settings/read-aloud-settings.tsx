@@ -9,7 +9,6 @@ import { speak, speeds, stopSpeaking, type ReadingSettings } from '../../lib/spe
 const samples: Record<string, string> = {
   en: 'Tell me about a difficult task that you solved recently.',
   ru: 'Расскажите о сложной задаче, которую вы недавно решили.',
-  uk: 'Розкажіть про складну задачу, яку ви нещодавно розвʼязали.',
 };
 export function ReadAloudSettings() {
   const { t } = useLocale();

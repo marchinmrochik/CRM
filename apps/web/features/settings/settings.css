@@ -4,6 +4,10 @@
 .settings-panel .field {
   max-width: 320px;
 }
+/* As many short fields in a row as fit, without gaps between them. */
+.settings-panel .form-row {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 320px));
+}
 .service-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -29,6 +33,7 @@
   margin-bottom: 14px;
 }
 .topic-group > summary {
+  width: auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -83,4 +83,4 @@ Turn on the commit checks once per clone: `git config core.hooksPath .githooks`.
 - [Backup and restore](docs/backup-restore.md)
 - [Security policy](SECURITY.md)
 
-Documentation and code comments are in English. The interface supports English, Russian and Ukrainian.
+Documentation and code comments are in English. The interface supports English and Russian.

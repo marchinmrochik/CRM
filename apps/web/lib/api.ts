@@ -4,6 +4,7 @@ export class ApiError extends Error {
     public status: number,
     public requestId?: string,
     public fields?: { field: string; message: string }[],
+    public code?: string,
   ) {
     super(message);
   }
@@ -37,6 +38,7 @@ export async function api<T>(path: string, body?: unknown, method = 'POST'): Pro
       response.status,
       error.requestId,
       error.fields,
+      error.code,
     );
   }
   return response.json() as Promise<T>;
@@ -99,7 +101,7 @@ export interface Application {
   level?: string | null;
   stack?: string | null;
   coverLetter?: string | null;
-  letterLanguage?: 'en' | 'ru' | 'uk' | null;
+  letterLanguage?: 'en' | 'ru' | null;
   stopConditions?: string | null;
   salaryAmount?: string;
   salaryCurrency?: string;
@@ -175,6 +177,16 @@ export const statuses = [
   'no_response',
   'withdrawn',
 ];
+export const closedStatuses = ['accepted', 'rejected', 'no_response', 'withdrawn'];
+/** Statuses that the API accepts after the present one, so that the menu offers nothing else. */
+export const nextStatuses = (current: string, submitted: boolean) =>
+  statuses.filter(
+    (next) =>
+      next !== current &&
+      (submitted
+        ? next !== 'draft' && (next !== 'accepted' || current === 'offer')
+        : ['applied', 'withdrawn'].includes(next)),
+  );
 export const label = (value: string) =>
   value.replaceAll('_', ' ').replace(/^./, (s) => s.toUpperCase());
 export const date = (value?: string) =>

@@ -11,7 +11,7 @@ import { defineAiTask } from '../task';
 
 /** Questions asked for in one request. A small batch loses little when it fails. */
 export const batchSize = 5;
-const languageNames = { en: 'English', ru: 'Russian', uk: 'Ukrainian' };
+const languageNames = { en: 'English', ru: 'Russian' };
 const output = z.strictObject({
   questions: z
     .array(

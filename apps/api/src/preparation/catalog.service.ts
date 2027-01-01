@@ -23,11 +23,11 @@ import {
 
 type Transaction = Prisma.TransactionClient;
 type Named = NameColumns & { id: string; key: string; position: number };
-const columns = ([nameEn, nameRu, nameUk]: Names): NameColumns => ({ nameEn, nameRu, nameUk });
+const columns = ([nameEn, nameRu]: Names): NameColumns => ({ nameEn, nameRu });
 const contract = (row: Direction | Technology) => ({
   id: row.id,
   key: row.key,
-  names: { en: row.nameEn, ru: row.nameRu, uk: row.nameUk },
+  names: { en: row.nameEn, ru: row.nameRu },
   hidden: row.hidden,
   system: row.system,
   version: row.version,
@@ -245,7 +245,7 @@ function checkNames(rows: Named[], names: NameColumns, id?: string) {
   const taken = rows.some(
     (row) =>
       row.id !== id &&
-      (['nameEn', 'nameRu', 'nameUk'] as const).some(
+      (['nameEn', 'nameRu'] as const).some(
         (column) => normalized(row[column]) === normalized(names[column]),
       ),
   );

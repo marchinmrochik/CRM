@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '../../lib/api';
 import { languageNames, levelNames, type MockInterview } from '../../lib/preparation';
 import { AiTaskStatus, isActiveRun, useAiTask } from '../../components/ai-task';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { NotFound } from '../../components/not-found';
 import { PageHeader } from '../../components/page-header';
@@ -63,7 +64,14 @@ export function MockPage({ id, voice }: { id: string; voice?: Voice }) {
     }
   };
   const remove = async () => {
-    if (!confirm(t('Delete this interview with its answers and review?'))) return;
+    if (
+      !(await ask({
+        text: t('Delete this interview with its answers and review?'),
+        action: t('Delete'),
+        danger: true,
+      }))
+    )
+      return;
     setPending(true);
     try {
       await api(`preparation/mock/${id}`, {}, 'DELETE');
@@ -248,9 +256,9 @@ function MockSession({
         <button
           className="button"
           disabled={pending}
-          onClick={() => {
-            if (confirm(t('Finish the interview now? The open question will not be reviewed.')))
-              void send('finish');
+          onClick={async () => {
+            const text = t('Finish the interview now? The open question will not be reviewed.');
+            if (await ask({ text, action: t('Finish interview') })) void send('finish');
           }}
         >
           {t('Finish interview')}

@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { api, type Application } from '../../lib/api';
 import { useRefresh } from '../../components/actions';
 import { AiTaskStatus, useAiTask } from '../../components/ai-task';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
-import { Dialog, ErrorNotice, Field } from '../../components/ui';
+import { Dialog, Field, FormActions } from '../../components/ui';
 import { useConfirmLeave, useUnsavedChanges } from '../../components/unsaved-changes';
 import type { Locale } from '../../lib/translations';
 
@@ -79,7 +80,7 @@ function Warnings({ issues }: { issues: Issue[] }) {
 function LetterEditor({ application, close }: { application: Application; close: () => void }) {
   const { t, locale } = useLocale();
   const refresh = useRefresh();
-  const ask = useConfirmLeave();
+  const confirmLeave = useConfirmLeave();
   const [original] = useState(application);
   const [language, setLanguage] = useState<Locale>(original.letterLanguage ?? locale);
   const [text, setText] = useState(original.coverLetter ?? '');
@@ -96,7 +97,15 @@ function LetterEditor({ application, close }: { application: Application; close:
     (!!original.coverLetter && language !== original.letterLanguage);
   useUnsavedChanges(dirty);
   async function save(remove = false, confirmed = false) {
-    if (remove && !confirm(t('Remove the saved cover letter?'))) return;
+    if (
+      remove &&
+      !(await ask({
+        text: t('Remove the saved cover letter?'),
+        action: t('Remove letter'),
+        danger: true,
+      }))
+    )
+      return;
     setBusy(true);
     setError(null);
     try {
@@ -117,21 +126,22 @@ function LetterEditor({ application, close }: { application: Application; close:
       setBusy(false);
     }
   }
-  function suggest() {
+  async function suggest() {
     if (
-      confirm(
-        t(
+      await ask({
+        text: t(
           'Send the captured vacancy and confirmed profile facts to the configured AI provider to draft a letter? Contact fields and your existing letter are excluded.',
         ),
-      )
+        action: t('Send to AI'),
+      })
     )
       void ai.start(path + '/draft', { revision: original.revision, language, consent: true });
   }
   return (
     <Dialog
       title={t('Cover letter')}
-      onClose={() => {
-        if (!busy && ask()) close();
+      onClose={async () => {
+        if (!busy && (await confirmLeave())) close();
       }}
     >
       <div className="letter-editor">
@@ -143,11 +153,10 @@ function LetterEditor({ application, close }: { application: Application; close:
           >
             <option value="en">English</option>
             <option value="ru">Русский</option>
-            <option value="uk">Українська</option>
           </select>
         </Field>
         {ai.state === 'ready' && (
-          <button className="button" disabled={busy || ai.pending} onClick={suggest}>
+          <button className="button" disabled={busy || ai.pending} onClick={() => void suggest()}>
             {t('Suggest a letter')}
           </button>
         )}
@@ -162,10 +171,13 @@ function LetterEditor({ application, close }: { application: Application; close:
             <button
               className="button"
               disabled={busy}
-              onClick={() => {
+              onClick={async () => {
                 if (
                   text.trim() &&
-                  !confirm(t('Replace the text in the editor with this suggestion?'))
+                  !(await ask({
+                    text: t('Replace the text in the editor with this suggestion?'),
+                    action: t('Replace'),
+                  }))
                 )
                   return;
                 setText(current.text);
@@ -200,8 +212,7 @@ function LetterEditor({ application, close }: { application: Application; close:
             {t('I checked these facts, save the letter')}
           </button>
         )}
-        <ErrorNotice error={error} />
-        <div className="button-row">
+        <FormActions error={error}>
           <button
             type="button"
             className="button primary"
@@ -220,7 +231,7 @@ function LetterEditor({ application, close }: { application: Application; close:
               {t('Remove letter')}
             </button>
           )}
-        </div>
+        </FormActions>
       </div>
     </Dialog>
   );

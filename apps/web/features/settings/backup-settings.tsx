@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice, Field, Form } from '../../components/ui';
 import { useRefresh } from '../../components/actions';
@@ -72,11 +73,12 @@ export function BackupSettings() {
               throw new Error(t('Enter a full local Windows folder path.'));
             if (
               enabled &&
-              !confirm(
-                t(
+              !(await ask({
+                text: t(
                   'Start copying all records and PDFs to this folder? Older automatic copies beyond the limit will be removed after verification.',
                 ),
-              )
+                action: t('Start copying'),
+              }))
             )
               throw new Error(t('Backup settings unchanged.'));
             const updated = await api<Saved>(

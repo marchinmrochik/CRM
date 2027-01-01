@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import type { Version } from '../../lib/resume';
+import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
 import { useSourceApplication } from './links';
@@ -27,7 +28,11 @@ export function PdfReport({ version }: { version: Version }) {
   });
   const report = query.data;
   async function attach(target?: Target) {
-    if (target?.resumeId && !confirm(t('Replace the PDF attached to this draft?'))) return;
+    if (
+      target?.resumeId &&
+      !(await ask({ text: t('Replace the PDF attached to this draft?'), action: t('Replace') }))
+    )
+      return;
     setBusy(true);
     setError(null);
     try {

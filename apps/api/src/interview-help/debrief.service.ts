@@ -221,7 +221,7 @@ export class DebriefService {
       select: {
         id: true,
         variants: { orderBy: { position: 'asc' }, select: { text: true } },
-        technology: { select: { nameEn: true, nameRu: true, nameUk: true } },
+        technology: { select: { nameEn: true, nameRu: true } },
       },
     });
     const ids = new Set(rows.map((row) => row.id));
