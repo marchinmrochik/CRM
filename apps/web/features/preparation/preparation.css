@@ -377,3 +377,15 @@ fieldset.panel legend + * {
   font-weight: 600;
   text-decoration: none;
 }
+
+.word-group {
+  border-top: 1px solid var(--line);
+}
+.word-group > summary {
+  width: auto;
+  padding: 11px 0;
+  font-size: 14px;
+}
+.word-group[open] > summary {
+  margin: 0;
+}

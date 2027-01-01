@@ -72,6 +72,27 @@ describe('the page before an interview', () => {
       'Знание SQL',
     ]);
     expect(mainRequirements('- One\n- Two')).toEqual(['One', 'Two']);
+    const asked = [
+      'Опыт с Node.js от 3 лет',
+      'Готовность работать в офисе с командой',
+      'Remote teams: experience in leading them',
+      'Budget planning up to 1M USD',
+      'C++ and Go',
+      'C',
+      '5+ years in production',
+    ];
+    const given = [
+      'Удалённо, 2500–3500 USD',
+      '$4,000–5,000 per month',
+      'до 300 тыс. руб. на руки',
+      'Full-time, remote',
+      'Зарплата от 3000 €',
+      '4700 EUR/month gross',
+      '250 000 руб. в месяц',
+      '€4k–5k',
+      'Полная занятость, гибридный формат',
+    ];
+    expect(mainRequirements(['Требования:', ...asked, ...given].join('\n- '))).toEqual(asked);
     expect(mainRequirements('Only a story about the company.')).toEqual([]);
     expect(
       mainRequirements(Array.from({ length: 30 }, (_, i) => `- Item ${i}`).join('\n')),

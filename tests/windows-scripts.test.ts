@@ -15,7 +15,7 @@ it('keeps Windows scripts readable for Windows PowerShell 5.1', () => {
       .map((name) => join(folder, name)),
   );
   expect(files).toEqual(
-    expect.arrayContaining(['start.cmd', 'stop.cmd', join('scripts', 'start.ps1')]),
+    expect.arrayContaining(['start.cmd', 'stop.cmd', 'reset.cmd', join('scripts', 'start.ps1')]),
   );
   for (const file of files)
     expect(
@@ -287,6 +287,29 @@ describe.skipIf(!powershell)('Windows scripts', () => {
     );
   });
 
+  describe('a start from zero', () => {
+    it(
+      'asks once, saves a backup, erases the database and starts the new version',
+      () => {
+        setUp();
+        expect(project.run('start.ps1').code).toBe(0);
+        const refused = project.run('start.ps1 -Reset', { answers: ['0'] });
+        expect(refused.code).toBe(1);
+        expect(refused.output).toContain('Nothing was erased');
+        expect(project.calls()).not.toContain('backup');
+        expect(project.calls()).not.toContain(erased);
+
+        const known = project.calls().length;
+        const done = project.run('start.ps1 -Reset', { answers: ['1'] });
+        expect(done, done.output).toMatchObject({ code: 0 });
+        const calls = project.calls().slice(known);
+        expect(calls.indexOf('backup')).toBeGreaterThan(-1);
+        expect(calls.indexOf('backup')).toBeLessThan(calls.indexOf(erased));
+        expect(calls.at(-1)).toBe(`open ${url()}`);
+      },
+      timeout,
+    );
+  });
   describe('database reset', () => {
     it.each([
       ['stopped', []],

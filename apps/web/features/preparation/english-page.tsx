@@ -20,6 +20,7 @@ import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice, Field, Form } from '../../components/ui';
+import { useCatalog } from './queries';
 import './preparation.css';
 
 export const englishQuery = {
@@ -61,9 +62,14 @@ export function EnglishPage() {
             )}
           </section>
           <Level level={query.data!.level} />
-          {(Object.keys(cardKinds) as CardKind[]).map((kind) => (
-            <Cards key={kind} kind={kind} cards={cards.filter((card) => card.kind === kind)} />
-          ))}
+          {(Object.keys(cardKinds) as CardKind[]).map((kind) => {
+            const shown = cards.filter((card) => card.kind === kind);
+            return kind === 'vocabulary' ? (
+              <Words key={kind} cards={shown} />
+            ) : (
+              <Cards key={kind} kind={kind} cards={shown} />
+            );
+          })}
           <NewCard />
         </>
       )}
@@ -98,9 +104,39 @@ function Level({ level }: { level: EnglishLevel }) {
     </section>
   );
 }
+/** Words come in groups, because there is a dozen of them for every direction. */
+function Words({ cards }: { cards: EnglishCard[] }) {
+  const { t, locale } = useLocale();
+  const catalog = useCatalog();
+  const topics = new Map<string, EnglishCard[]>();
+  for (const card of cards)
+    topics.set(card.topic ?? '', [...(topics.get(card.topic ?? '') ?? []), card]);
+  const name = (topic: string) =>
+    topic
+      ? (catalog.data?.directions.find((item) => item.key === topic)?.names[locale] ?? topic)
+      : t('For every direction');
+  return (
+    <section className="panel">
+      <h2>{t(cardKinds.vocabulary)}</h2>
+      {[...topics].map(([topic, words]) => (
+        <details key={topic} className="word-group">
+          <summary>
+            {name(topic)} · {words.length}
+          </summary>
+          <CardList cards={words} />
+        </details>
+      ))}
+      {topics.size < 2 && (
+        <p className="muted">
+          {t('Words of your direction appear after you choose what to study.')}{' '}
+          <Link href="/preparation/topics">{t('What to study')}</Link>
+        </p>
+      )}
+    </section>
+  );
+}
 function Cards({ kind, cards }: { kind: CardKind; cards: EnglishCard[] }) {
-  const { t, day } = useLocale();
-  const { error, run } = useAction();
+  const { t } = useLocale();
   if (!cards.length)
     return kind === 'experience' ? (
       <section className="panel">
@@ -111,10 +147,18 @@ function Cards({ kind, cards }: { kind: CardKind; cards: EnglishCard[] }) {
         </p>
       </section>
     ) : null;
-  const own = kind === 'own' || kind === 'mistake';
   return (
     <section className="panel">
       <h2>{t(cardKinds[kind])}</h2>
+      <CardList cards={cards} own={kind === 'own' || kind === 'mistake'} />
+    </section>
+  );
+}
+function CardList({ cards, own = false }: { cards: EnglishCard[]; own?: boolean }) {
+  const { t, day } = useLocale();
+  const { error, run } = useAction();
+  return (
+    <>
       <ErrorNotice error={error} />
       <ul className="topic-list">
         {cards.map((card) => (
@@ -149,7 +193,7 @@ function Cards({ kind, cards }: { kind: CardKind; cards: EnglishCard[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }
 function NewCard() {

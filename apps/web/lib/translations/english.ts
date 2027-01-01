@@ -99,4 +99,10 @@ export const english: Message[] = [
     'Тренируйтесь на своих карточках на странице «Английский».',
   ],
   ['Check of English', 'Проверка английского'],
+  ['For every direction', 'Для любого направления'],
+  [
+    'Words of your direction appear after you choose what to study.',
+    'Слова вашего направления появятся, когда вы выберете, что учить.',
+  ],
+  ['Translation: {text}', 'Перевод: {text}'],
 ];

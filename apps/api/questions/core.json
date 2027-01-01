@@ -207,6 +207,186 @@
       "sourceUrl": null
     },
     {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работает замыкание и когда оно удерживает лишнюю память?",
+        "Почему обработчик события может не дать собрать большой объект?"
+      ],
+      "keyPoints": [
+        "Функция хранит ссылку на область видимости, где она создана",
+        "Пока жива функция, живы и переменные, которые она использует",
+        "Забытые обработчики, таймеры и кэши удерживают большие объекты",
+        "Снимать обработчики, например через AbortSignal, и очищать таймеры",
+        "WeakMap и WeakRef хранят данные, не мешая сборке мусора"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does a closure work and when does it keep too much memory?",
+        "Why can an event handler stop a large object from being collected?"
+      ],
+      "keyPoints": [
+        "A function keeps a reference to the scope where it was created",
+        "While the function lives, the variables it uses live too",
+        "Forgotten handlers, timers and caches hold large objects",
+        "Remove handlers, for example with an AbortSignal, and clear timers",
+        "WeakMap and WeakRef hold data without blocking garbage collection"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем Promise.all, allSettled, race и any отличаются на практике?",
+        "Один запрос из десяти упал. Что станет с остальными при Promise.all?"
+      ],
+      "keyPoints": [
+        "all отклоняется при первой ошибке, остальные операции продолжают работать",
+        "allSettled ждёт всех и отдаёт результат каждого",
+        "race отдаёт первый завершившийся, даже с ошибкой: подходит для тайм-аута",
+        "any отдаёт первый успешный, ошибка только когда упали все",
+        "Отмену остальных нужно делать самому через AbortController"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do Promise.all, allSettled, race and any differ in practice?",
+        "One request of ten fails. What happens to the others in Promise.all?"
+      ],
+      "keyPoints": [
+        "all rejects on the first error, the other operations keep running",
+        "allSettled waits for everything and returns each result",
+        "race returns the first settled one, even an error: good for a timeout",
+        "any returns the first success and fails only when all fail",
+        "Cancelling the others is your job, with an AbortController"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как this определяется при вызове функции и где на этом ошибаются?",
+        "Почему метод теряет this, когда его передают как обработчик?"
+      ],
+      "keyPoints": [
+        "Значение зависит от способа вызова, а не от места объявления",
+        "Метод, переданный отдельно, вызывается без объекта",
+        "Стрелочная функция берёт this снаружи, и bind его не меняет",
+        "Исправления: стрелочное поле класса, bind или обёртка",
+        "В строгом режиме вместо глобального объекта будет undefined"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How is this decided when a function is called and where do people get it wrong?",
+        "Why does a method lose this when it is passed as a handler?"
+      ],
+      "keyPoints": [
+        "The value depends on how the function is called, not where it is declared",
+        "A method passed on its own is called without its object",
+        "An arrow function takes this from outside, and bind does not change it",
+        "Fixes: an arrow class field, bind or a wrapper",
+        "In strict mode it is undefined instead of the global object"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем async-итераторы и генераторы полезны в реальном коде?",
+        "Как прочитать миллион записей постранично, не загружая всё в память?"
+      ],
+      "keyPoints": [
+        "Генератор отдаёт значения по одному и помнит, где остановился",
+        "for await читает поток или страницы API как обычный цикл",
+        "Память занята одной страницей, а не всем набором",
+        "Выход из цикла вызывает return, там закрывают соединение",
+        "Обработка идёт по очереди: для скорости нужна ограниченная параллельность"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How are async iterators and generators useful in real code?",
+        "How do you read a million records page by page without loading them all?"
+      ],
+      "keyPoints": [
+        "A generator gives values one by one and remembers where it stopped",
+        "for await reads a stream or pages of an API like a normal loop",
+        "Memory holds one page, not the whole set",
+        "Leaving the loop calls return, that is where a connection is closed",
+        "Work goes one by one: speed needs limited concurrency"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как сравнивать и копировать сложные объекты без ошибок?",
+        "Чем structuredClone лучше JSON.parse(JSON.stringify(x))?"
+      ],
+      "keyPoints": [
+        "Spread и Object.assign копируют только первый уровень",
+        "structuredClone сохраняет даты, Map, Set и циклические ссылки, но не функции",
+        "JSON теряет undefined, даты становятся строками, BigInt даёт ошибку",
+        "Неизменяемое обновление копирует только путь к изменению",
+        "Сравнение по ссылке работает быстро, если данные не меняют на месте"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "javascript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you compare and copy complex objects without mistakes?",
+        "Why is structuredClone better than JSON.parse(JSON.stringify(x))?"
+      ],
+      "keyPoints": [
+        "Spread and Object.assign copy the first level only",
+        "structuredClone keeps dates, Map, Set and cycles, but not functions",
+        "JSON drops undefined, turns dates into strings and fails on BigInt",
+        "An immutable update copies only the path to the change",
+        "Comparing references is fast when data is never changed in place"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "typescript",
       "level": "senior",
       "language": "ru",
@@ -405,6 +585,186 @@
         "A branded type adds a mark that does not exist at runtime",
         "Extra fields are checked only on an object literal",
         "satisfies checks the shape and keeps the exact type"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое generic-ограничения и как не превратить типы в головоломку?",
+        "Как описать функцию, которая принимает ключ объекта и возвращает значение нужного типа?"
+      ],
+      "keyPoints": [
+        "K extends keyof T связывает ключ и результат T[K]",
+        "Параметр типа нужен, когда он связывает хотя бы два места",
+        "Один лишний generic хуже, чем конкретный тип или unknown",
+        "Сложный тип выносят, называют и проверяют тестами типов",
+        "Простая перегрузка часто понятнее условного типа"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What are generic constraints and how do you keep types from becoming a puzzle?",
+        "How do you type a function that takes a key of an object and returns its value?"
+      ],
+      "keyPoints": [
+        "K extends keyof T connects the key and the result T[K]",
+        "A type parameter is needed when it links at least two places",
+        "One extra generic is worse than a concrete type or unknown",
+        "Extract a complex type, name it and check it with type tests",
+        "A plain overload is often clearer than a conditional type"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем satisfies отличается от аннотации типа и от as?",
+        "Как проверить объект настроек и не потерять точные типы его полей?"
+      ],
+      "keyPoints": [
+        "Аннотация расширяет тип до объявленного, точные литералы теряются",
+        "satisfies проверяет соответствие и сохраняет выведенный тип",
+        "as отключает проверку и прячет ошибки",
+        "as const делает значения литералами только для чтения",
+        "Для настроек удобно as const satisfies Config"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does satisfies differ from a type annotation and from as?",
+        "How do you check a settings object and keep the exact types of its fields?"
+      ],
+      "keyPoints": [
+        "An annotation widens the type to the declared one, exact literals are lost",
+        "satisfies checks the value and keeps the inferred type",
+        "as switches the check off and hides mistakes",
+        "as const makes the values read-only literals",
+        "For settings use as const satisfies Config"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как сделать два разных id несовместимыми, если оба string?",
+        "Как запретить передать userId туда, где ждут orderId?"
+      ],
+      "keyPoints": [
+        "Структурная типизация считает любые две строки одинаковыми",
+        "Branded type: string & { readonly brand: 'UserId' }",
+        "Создавать значение только в одной функции, которая его проверяет",
+        "Метка существует только в типах и не стоит ничего при выполнении",
+        "Полезно для id, денег в разных валютах и проверенных строк"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you make two ids incompatible when both are strings?",
+        "How do you stop a userId from going where an orderId is expected?"
+      ],
+      "keyPoints": [
+        "Structural typing treats any two strings as the same",
+        "A branded type: string & { readonly brand: 'UserId' }",
+        "Create the value in one function only, the one that validates it",
+        "The brand lives only in types and costs nothing at run time",
+        "Useful for ids, money in different currencies and checked strings"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Какие настройки strict ты включаешь и какие ошибки они ловят?",
+        "Зачем нужен noUncheckedIndexedAccess?"
+      ],
+      "keyPoints": [
+        "strictNullChecks заставляет обработать null и undefined",
+        "noImplicitAny не даёт типам тихо исчезнуть",
+        "noUncheckedIndexedAccess добавляет undefined к элементу массива или словаря",
+        "exactOptionalPropertyTypes отличает отсутствие поля от undefined",
+        "В старом проекте включают по одной и исправляют по частям"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Which strict options do you turn on and which mistakes do they catch?",
+        "What is noUncheckedIndexedAccess for?"
+      ],
+      "keyPoints": [
+        "strictNullChecks makes you handle null and undefined",
+        "noImplicitAny stops types from disappearing silently",
+        "noUncheckedIndexedAccess adds undefined to an item of an array or a map",
+        "exactOptionalPropertyTypes separates a missing field from undefined",
+        "In an old project turn them on one by one and fix in parts"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Проверка типов стала занимать минуты. Что делать?",
+        "Как ускорить tsc в большом репозитории?"
+      ],
+      "keyPoints": [
+        "Измерить: extendedDiagnostics и generateTrace покажут дорогие типы",
+        "skipLibCheck и точный include убирают лишние файлы",
+        "Project references и incremental проверяют только изменённое",
+        "Упростить огромные union и глубокие условные типы",
+        "Сборку отдать esbuild или swc, а tsc оставить проверку"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "typescript",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Type checking started to take minutes. What do you do?",
+        "How do you speed up tsc in a large repository?"
+      ],
+      "keyPoints": [
+        "Measure: extendedDiagnostics and generateTrace show expensive types",
+        "skipLibCheck and a precise include drop files you do not need",
+        "Project references and incremental check only what changed",
+        "Simplify huge unions and deep conditional types",
+        "Give the build to esbuild or swc and leave checking to tsc"
       ],
       "sourceUrl": null
     },
@@ -679,6 +1039,222 @@
       "sourceUrl": null
     },
     {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как устроены Suspense и границы ошибок и где их ставить?",
+        "Одна упавшая карточка роняет всю страницу. Как исправить?"
+      ],
+      "keyPoints": [
+        "Граница ошибок ловит ошибку отрисовки ниже себя и показывает запасной вид",
+        "Она не ловит ошибки обработчиков событий и асинхронного кода",
+        "Suspense показывает запасной вид, пока часть дерева ждёт данные или код",
+        "Границы ставят вокруг независимых частей, а не одну на всё приложение",
+        "Нужна кнопка повтора и отправка ошибки в журнал"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do Suspense and error boundaries work and where do you put them?",
+        "One broken card takes down the whole page. How do you fix it?"
+      ],
+      "keyPoints": [
+        "An error boundary catches render errors below it and shows a fallback",
+        "It does not catch errors in event handlers and async code",
+        "Suspense shows a fallback while a part of the tree waits for data or code",
+        "Put boundaries around independent parts, not one for the whole app",
+        "Offer a retry button and report the error"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работает мемоизация в React и когда она вредит?",
+        "Почему memo не помогает, если передать объект, созданный при отрисовке?"
+      ],
+      "keyPoints": [
+        "memo сравнивает свойства по ссылке, новый объект ломает сравнение",
+        "useMemo и useCallback сохраняют ссылку, но стоят памяти и кода",
+        "Сначала измерить в Profiler, потом мемоизировать",
+        "Часто достаточно опустить состояние ниже или передать children",
+        "React Compiler делает это сам, если компоненты чистые"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does memoization work in React and when does it hurt?",
+        "Why does memo not help when you pass an object created during render?"
+      ],
+      "keyPoints": [
+        "memo compares props by reference, a new object breaks the comparison",
+        "useMemo and useCallback keep the reference but cost memory and code",
+        "Measure in the Profiler first, then memoize",
+        "Often it is enough to move state down or pass children",
+        "The React Compiler does it for you when components are pure"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как сделать большую форму быстрой и надёжной?",
+        "Форма на сто полей тормозит при вводе. Что изменишь?"
+      ],
+      "keyPoints": [
+        "Неуправляемые поля или подписка на одно поле вместо общего состояния",
+        "Одна схема проверки для клиента и сервера",
+        "Ошибки сервера показывать у своего поля",
+        "Черновик сохранять, уход со страницы с правками подтверждать",
+        "Блокировать повторную отправку и делать запрос идемпотентным"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you make a large form fast and reliable?",
+        "A form with a hundred fields lags while typing. What do you change?"
+      ],
+      "keyPoints": [
+        "Uncontrolled fields or a subscription to one field instead of shared state",
+        "One validation schema for the client and the server",
+        "Show server errors next to their field",
+        "Save a draft and confirm leaving the page with changes",
+        "Block a repeated submit and make the request idempotent"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как устроить работу с данными сервера: кэш, повтор, оптимистичное обновление?",
+        "Зачем нужна библиотека вроде TanStack Query, если есть fetch?"
+      ],
+      "keyPoints": [
+        "Данные сервера — это кэш с ключом и сроком, а не состояние приложения",
+        "Один ключ объединяет одинаковые запросы",
+        "После изменения сбрасывать связанные ключи",
+        "Оптимистичное обновление: показать сразу, при ошибке вернуть снимок",
+        "Повторять только безопасные запросы"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you work with server data: cache, retry, optimistic updates?",
+        "Why use a library such as TanStack Query when there is fetch?"
+      ],
+      "keyPoints": [
+        "Server data is a cache with a key and an age, not application state",
+        "One key merges identical requests",
+        "After a change invalidate the related keys",
+        "Optimistic update: show at once, restore a snapshot on error",
+        "Retry only safe requests"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как сделать интерфейс доступным и проверять это постоянно?",
+        "Чем опасен div с onClick вместо кнопки?"
+      ],
+      "keyPoints": [
+        "Кнопка даёт фокус, клавиатуру и роль, div не даёт ничего",
+        "Сначала правильный HTML, ARIA только когда элемента нет",
+        "Видимый фокус, порядок перехода, возврат фокуса после окна",
+        "Автопроверка axe ловит часть ошибок, остальное клавиатурой и экранным диктором",
+        "Контраст и текст, который не зависит только от цвета"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you make an interface accessible and keep checking it?",
+        "What is wrong with a div with onClick instead of a button?"
+      ],
+      "keyPoints": [
+        "A button gives focus, keyboard and a role, a div gives nothing",
+        "Correct HTML first, ARIA only when there is no element",
+        "Visible focus, tab order, focus returned after a dialog",
+        "axe catches a part of the mistakes, the rest needs a keyboard and a screen reader",
+        "Contrast and meaning that does not depend on colour alone"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как разбить большой фронтенд между командами?",
+        "Когда микрофронтенды оправданы?"
+      ],
+      "keyPoints": [
+        "Сначала модули с границами и владельцами в одном репозитории",
+        "Микрофронтенды нужны, когда команды выкатывают независимо",
+        "Цена: размер загрузки, разные версии библиотек, общая навигация",
+        "Общие вещи: дизайн-система, вход, договор о событиях",
+        "Запрет на импорт чужих внутренних файлов проверяет линтер"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "react",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you split a large frontend between teams?",
+        "When are micro frontends justified?"
+      ],
+      "keyPoints": [
+        "Start with modules that have borders and owners in one repository",
+        "Micro frontends are for teams that release independently",
+        "The price: download size, different library versions, shared navigation",
+        "Shared parts: design system, sign-in, agreed events",
+        "A linter forbids importing internal files of others"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "nodejs",
       "level": "senior",
       "language": "ru",
@@ -947,6 +1523,186 @@
         "Retries with a pause, a limit of attempts, a list of failures",
         "A job is idempotent, because it can run twice",
         "A separate process, so that requests are not disturbed"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как найти, что тормозит сервис на Node.js под нагрузкой?",
+        "p99 вырос, а процессор загружен на 30%. Где искать?"
+      ],
+      "keyPoints": [
+        "Сначала измерить задержку цикла событий и время внешних вызовов",
+        "Процессор свободен: ждём базу, сеть или соединение из пула",
+        "Профиль процессора и flame graph показывают синхронный код",
+        "Трассировка показывает, какой шаг запроса долгий",
+        "Повторять нагрузку одинаково до и после правки"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you find what slows a Node.js service under load?",
+        "p99 went up while the CPU is at 30%. Where do you look?"
+      ],
+      "keyPoints": [
+        "Measure event loop delay and the time of external calls first",
+        "A free CPU means waiting for the database, network or a pool",
+        "A CPU profile and a flame graph show synchronous code",
+        "Tracing shows which step of a request is long",
+        "Repeat the same load before and after the fix"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как передавать контекст запроса через весь код, не добавляя аргумент везде?",
+        "Как записать requestId в каждую строку журнала?"
+      ],
+      "keyPoints": [
+        "AsyncLocalStorage хранит данные для цепочки асинхронных вызовов",
+        "Заполнять в одном месте, в начале запроса",
+        "Годится для журнала, трассировки и текущего пользователя",
+        "Не прятать туда то, от чего зависит логика: это скрытые аргументы",
+        "Контекст теряется в очередях: передавать id в сообщении"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you pass the context of a request through the code without an extra argument everywhere?",
+        "How do you put a requestId into every log line?"
+      ],
+      "keyPoints": [
+        "AsyncLocalStorage keeps data for a chain of async calls",
+        "Fill it in one place, at the start of a request",
+        "Good for logs, tracing and the current user",
+        "Do not hide there what the logic depends on: those are hidden arguments",
+        "The context is lost in queues: send the id in the message"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как безопасно принимать и отдавать большие файлы в Node.js?",
+        "Почему нельзя прочитать загруженный файл целиком в память?"
+      ],
+      "keyPoints": [
+        "Потоки с pipeline, а не чтение в Buffer",
+        "Ограничить размер, время и число одновременных загрузок",
+        "Проверять тип по содержимому, имя файла не использовать как путь",
+        "Лучше отдать загрузку в хранилище по подписанной ссылке",
+        "При обрыве удалить недописанный файл"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you receive and send large files safely in Node.js?",
+        "Why not read an uploaded file into memory?"
+      ],
+      "keyPoints": [
+        "Streams with pipeline, not a Buffer",
+        "Limit the size, the time and the number of parallel uploads",
+        "Check the type by content and never use the file name as a path",
+        "Better: upload straight to storage with a signed link",
+        "Delete the unfinished file when the connection breaks"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как тестировать сервис на Node.js: что проверять с настоящей базой, а что без неё?",
+        "Почему моки базы дают ложную уверенность?"
+      ],
+      "keyPoints": [
+        "Правила без ввода-вывода проверять быстрыми модульными тестами",
+        "Запросы, транзакции и миграции проверять на настоящей базе в контейнере",
+        "Мок повторяет мнение автора о базе, а не её поведение",
+        "Внешние API подменять на границе по договору",
+        "Каждый тест готовит свои данные и не зависит от порядка"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you test a Node.js service: what needs a real database and what does not?",
+        "Why do mocks of a database give false confidence?"
+      ],
+      "keyPoints": [
+        "Test rules without input and output with fast unit tests",
+        "Test queries, transactions and migrations on a real database in a container",
+        "A mock repeats the author's opinion of the database, not its behaviour",
+        "Replace external APIs at the border, by a contract",
+        "Every test prepares its own data and does not depend on order"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как обновлять зависимости и не занести опасный пакет?",
+        "Что такое атака на цепочку поставок в npm?"
+      ],
+      "keyPoints": [
+        "Файл блокировки и установка строго по нему в CI",
+        "Ждать несколько дней перед свежей версией",
+        "Запретить установочные скрипты, кроме проверенных",
+        "Автообновления небольшими частями с тестами",
+        "Меньше зависимостей: мелкую функцию проще написать"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "nodejs",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you update dependencies without bringing in a dangerous package?",
+        "What is a supply chain attack in npm?"
+      ],
+      "keyPoints": [
+        "A lock file and an install that follows it exactly in CI",
+        "Wait a few days before a fresh version",
+        "Forbid install scripts except the checked ones",
+        "Automatic updates in small parts with tests",
+        "Fewer dependencies: a small function is easier to write"
       ],
       "sourceUrl": null
     },
@@ -1303,6 +2059,249 @@
       "sourceUrl": null
     },
     {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как читать план запроса в PostgreSQL?",
+        "EXPLAIN ANALYZE показал Seq Scan. Это всегда плохо?"
+      ],
+      "keyPoints": [
+        "Смотреть на настоящее время и число строк, а не на оценку стоимости",
+        "Большая разница между ожидаемыми и настоящими строками: устарела статистика",
+        "Seq Scan нормален для маленькой таблицы или большой доли строк",
+        "BUFFERS показывает чтение с диска",
+        "Nested Loop по многим строкам часто причина медленного запроса"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you read a query plan in PostgreSQL?",
+        "EXPLAIN ANALYZE shows a Seq Scan. Is it always bad?"
+      ],
+      "keyPoints": [
+        "Look at the actual time and rows, not at the estimated cost",
+        "A big gap between expected and actual rows means old statistics",
+        "A Seq Scan is fine for a small table or a large share of rows",
+        "BUFFERS shows reads from disk",
+        "A Nested Loop over many rows is often why a query is slow"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как проектировать составной индекс?",
+        "В каком порядке ставить столбцы в индексе для фильтра и сортировки?"
+      ],
+      "keyPoints": [
+        "Сначала столбцы с равенством, потом диапазон или сортировка",
+        "Индекс (a, b) работает для a и для a с b, но не для одного b",
+        "Покрывающий индекс отдаёт данные без чтения таблицы",
+        "Частичный индекс меньше, если нужны только некоторые строки",
+        "Каждый индекс замедляет запись: неиспользуемые удалять"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you design a composite index?",
+        "In which order do you put columns for a filter and a sort?"
+      ],
+      "keyPoints": [
+        "Columns with equality first, then a range or the sort",
+        "An index on (a, b) works for a and for a with b, but not for b alone",
+        "A covering index returns data without reading the table",
+        "A partial index is smaller when you need only some rows",
+        "Every index slows writes down: drop the unused ones"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Откуда берутся взаимные блокировки и как их избежать?",
+        "В журнале базы появилось deadlock detected. Что делать?"
+      ],
+      "keyPoints": [
+        "Две транзакции взяли строки в разном порядке и ждут друг друга",
+        "База отменяет одну из них: приложение должно повторить",
+        "Брать строки всегда в одном порядке, например по id",
+        "Делать транзакции короткими, без сетевых вызовов внутри",
+        "Найти оба запроса по журналу базы"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Where do deadlocks come from and how do you avoid them?",
+        "The database log says deadlock detected. What do you do?"
+      ],
+      "keyPoints": [
+        "Two transactions took rows in a different order and wait for each other",
+        "The database cancels one of them: the application must retry",
+        "Always take rows in the same order, for example by id",
+        "Keep transactions short, with no network calls inside",
+        "Find both queries in the database log"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как хранить деньги и время в базе?", "Почему float не годится для суммы?"],
+      "keyPoints": [
+        "Деньги: numeric или целое число в копейках, рядом валюта",
+        "float не хранит 0,1 точно, ошибки копятся",
+        "Время события: timestamptz, хранится в UTC",
+        "Будущая встреча: местное время и часовой пояс, правила поясов меняются",
+        "Округление делать в одном месте по одному правилу"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you store money and time in a database?",
+        "Why is float wrong for an amount?"
+      ],
+      "keyPoints": [
+        "Money: numeric or an integer in cents, with a currency next to it",
+        "float cannot hold 0.1 exactly and the errors add up",
+        "Time of an event: timestamptz, kept in UTC",
+        "A future meeting: local time and time zone, because zone rules change",
+        "Round in one place by one rule"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как делать и проверять резервные копии?", "Чем RPO отличается от RTO?"],
+      "keyPoints": [
+        "RPO: сколько данных можно потерять, RTO: сколько времени можно стоять",
+        "Полная копия плюс журнал WAL дают возврат на любой момент",
+        "Копия в другом месте и под другим доступом",
+        "Непроверенная копия не копия: восстанавливать по расписанию",
+        "Реплика не заменяет копию: удаление повторится и на ней"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": ["How do you make and check backups?", "How does RPO differ from RTO?"],
+      "keyPoints": [
+        "RPO: how much data you may lose, RTO: how long you may be down",
+        "A full backup plus the WAL gives a return to any moment",
+        "A copy in another place with other access",
+        "An untested backup is not a backup: restore on a schedule",
+        "A replica is no backup: a deletion is repeated there too"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое проблема N+1 и как её находить?",
+        "Страница со списком делает двести запросов к базе. Почему?"
+      ],
+      "keyPoints": [
+        "Один запрос за списком и ещё по одному на каждую строку",
+        "Часто прячется в ORM и в резолверах GraphQL",
+        "Решения: JOIN, загрузка по списку id, DataLoader",
+        "Считать запросы на один вызов API и проверять это тестом",
+        "Один огромный JOIN тоже плох: размножает строки"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is the N+1 problem and how do you find it?",
+        "A list page makes two hundred queries. Why?"
+      ],
+      "keyPoints": [
+        "One query for the list and one more for every row",
+        "It often hides in an ORM and in GraphQL resolvers",
+        "Fixes: a JOIN, loading by a list of ids, DataLoader",
+        "Count queries per API call and check it in a test",
+        "One huge JOIN is bad too: it multiplies rows"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как хранить и искать по тексту: LIKE, полнотекстовый поиск или отдельный движок?",
+        "Когда PostgreSQL хватает для поиска, а когда нужен Elasticsearch?"
+      ],
+      "keyPoints": [
+        "LIKE с процентом в начале не использует обычный индекс, поможет pg_trgm",
+        "Полнотекстовый поиск знает формы слов и ранг",
+        "Отдельный движок: опечатки, подсказки, фасеты, большие объёмы",
+        "Он добавляет копию данных, которую надо синхронизировать",
+        "Начинать с PostgreSQL и менять, когда измерения покажут предел"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "databases",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you store and search text: LIKE, full-text search or a separate engine?",
+        "When is PostgreSQL enough for search and when do you need Elasticsearch?"
+      ],
+      "keyPoints": [
+        "LIKE with a leading percent does not use a normal index, pg_trgm helps",
+        "Full-text search knows word forms and rank",
+        "A separate engine: typos, suggestions, facets, large volumes",
+        "It adds a copy of data that must be kept in sync",
+        "Start with PostgreSQL and change when measurements show the limit"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "apis-networks",
       "level": "senior",
       "language": "ru",
@@ -1497,6 +2496,186 @@
         "ETag and a 304 answer save traffic",
         "Personal data: private or no-store, so that a CDN does not keep it",
         "Keep old files for a while after a release"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что происходит от ввода адреса до первого пикселя?",
+        "Где теряется время при первой загрузке страницы?"
+      ],
+      "keyPoints": [
+        "DNS, TCP, TLS, запрос, ответ, разбор HTML, загрузка стилей и кода",
+        "HTTP/3 работает поверх QUIC: одно рукопожатие вместо двух, потеря пакета не держит остальные",
+        "Стили блокируют отрисовку, обычный скрипт блокирует разбор",
+        "CDN сокращает путь, сжатие сокращает размер",
+        "Измерять TTFB, LCP и смотреть водопад запросов"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What happens from typing an address to the first pixel?",
+        "Where is time lost on the first load of a page?"
+      ],
+      "keyPoints": [
+        "DNS, TCP, TLS, request, response, parsing HTML, loading styles and code",
+        "HTTP/3 runs over QUIC: one handshake instead of two, a lost packet does not hold the others",
+        "Styles block painting, a plain script blocks parsing",
+        "A CDN shortens the way, compression shrinks the size",
+        "Measure TTFB and LCP and look at the request waterfall"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работает CORS и от чего он не защищает?",
+        "Почему запрос проходит в Postman, но не в браузере?"
+      ],
+      "keyPoints": [
+        "Правило браузера: чужой сайт не читает ответ без разрешения сервера",
+        "Сложный запрос сначала отправляет OPTIONS",
+        "С куками нельзя отвечать звёздочкой, нужен точный адрес",
+        "CORS не защищает сервер: запрос можно отправить не из браузера",
+        "Не отражать любой Origin: это отключает защиту"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does CORS work and what does it not protect from?",
+        "Why does a request work in Postman but not in the browser?"
+      ],
+      "keyPoints": [
+        "A browser rule: another site cannot read a response without permission",
+        "A non-simple request sends OPTIONS first",
+        "With cookies a star is not allowed, the exact origin is needed",
+        "CORS does not protect the server: requests come not only from browsers",
+        "Do not reflect any Origin: that switches the protection off"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как проектировать ошибки API, чтобы ими было удобно пользоваться?",
+        "Чем 400, 401, 403, 404, 409 и 422 отличаются для клиента?"
+      ],
+      "keyPoints": [
+        "Код HTTP для класса ошибки, свой постоянный код для причины",
+        "Текст для человека отдельно от кода для программы",
+        "Список полей с ошибками одним ответом",
+        "Номер запроса для поиска в журнале",
+        "Не показывать внутренние детали и чужие данные"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you design API errors that are easy to use?",
+        "How do 400, 401, 403, 404, 409 and 422 differ for a client?"
+      ],
+      "keyPoints": [
+        "An HTTP code for the class and your own stable code for the reason",
+        "Text for people apart from the code for programs",
+        "All wrong fields in one response",
+        "A request number to find it in the log",
+        "No internal details and no data of others"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как принимать вебхуки надёжно?",
+        "Платёжная система прислала событие дважды и в неверном порядке. Как обработать?"
+      ],
+      "keyPoints": [
+        "Проверить подпись и время, потом быстро ответить 200",
+        "Сохранить событие и обработать его в фоне",
+        "Повтор узнавать по id события",
+        "Порядок не гарантирован: сверять версию или перечитать объект через API",
+        "Сверка по расписанию находит пропущенные события"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you receive webhooks reliably?",
+        "A payment provider sent an event twice and out of order. How do you process it?"
+      ],
+      "keyPoints": [
+        "Check the signature and the time, then answer 200 quickly",
+        "Save the event and process it in the background",
+        "Recognise a repeat by the event id",
+        "Order is not guaranteed: compare versions or read the object again",
+        "A scheduled check finds missed events"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как задать тайм-ауты и повторы между сервисами?",
+        "Почему повторы могут добить и без того больной сервис?"
+      ],
+      "keyPoints": [
+        "Тайм-аут есть у каждого вызова и меньше, чем у того, кто вызвал",
+        "Повторять только идемпотентное и только временные ошибки",
+        "Пауза растёт и случайно меняется, чтобы клиенты не били вместе",
+        "Бюджет повторов: не больше доли от обычных запросов",
+        "Повторы на одном уровне, иначе они перемножаются"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "apis-networks",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you set timeouts and retries between services?",
+        "Why can retries finish off a service that is already ill?"
+      ],
+      "keyPoints": [
+        "Every call has a timeout, shorter than that of its caller",
+        "Retry only idempotent calls and only temporary errors",
+        "The pause grows and has a random part, so that clients do not hit together",
+        "A retry budget: no more than a share of normal requests",
+        "Retry on one level, otherwise retries multiply"
       ],
       "sourceUrl": null
     },
@@ -2329,6 +3508,294 @@
       "sourceUrl": null
     },
     {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй поиск с подсказками при вводе.",
+        "Как отдавать автодополнение за 50 мс?"
+      ],
+      "keyPoints": [
+        "Подсказки готовятся заранее: для каждого начала слова лучшие варианты",
+        "Хранить в памяти: trie или словарь по началу, делить по буквам",
+        "Запросы клиента с паузой и отменой старых",
+        "Популярность обновлять пачками, свежие события отдельным потоком",
+        "Кэш в CDN для коротких начал, фильтр запрещённых слов"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design search suggestions while typing.",
+        "How do you return autocomplete in 50 ms?"
+      ],
+      "keyPoints": [
+        "Suggestions are prepared ahead: the best options for every prefix",
+        "Keep them in memory: a trie or a prefix map, split by letters",
+        "The client waits for a pause and cancels old requests",
+        "Update popularity in batches, fresh events through a separate stream",
+        "A CDN cache for short prefixes and a filter of banned words"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй счётчик просмотров и лайков для миллиона событий в минуту.",
+        "Почему нельзя делать UPDATE на каждый просмотр?"
+      ],
+      "keyPoints": [
+        "Одна строка счётчика становится точкой блокировки",
+        "События в поток, сумма по окнам, запись пачками",
+        "Просмотры можно считать приблизительно, лайки точно",
+        "Лайк: уникальная пара пользователь и объект",
+        "Отдельно решить защиту от накрутки"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design a view and like counter for a million events a minute.",
+        "Why not run an UPDATE for every view?"
+      ],
+      "keyPoints": [
+        "One counter row becomes a lock for everybody",
+        "Events go to a stream, sums by windows, writes in batches",
+        "Views may be approximate, likes must be exact",
+        "A like is a unique pair of user and object",
+        "Protection from fake views is a separate decision"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй планировщик отложенных задач.",
+        "Как выполнить миллион напоминаний в точное время и не дважды?"
+      ],
+      "keyPoints": [
+        "Таблица задач с индексом по времени, несколько исполнителей",
+        "Взять задачу: FOR UPDATE SKIP LOCKED или аренда со сроком",
+        "Выполнение не меньше одного раза, поэтому задача идемпотентна",
+        "Пик на ровное время размазывать случайной добавкой",
+        "Отдельная очередь для ошибок и повтор с паузой"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design a scheduler of delayed jobs.",
+        "How do you run a million reminders on time and not twice?"
+      ],
+      "keyPoints": [
+        "A job table with an index on time and several workers",
+        "Take a job with FOR UPDATE SKIP LOCKED or a lease with a deadline",
+        "Delivery is at least once, so the job is idempotent",
+        "Spread the peak of round hours with a random shift",
+        "A separate queue for failures and retries with a pause"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Спроектируй ленту событий и аналитику по действиям пользователей.",
+        "Как хранить миллиарды событий и быстро строить отчёты?"
+      ],
+      "keyPoints": [
+        "Клиент отправляет пачками, сервер кладёт в поток",
+        "Сырые события хранить дёшево в объектном хранилище",
+        "Отчёты из столбцовой базы с партициями по дате",
+        "Схема событий с версией, лишние личные данные не собирать",
+        "Опоздавшие и повторные события: id и окно пересчёта"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Design an event pipeline and analytics of user actions.",
+        "How do you store billions of events and build reports fast?"
+      ],
+      "keyPoints": [
+        "The client sends batches, the server puts them into a stream",
+        "Raw events are kept cheaply in object storage",
+        "Reports come from a columnar database partitioned by date",
+        "Events have a schema with a version, no extra personal data",
+        "Late and repeated events: an id and a window to recount"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как обеспечить доступность 99,99% и сколько это стоит?",
+        "Что значит 99,99% в минутах и чем за это платят?"
+      ],
+      "keyPoints": [
+        "Это около 52 минут простоя в год",
+        "Всё, что стоит последовательно, перемножает вероятности отказа",
+        "Несколько зон, автоматическое переключение, отсутствие единой точки отказа",
+        "Большая часть сбоев приходит с изменениями: постепенная выкладка и откат",
+        "Сначала договориться, нужна ли бизнесу такая цифра"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you reach 99.99% availability and what does it cost?",
+        "What does 99.99% mean in minutes and how do you pay for it?"
+      ],
+      "keyPoints": [
+        "It is about 52 minutes of downtime a year",
+        "Everything in a chain multiplies the chance of failure",
+        "Several zones, automatic failover, no single point of failure",
+        "Most failures come from changes: gradual rollout and rollback",
+        "First agree whether the business needs such a number"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как переехать с одной базы или облака на другое без остановки?",
+        "Какие шаги у миграции данных под нагрузкой?"
+      ],
+      "keyPoints": [
+        "Писать в обе системы или передавать изменения через CDC",
+        "Перенести историю пачками, с возможностью продолжить",
+        "Сравнить данные выборкой и счётчиками",
+        "Переключить чтение по частям, потом запись",
+        "До конца держать путь назад и только потом удалить старое"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you move to another database or cloud without stopping?",
+        "What are the steps of a data migration under load?"
+      ],
+      "keyPoints": [
+        "Write to both systems or stream changes with CDC",
+        "Copy history in batches that can be continued",
+        "Compare data with samples and counters",
+        "Switch reads in parts, then writes",
+        "Keep the way back until the end and only then delete the old one"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как спроектировать права доступа в сложном продукте?",
+        "RBAC, ABAC или права по связям: что выбрать?"
+      ],
+      "keyPoints": [
+        "Роли просты, но их число растёт с исключениями",
+        "Атрибуты гибки, но правила трудно объяснить и проверить",
+        "Права по связям подходят для папок, команд и общих документов",
+        "Проверка в одном месте на сервере, по умолчанию запрещено",
+        "Журнал: кто, что и когда разрешил"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you design permissions in a complex product?",
+        "RBAC, ABAC or relationship-based access: which one?"
+      ],
+      "keyPoints": [
+        "Roles are simple, but their number grows with exceptions",
+        "Attributes are flexible, but rules are hard to explain and check",
+        "Relations suit folders, teams and shared documents",
+        "One check on the server, denied by default",
+        "A log: who allowed what and when"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как встроить ИИ-модель в продукт надёжно?",
+        "Что меняется в архитектуре, когда ответ даёт языковая модель?"
+      ],
+      "keyPoints": [
+        "Ответ не гарантирован: проверять схему и факты кодом",
+        "Долгий и дорогой вызов: очередь, поток ответа, кэш, лимиты",
+        "Текст извне может содержать команды: не давать модели лишних прав",
+        "Набор проверочных примеров перед сменой модели или запроса",
+        "Запасной путь без ИИ и возможность сменить поставщика"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "system-design",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you build an AI model into a product reliably?",
+        "What changes in the architecture when a language model gives the answer?"
+      ],
+      "keyPoints": [
+        "The answer is not guaranteed: check the schema and facts in code",
+        "A long and expensive call: a queue, streaming, a cache, limits",
+        "Outside text may contain commands: give the model no extra rights",
+        "A set of test examples before changing a model or a prompt",
+        "A way to work without AI and to change the provider"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "application-security",
       "level": "senior",
       "language": "ru",
@@ -2497,6 +3964,186 @@
       "sourceUrl": null
     },
     {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое SSRF и как от неё защититься?",
+        "Сервис скачивает картинку по ссылке пользователя. Чем это опасно?"
+      ],
+      "keyPoints": [
+        "Сервер делает запрос к адресу, который выбрал атакующий",
+        "Через него видны внутренние сервисы и метаданные облака",
+        "Разрешать список доменов и только http и https",
+        "Проверять адрес после разрешения DNS и при каждом перенаправлении",
+        "Отдельная сеть без доступа внутрь, ограничение размера и времени"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is SSRF and how do you protect from it?",
+        "A service downloads a picture by a user's link. What is the danger?"
+      ],
+      "keyPoints": [
+        "The server calls an address chosen by an attacker",
+        "It can reach internal services and cloud metadata",
+        "Allow a list of domains and only http and https",
+        "Check the address after DNS resolution and on every redirect",
+        "A separate network without internal access, limits of size and time"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работает OAuth 2.0 с PKCE и зачем он нужен?",
+        "Чем вход через Google отличается от выдачи доступа?"
+      ],
+      "keyPoints": [
+        "OAuth даёт доступ к данным, OpenID Connect говорит, кто пользователь",
+        "Код меняется на токен, PKCE связывает код с тем, кто начал вход",
+        "state защищает от чужого ответа, redirect_uri сверяется точно",
+        "Токен доступа короткий, токен обновления меняется при каждом использовании",
+        "Запрашивать минимум прав"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does OAuth 2.0 with PKCE work and why is it needed?",
+        "How does signing in with Google differ from granting access?"
+      ],
+      "keyPoints": [
+        "OAuth gives access to data, OpenID Connect says who the user is",
+        "A code is exchanged for a token, PKCE ties the code to the one who started",
+        "state protects from a foreign response, redirect_uri is compared exactly",
+        "The access token is short, the refresh token changes on every use",
+        "Ask for the fewest rights"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как провести моделирование угроз для новой функции?",
+        "С чего начать проверку безопасности до написания кода?"
+      ],
+      "keyPoints": [
+        "Нарисовать потоки данных и границы доверия",
+        "На каждой границе спросить: подмена, изменение, утечка, отказ, повышение прав",
+        "Оценить ущерб и вероятность, выбрать главное",
+        "Меры записать задачами и проверить тестами",
+        "Повторять, когда меняются данные или участники"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you do threat modelling for a new feature?",
+        "Where do you start a security check before the code is written?"
+      ],
+      "keyPoints": [
+        "Draw data flows and trust boundaries",
+        "At every boundary ask about spoofing, tampering, leaks, denial and raised rights",
+        "Estimate harm and chance, choose what matters",
+        "Turn measures into tasks and check them with tests",
+        "Repeat when data or participants change"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что делать, если секрет попал в репозиторий?",
+        "Ключ API нашли в старом коммите. Твои шаги?"
+      ],
+      "keyPoints": [
+        "Сначала отозвать и заменить ключ, потом чистить историю",
+        "Считать его украденным: боты находят ключи за минуты",
+        "Посмотреть журнал использования и оценить ущерб",
+        "Проверка на секреты до коммита и в CI",
+        "Короткоживущие ключи и хранилище секретов вместо файлов"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What do you do when a secret gets into a repository?",
+        "An API key was found in an old commit. Your steps?"
+      ],
+      "keyPoints": [
+        "Revoke and replace the key first, clean the history later",
+        "Treat it as stolen: bots find keys in minutes",
+        "Look at the usage log and estimate the harm",
+        "A secret check before a commit and in CI",
+        "Short-lived keys and a secret store instead of files"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Зачем нужна Content Security Policy и как её внедрить?",
+        "Чем nonce лучше, чем unsafe-inline?"
+      ],
+      "keyPoints": [
+        "Браузер выполняет только разрешённые скрипты: XSS становится слабее",
+        "nonce разрешает свой встроенный скрипт, unsafe-inline разрешает любой",
+        "Начать с Report-Only и собрать нарушения",
+        "frame-ancestors защищает от встраивания, base-uri и object-src закрыть",
+        "Это второй слой: экранирование всё равно нужно"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "application-security",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What is a Content Security Policy for and how do you introduce it?",
+        "Why is a nonce better than unsafe-inline?"
+      ],
+      "keyPoints": [
+        "The browser runs only allowed scripts, so XSS gets weaker",
+        "A nonce allows your inline script, unsafe-inline allows any",
+        "Start with Report-Only and collect violations",
+        "frame-ancestors stops framing, close base-uri and object-src",
+        "It is a second layer: escaping is still needed"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "docker-kubernetes",
       "level": "senior",
       "language": "ru",
@@ -2625,6 +4272,186 @@
       "sourceUrl": null
     },
     {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что происходит в Kubernetes при обновлении Deployment?",
+        "Почему при выкладке теряются запросы и как это исправить?"
+      ],
+      "keyPoints": [
+        "Новые поды создаются, старые убираются по maxSurge и maxUnavailable",
+        "Трафик идёт только на поды, прошедшие readiness",
+        "Под получает SIGTERM одновременно с удалением из списка адресов",
+        "preStop с небольшой паузой и корректное завершение спасают запросы",
+        "PodDisruptionBudget держит минимум подов при обслуживании"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What happens in Kubernetes when a Deployment is updated?",
+        "Why are requests lost during a release and how do you fix it?"
+      ],
+      "keyPoints": [
+        "New pods appear and old ones go by maxSurge and maxUnavailable",
+        "Traffic goes only to pods that passed readiness",
+        "A pod gets SIGTERM at the same time as it leaves the address list",
+        "preStop with a short pause and a graceful shutdown save requests",
+        "A PodDisruptionBudget keeps the minimum of pods during maintenance"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как устроено автомасштабирование в Kubernetes и почему оно запаздывает?",
+        "Нагрузка выросла за минуту, а поды появились через пять. Что делать?"
+      ],
+      "keyPoints": [
+        "HPA сравнивает метрику с целью, проценты считаются от requests",
+        "Процессор не всегда верная метрика: длина очереди или запросы точнее",
+        "Задержки складываются: метрика, решение, новый узел, скачивание образа, запуск",
+        "Запас подов, маленький образ, заранее по расписанию",
+        "Узлы добавляет отдельный механизм"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does autoscaling work in Kubernetes and why is it late?",
+        "Load grew in a minute, pods came in five. What do you do?"
+      ],
+      "keyPoints": [
+        "HPA compares a metric with a target, percents are counted from requests",
+        "CPU is not always right: queue length or request rate is closer",
+        "Delays add up: metric, decision, new node, image download, start",
+        "Spare pods, a small image, scaling ahead on a schedule",
+        "Nodes are added by a separate mechanism"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как хранить конфигурацию и секреты в Kubernetes?",
+        "Почему Secret не шифрует данные сам по себе?"
+      ],
+      "keyPoints": [
+        "Secret хранится в base64: это кодирование, а не шифрование",
+        "Включить шифрование etcd и ограничить права через RBAC",
+        "Внешнее хранилище и оператор, который подставляет секреты",
+        "Файлы безопаснее переменных: не попадают в журнал и обновляются",
+        "Изменение настройки должно перезапускать поды"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you keep configuration and secrets in Kubernetes?",
+        "Why does a Secret not encrypt data by itself?"
+      ],
+      "keyPoints": [
+        "A Secret is base64: that is encoding, not encryption",
+        "Turn on etcd encryption and limit rights with RBAC",
+        "An external store and an operator that brings secrets in",
+        "Files are safer than variables: they stay out of logs and can be updated",
+        "A change of settings must restart the pods"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как работает сеть в Kubernetes: Service, Ingress, NetworkPolicy?",
+        "Как ограничить, кто может обращаться к базе внутри кластера?"
+      ],
+      "keyPoints": [
+        "Service даёт постоянное имя и распределяет запросы по готовым подам",
+        "Ingress или Gateway принимает HTTP снаружи и завершает TLS",
+        "Без NetworkPolicy любой под может обратиться к любому",
+        "Запретить всё и разрешить нужное по меткам",
+        "Политики действуют, только если их поддерживает сетевой плагин"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How does networking work in Kubernetes: Service, Ingress, NetworkPolicy?",
+        "How do you limit who can reach the database inside a cluster?"
+      ],
+      "keyPoints": [
+        "A Service gives a stable name and spreads requests over ready pods",
+        "An Ingress or Gateway takes HTTP from outside and ends TLS",
+        "Without a NetworkPolicy any pod can call any other",
+        "Deny everything and allow what is needed by labels",
+        "Policies work only when the network plugin supports them"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Нужен ли вашей команде Kubernetes?",
+        "Когда хватит одного сервера или управляемой платформы?"
+      ],
+      "keyPoints": [
+        "Он окупается при многих сервисах, командах и частых выкладках",
+        "Цена: люди, обновления, сеть, безопасность",
+        "Один продукт: управляемая платформа или Docker Compose на сервере",
+        "Главное — повторяемая выкладка и откат, а не инструмент",
+        "Решение пересмотреть, когда появится настоящая причина"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "docker-kubernetes",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Does your team need Kubernetes?",
+        "When is one server or a managed platform enough?"
+      ],
+      "keyPoints": [
+        "It pays off with many services, teams and frequent releases",
+        "The price: people, updates, network, security",
+        "One product: a managed platform or Docker Compose on a server",
+        "What matters is a repeatable release and a rollback, not the tool",
+        "Look at the decision again when there is a real reason"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "ci-cd",
       "level": "senior",
       "language": "ru",
@@ -2727,6 +4554,147 @@
       "sourceUrl": null
     },
     {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Что такое feature flags и какую цену за них платят?",
+        "Как выложить незаконченную функцию и никому её не показать?"
+      ],
+      "keyPoints": [
+        "Выкладка кода отделяется от включения функции",
+        "Включение по проценту, группе или клиенту, мгновенное выключение",
+        "Каждый флаг удваивает число сочетаний для проверки",
+        "У флага есть владелец и срок удаления",
+        "Флаг доступа и временный флаг — разные вещи"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What are feature flags and what is their price?",
+        "How do you ship an unfinished feature without showing it?"
+      ],
+      "keyPoints": [
+        "Releasing code is separated from turning a feature on",
+        "Turn on by percent, group or customer, turn off at once",
+        "Every flag doubles the number of combinations to test",
+        "A flag has an owner and a removal date",
+        "A permission flag and a temporary flag are different things"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как выкатывать миграции базы вместе с кодом?",
+        "Почему нельзя переименовать столбец одной миграцией?"
+      ],
+      "keyPoints": [
+        "Старый и новый код какое-то время работают вместе",
+        "Расширить, перенести, сузить: добавить, писать в оба, переключить, удалить",
+        "Миграция отдельным шагом до кода, одна за раз",
+        "Долгие блокировки: lock_timeout и индексы CONCURRENTLY",
+        "Откат кода не должен требовать отката данных"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you release database migrations with the code?",
+        "Why can you not rename a column in one migration?"
+      ],
+      "keyPoints": [
+        "Old and new code work together for some time",
+        "Expand, move, contract: add, write to both, switch, delete",
+        "A migration is a separate step before the code, one at a time",
+        "Long locks: lock_timeout and CONCURRENTLY for indexes",
+        "Rolling back code must not need rolling back data"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Какие метрики показывают, что поставка кода работает хорошо?",
+        "Что такое метрики DORA и как ими навредить?"
+      ],
+      "keyPoints": [
+        "Частота выкладок, время от коммита до продакшена",
+        "Доля неудачных изменений, время восстановления",
+        "Скорость и стабильность растут вместе при маленьких изменениях",
+        "Смотреть на динамику команды, а не сравнивать людей",
+        "Метрика как цель быстро начинает обманывать"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Which metrics show that delivery works well?",
+        "What are DORA metrics and how can they do harm?"
+      ],
+      "keyPoints": [
+        "Deployment frequency and time from commit to production",
+        "Change failure rate and time to restore",
+        "Speed and stability grow together when changes are small",
+        "Watch the trend of a team, do not compare people",
+        "A metric that became a goal soon starts to lie"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": ["Как защитить сам конвейер CI/CD?", "Почему CI — удобная цель для атаки?"],
+      "keyPoints": [
+        "У него есть доступ к коду, секретам и продакшену",
+        "Короткоживущие ключи через OIDC вместо постоянных",
+        "Код из чужого запроса на слияние не получает секретов",
+        "Действия и образы закреплять по хешу",
+        "Выкладка в продакшен требует отдельного разрешения"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "ci-cd",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you protect the CI/CD pipeline itself?",
+        "Why is CI a convenient target for an attack?"
+      ],
+      "keyPoints": [
+        "It has access to code, secrets and production",
+        "Short-lived keys through OIDC instead of permanent ones",
+        "Code of a foreign pull request gets no secrets",
+        "Pin actions and images by hash",
+        "A release to production needs a separate approval"
+      ],
+      "sourceUrl": null
+    },
+    {
       "technology": "git",
       "level": "senior",
       "language": "ru",
@@ -2753,6 +4721,114 @@
         "You need a fast CI and small changes",
         "Long release branches make sense when you support several versions",
         "Hotfix: fix the main branch first, then cherry-pick"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Чем merge, squash и rebase отличаются для истории команды?",
+        "Когда rebase опасен?"
+      ],
+      "keyPoints": [
+        "merge сохраняет всё, squash делает из ветки один коммит, rebase переносит коммиты",
+        "rebase меняет хеши: нельзя для ветки, которую уже взяли другие",
+        "squash упрощает откат функции целиком",
+        "Чистая история помогает git bisect и git blame",
+        "Главное — одно правило на всю команду"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do merge, squash and rebase differ for the history of a team?",
+        "When is rebase dangerous?"
+      ],
+      "keyPoints": [
+        "merge keeps everything, squash makes one commit, rebase moves commits",
+        "rebase changes hashes: never for a branch others already have",
+        "squash makes it easy to revert a whole feature",
+        "A clean history helps git bisect and git blame",
+        "What matters is one rule for the whole team"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Ошибка появилась где-то в последних двухстах коммитах. Как найти какой?",
+        "Как работает git bisect?"
+      ],
+      "keyPoints": [
+        "bisect делит диапазон пополам: около восьми проверок",
+        "Отметить заведомо хороший и плохой коммит",
+        "Проверку автоматизировать: git bisect run с тестом",
+        "Каждый коммит должен собираться, иначе пропускать через skip",
+        "Найденный коммит отменить через revert, если разбор займёт время"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A bug appeared somewhere in the last two hundred commits. How do you find which one?",
+        "How does git bisect work?"
+      ],
+      "keyPoints": [
+        "bisect halves the range: about eight checks",
+        "Mark a known good and a known bad commit",
+        "Automate the check: git bisect run with a test",
+        "Every commit must build, otherwise use skip",
+        "Revert the commit you found when the analysis takes time"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Коллега сделал force push и потерялись коммиты. Что делать?",
+        "Как вернуть удалённую ветку или коммит?"
+      ],
+      "keyPoints": [
+        "Коммиты живут в репозитории, пока их не уберёт сборка мусора",
+        "reflog показывает, куда раньше указывала ветка",
+        "Создать ветку на найденном хеше и отправить",
+        "--force-with-lease не затирает чужие изменения",
+        "Защитить главную ветку от force push"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "git",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "A colleague did a force push and commits are lost. What do you do?",
+        "How do you bring back a deleted branch or commit?"
+      ],
+      "keyPoints": [
+        "Commits stay in the repository until garbage collection",
+        "reflog shows where the branch pointed before",
+        "Make a branch at the hash you found and push it",
+        "--force-with-lease does not overwrite changes of others",
+        "Protect the main branch from force push"
       ],
       "sourceUrl": null
     },
@@ -2843,6 +4919,150 @@
         "Both are O(V + E)",
         "BFS keeps the whole frontier, DFS only the path",
         "Deep recursion overflows the stack, then use your own stack"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как оценивать сложность на практике, а не только в O-нотации?",
+        "Почему O(n²) иногда быстрее, чем O(n log n)?"
+      ],
+      "keyPoints": [
+        "O описывает рост, а не время: важны константа и размер данных",
+        "На малых n простой алгоритм выигрывает из-за кэша процессора",
+        "Массив подряд быстрее связного списка при той же сложности",
+        "Думать и о памяти, и о худшем случае",
+        "Измерять на похожих на настоящие данных"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you judge complexity in practice, not only in O notation?",
+        "Why is O(n²) sometimes faster than O(n log n)?"
+      ],
+      "keyPoints": [
+        "O describes growth, not time: the constant and data size matter",
+        "On small n a simple algorithm wins because of the CPU cache",
+        "An array in a row beats a linked list with the same complexity",
+        "Think of memory and the worst case too",
+        "Measure on data that looks like the real one"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Когда помогает метод двух указателей или скользящего окна?",
+        "Как найти самую длинную подстроку без повторов за один проход?"
+      ],
+      "keyPoints": [
+        "Окно расширяется справа и сужается слева, когда условие нарушено",
+        "Каждый элемент входит и выходит один раз: O(n)",
+        "Словарь помнит, что есть в окне",
+        "Работает, когда сужение окна не портит уже верное условие",
+        "Два указателя навстречу подходят для отсортированного массива"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "When do two pointers or a sliding window help?",
+        "How do you find the longest substring without repeats in one pass?"
+      ],
+      "keyPoints": [
+        "The window grows on the right and shrinks on the left when the rule breaks",
+        "Each item enters and leaves once: O(n)",
+        "A map remembers what is in the window",
+        "It works when shrinking does not break a condition that already holds",
+        "Two pointers towards each other suit a sorted array"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как найти K самых частых элементов в потоке данных?",
+        "Данные не помещаются в память. Как посчитать топ-100?"
+      ],
+      "keyPoints": [
+        "Словарь счётчиков и куча размера K: O(n log K)",
+        "Поток больше памяти: разбить по хешу на части и объединить",
+        "Приблизительно: Count-Min Sketch и куча",
+        "По окну времени: корзины по минутам",
+        "Сначала спросить, нужна ли точность"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you find the K most frequent items in a stream?",
+        "The data does not fit into memory. How do you count a top 100?"
+      ],
+      "keyPoints": [
+        "A map of counters and a heap of size K: O(n log K)",
+        "More than memory: split by hash into parts and merge",
+        "Approximate: a Count-Min Sketch with a heap",
+        "By a time window: buckets by minute",
+        "First ask whether the answer must be exact"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как распознать задачу на динамическое программирование?",
+        "Чем оно отличается от жадного алгоритма?"
+      ],
+      "keyPoints": [
+        "Ответ собирается из ответов на меньшие задачи, и они повторяются",
+        "Описать состояние, переход и начальные значения",
+        "Начать с рекурсии и добавить запоминание, потом таблицу",
+        "Жадный выбор верен, только если это можно доказать",
+        "Память часто сокращается до одной строки таблицы"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "algorithms",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you recognise a dynamic programming problem?",
+        "How does it differ from a greedy algorithm?"
+      ],
+      "keyPoints": [
+        "The answer is built from smaller problems that repeat",
+        "Describe the state, the transition and the start values",
+        "Start with recursion, add memory, then a table",
+        "A greedy choice is right only when you can prove it",
+        "Memory often shrinks to one row of the table"
       ],
       "sourceUrl": null
     },
@@ -3059,6 +5279,222 @@
         "Name one concrete thing about the company or product",
         "Do not criticise the last employer",
         "Keep it under a minute"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Расскажи, как ты убедил команду или бизнес сделать не так, как хотели.",
+        "Как ты говоришь «нет» задаче, которая навредит продукту?"
+      ],
+      "keyPoints": [
+        "Ситуация и чужая цель, а не только твоё мнение",
+        "Данные: цифры, прототип, риск в деньгах или времени",
+        "Предложенная замена, а не просто отказ",
+        "Что решили и чем кончилось",
+        "Поддержка решения, даже если выбрали другое"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Tell me how you convinced a team or the business to do it differently.",
+        "How do you say no to a task that will harm the product?"
+      ],
+      "keyPoints": [
+        "The situation and their goal, not only your opinion",
+        "Evidence: numbers, a prototype, risk in money or time",
+        "An alternative, not just a refusal",
+        "What was decided and how it ended",
+        "Support of the decision even when another one was chosen"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Расскажи о проекте, который не удался.",
+        "Какой проект ты бы остановил раньше?"
+      ],
+      "keyPoints": [
+        "Что хотели получить и по какому признаку поняли, что не выходит",
+        "Твоя часть ответственности без обвинения других",
+        "Что сделали, чтобы сократить потери",
+        "Что изменил в следующем проекте",
+        "Конкретика вместо общих слов"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "Tell me about a project that failed.",
+        "Which project would you have stopped earlier?"
+      ],
+      "keyPoints": [
+        "What you wanted and which sign showed that it did not work",
+        "Your part of the responsibility without blaming others",
+        "What was done to cut the losses",
+        "What you changed in the next project",
+        "Facts instead of general words"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как ты проверяешь чужой код и принимаешь замечания к своему?",
+        "Что делать, если проверка кода превращается в спор?"
+      ],
+      "keyPoints": [
+        "Сначала понять задачу, потом смотреть на логику и риски, стиль отдать линтеру",
+        "Отделять обязательное от пожелания и объяснять почему",
+        "Маленькие изменения и быстрый ответ",
+        "Долгий спор перенести в разговор и записать решение",
+        "Замечание относится к коду, а не к человеку"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you review code and take comments on your own?",
+        "What do you do when a code review turns into an argument?"
+      ],
+      "keyPoints": [
+        "Understand the task first, then logic and risks, leave style to a linter",
+        "Separate what is required from what is a wish and say why",
+        "Small changes and a quick answer",
+        "Move a long argument into a talk and write the decision down",
+        "A comment is about the code, not about the person"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как ты оцениваешь сроки и что делаешь, когда не успеваешь?",
+        "Тебя просят назвать дату прямо сейчас. Что ответишь?"
+      ],
+      "keyPoints": [
+        "Разбить на части и назвать диапазон и главные неизвестные",
+        "Самое рискованное сделать первым",
+        "Предупредить рано, а не в последний день",
+        "Предложить выбор: урезать объём, сдвинуть срок или добавить людей",
+        "Сравнивать оценку с фактом и учиться"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you estimate and what do you do when you are late?",
+        "You are asked for a date right now. What do you say?"
+      ],
+      "keyPoints": [
+        "Split the work and name a range and the main unknowns",
+        "Do the riskiest part first",
+        "Warn early, not on the last day",
+        "Offer a choice: cut scope, move the date or add people",
+        "Compare the estimate with reality and learn"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Как ты входишь в новый проект и когда начинаешь приносить пользу?",
+        "Что ты сделаешь в первые 30 дней?"
+      ],
+      "keyPoints": [
+        "Сначала запустить, пройти путь пользователя, прочитать последние инциденты",
+        "Познакомиться с людьми и узнать, что у них болит",
+        "Небольшая полезная задача в первую неделю",
+        "Записывать непонятное и улучшить инструкцию для следующего",
+        "Не предлагать переписать всё, пока не понял причин"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "How do you join a new project and when do you become useful?",
+        "What will you do in the first 30 days?"
+      ],
+      "keyPoints": [
+        "Run it, walk the path of a user, read the last incidents",
+        "Meet people and learn what hurts",
+        "A small useful task in the first week",
+        "Write down what is unclear and improve the guide for the next person",
+        "Do not offer to rewrite everything before you know the reasons"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "ru",
+      "state": "approved",
+      "wordings": [
+        "Какую роль в твоей работе играет ИИ и где ты ему не доверяешь?",
+        "Как ты проверяешь код, который написал ассистент?"
+      ],
+      "keyPoints": [
+        "Черновики, поиск по коду, тесты, объяснение незнакомого",
+        "Ответственность за код остаётся на том, кто его отправил",
+        "Проверять так же, как чужой код: чтение, тесты, граничные случаи",
+        "Не отправлять секреты и данные клиентов",
+        "Осторожность с безопасностью, деньгами и выдуманными библиотеками"
+      ],
+      "sourceUrl": null
+    },
+    {
+      "technology": "behavioural",
+      "level": "senior",
+      "language": "en",
+      "state": "approved",
+      "wordings": [
+        "What role does AI play in your work and where do you not trust it?",
+        "How do you check code written by an assistant?"
+      ],
+      "keyPoints": [
+        "Drafts, searching code, tests, explaining the unfamiliar",
+        "Whoever commits the code is responsible for it",
+        "Check it like code of another person: reading, tests, edge cases",
+        "Send no secrets and no customer data",
+        "Care with security, money and invented libraries"
       ],
       "sourceUrl": null
     }

@@ -14,6 +14,7 @@ Double-click `start.cmd` in the project folder. It checks the programs, creates 
 | ------------------------------ | --------------------------------------------------------------------------------- |
 | `start.cmd`                    | Starts the app; if it already runs, only opens the browser                        |
 | `stop.cmd`                     | Stops the app and its database containers; other programs and Docker stay         |
+| `reset.cmd`                    | After one question saves a backup, erases everything and starts the app empty     |
 | `scripts\show-password.cmd`    | Shows the password for signing in                                                 |
 | `scripts\desktop-shortcut.cmd` | Creates a desktop shortcut                                                        |
 | `scripts\autostart.cmd`        | Turns starting together with Windows on or off for the current user; off at first |
@@ -25,7 +26,7 @@ The app belongs to one folder: a second copy of the project refuses to use or er
 ## Demo and ready questions
 
 - **Demo** in the menu shows the whole app by itself on an invented person and three vacancies. It uses its own data and prepared answers instead of AI, and erases them when it ends.
-- **Questions** for a senior full stack developer in three languages come with the app (`apps/api/questions`) and are added at the start. A question that was deleted or changed never comes back.
+- **Questions** for a senior full stack developer in English and Russian come with the app (`apps/api/questions`) and are added at the start. A question that was deleted or changed never comes back.
 - **More questions** from files in `storage/questions` are added at the next start. The format is the one of Preparation, Import and export. Git ignores this folder: put collections there whose licence does not allow them in a public repository.
 
 ## AI and voice

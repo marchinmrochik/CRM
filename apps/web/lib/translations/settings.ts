@@ -272,8 +272,8 @@ export const settings: Message[] = [
   ],
   ['Delete everything', 'Удалить всё'],
   [
-    'Published resumes cannot be deleted one by one, so nobody changes what you sent. To erase all records, run this command in PowerShell in the project folder and confirm it. Then delete the folder storage\\resumes and old backups yourself.',
-    'Опубликованные резюме нельзя удалить по одному, чтобы отправленное не менялось. Чтобы стереть все записи, выполните эту команду в PowerShell в папке проекта и подтвердите её. Затем удалите папку storage\\resumes и старые копии сами.',
+    'Published resumes cannot be deleted one by one, so nobody changes what you sent. To erase all records, double-click reset.cmd in the project folder. It saves a backup, erases everything and starts the app again. Then delete the folder storage\\resumes and old backups yourself.',
+    'Опубликованные резюме нельзя удалить по одному, чтобы отправленное не менялось. Чтобы стереть все записи, дважды щёлкните reset.cmd в папке проекта. Он сохранит копию, сотрёт всё и запустит приложение заново. Затем удалите папку storage\\resumes и старые копии сами.',
   ],
   ['Start copying', 'Включить копирование'],
 ];

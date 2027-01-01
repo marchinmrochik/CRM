@@ -37,10 +37,9 @@ export function DataPage() {
         <h2>{t('Delete everything')}</h2>
         <p className="muted">
           {t(
-            'Published resumes cannot be deleted one by one, so nobody changes what you sent. To erase all records, run this command in PowerShell in the project folder and confirm it. Then delete the folder storage\\resumes and old backups yourself.',
+            'Published resumes cannot be deleted one by one, so nobody changes what you sent. To erase all records, double-click reset.cmd in the project folder. It saves a backup, erases everything and starts the app again. Then delete the folder storage\\resumes and old backups yourself.',
           )}
         </p>
-        <code>./scripts/db.ps1 reset</code>
       </section>
     </>
   );

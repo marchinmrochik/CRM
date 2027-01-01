@@ -38,6 +38,10 @@ export interface Scenario {
   prompt: string;
   /** What a good answer mentions. */
   points: string[];
+  /** Key of the direction that the word belongs to. */
+  topic?: string;
+  /** In Russian. */
+  translation?: string;
 }
 
 export const englishSettings = z.object({ level: z.enum(englishLevels).default('B2') }).strict();

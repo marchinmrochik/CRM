@@ -16,7 +16,7 @@ import { dateDay, dayDate, dayText, today } from '../preparation/plan.domain';
 import { loadReview } from '../preparation/repetition';
 import { profileSchema } from '../resume.domain';
 import { SettingsService } from '../settings.service';
-import { builtInScenarios } from './english.data';
+import { builtInScenarios, wordScenarios } from './english.data';
 import {
   cardInput,
   checkInput,
@@ -46,16 +46,25 @@ export class EnglishService {
   async list(ownerId: string, query: unknown, now = new Date()) {
     const { timezone } = parse(listInput, query);
     const day = today(now, timezone);
-    const [{ value }, scenarios, rows] = await Promise.all([
+    const [{ value }, scenarios, rows, directions] = await Promise.all([
       this.settings.get(ownerId, 'application.english'),
       this.scenarios(this.db, ownerId),
       this.db.englishCard.findMany({ where: { ownerId } }),
+      this.db.direction.findMany({
+        where: { ownerId, technologies: { some: { technology: { studyTopics: { some: {} } } } } },
+        select: { key: true },
+      }),
     ]);
+    const studied = new Set(directions.map(({ key }) => key));
     const saved = new Map(rows.map((row) => [row.key, row]));
     const cards = scenarios
-      // A card that was already practised stays, whatever level is chosen now.
-      .filter((item) => fitsLevel(item, value.level) || saved.get(item.key)?.repetitions)
-      .map(({ key, kind, prompt, points }) => {
+      // A card that was already practised stays, whatever level and topics are chosen now.
+      .filter(
+        (item) =>
+          (fitsLevel(item, value.level) && (!item.topic || studied.has(item.topic))) ||
+          saved.get(item.key)?.repetitions,
+      )
+      .map(({ key, kind, prompt, points, topic, translation }) => {
         const row = saved.get(key);
         const due = row?.dueOn ? dateDay(row.dueOn) : null;
         return {
@@ -63,6 +72,8 @@ export class EnglishService {
           kind,
           prompt,
           points,
+          topic,
+          translation,
           repetition: row?.repetitions ?? 0,
           answer: row?.draft ?? '',
           state:
@@ -210,6 +221,7 @@ export class EnglishService {
     return [
       ...personalScenarios(profileSchema.safeParse(profile?.content).data ?? null),
       ...builtInScenarios,
+      ...wordScenarios,
       ...stored.map(({ key, prompt, points }) => ({
         key,
         kind: key.split('.')[0] as CardKind,

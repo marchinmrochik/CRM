@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { systemDirections } from '../apps/api/src/preparation/catalog.data';
 import { englishReview } from '../apps/api/src/ai/tasks/english-review';
-import { builtInScenarios } from '../apps/api/src/english/english.data';
+import { builtInScenarios, wordScenarios } from '../apps/api/src/english/english.data';
 import { fitsLevel, personalScenarios } from '../apps/api/src/english/english.domain';
 import { profileSchema } from '../apps/api/src/resume.domain';
 import { nextCard, type EnglishCard } from '../apps/web/lib/english';
@@ -54,17 +55,26 @@ describe('English scenarios', () => {
     expect(others).toEqual([]);
   });
   it('have permanent unique keys and enough cards for each level', () => {
-    const keys = builtInScenarios.map(({ key }) => key);
+    const all = [...builtInScenarios, ...wordScenarios];
+    const keys = all.map(({ key }) => key);
     expect(new Set(keys).size).toBe(keys.length);
-    for (const { key, kind, points } of builtInScenarios) {
+    for (const { key, kind, points } of all) {
       expect(key).toMatch(new RegExp(`^${kind}\\.[a-z-]+$`));
       expect(points.length).toBeGreaterThan(1);
     }
     const count = (level: 'B1' | 'B2' | 'C1') =>
-      builtInScenarios.filter((item) => fitsLevel(item, level)).length;
+      all.filter((item) => fitsLevel(item, level)).length;
     expect(count('B1')).toBeGreaterThan(10);
     expect(count('B2')).toBeGreaterThan(count('B1'));
-    expect(count('C1')).toBe(builtInScenarios.length);
+    expect(count('C1')).toBe(all.length);
+  });
+  it('give every direction of the catalog words of all levels with a translation', () => {
+    for (const { key } of systemDirections) {
+      const words = wordScenarios.filter((item) => item.topic === key);
+      expect(words.length, key).toBeGreaterThanOrEqual(10);
+      expect(new Set(words.map((item) => item.level)), key).toEqual(new Set(['B1', 'B2', 'C1']));
+    }
+    for (const { translation } of wordScenarios) expect(translation).toMatch(/[а-яё]/i);
   });
   it('continue with what is due, the oldest first, and then with new cards', () => {
     const card = (key: string, state: EnglishCard['state'], dueOn: string | null = null) =>

@@ -1,4 +1,5 @@
 import type { Scenario } from './english.domain';
+import { directionWords, generalWords, type Word } from './words.data';
 
 /** A key is permanent, because the repetition of a card belongs to it. The texts may change. */
 const entry = (
@@ -12,15 +13,6 @@ const recruiter = (key: string, level: Scenario['level'], prompt: string, ...poi
   entry(key, 'recruiter', level, prompt, ...points);
 const behavioural = (key: string, level: Scenario['level'], prompt: string, ...points: string[]) =>
   entry(key, 'behavioural', level, prompt, ...points);
-const term = (key: string, level: Scenario['level'], word: string, ...points: string[]) =>
-  entry(
-    key,
-    'vocabulary',
-    level,
-    `Explain “${word}” in your own words and give an example.`,
-    ...points,
-  );
-
 export const builtInScenarios: Scenario[] = [
   recruiter(
     'why-change',
@@ -168,102 +160,24 @@ export const builtInScenarios: Scenario[] = [
     'How it turned out',
     'What you would change now',
   ),
-  term(
-    'deploy',
-    'B1',
-    'to deploy',
-    'To put a new version of software where people can use it',
-    'We deploy to production twice a week.',
-  ),
-  term(
-    'workaround',
-    'B1',
-    'a workaround',
-    'A temporary way to avoid a problem without fixing its cause',
-    'Restarting the service is only a workaround.',
-  ),
-  term(
-    'outage',
-    'B1',
-    'an outage',
-    'A period when a service does not work',
-    'The outage lasted forty minutes and affected all users.',
-  ),
-  term(
-    'requirement',
-    'B1',
-    'a requirement',
-    'Something the product must do or have',
-    'We clarified the requirements before we started.',
-  ),
-  term(
-    'to-roll-back',
-    'B1',
-    'to roll back',
-    'To return to the previous version after a problem',
-    'We rolled back the release within five minutes.',
-  ),
-  term(
-    'bottleneck',
-    'B2',
-    'a bottleneck',
-    'The slowest part that limits the whole system',
-    'The database was the bottleneck, so we added an index.',
-  ),
-  term(
-    'trade-off',
-    'B2',
-    'a trade-off',
-    'Giving up one good thing to get another',
-    'There is a trade-off between speed and consistency.',
-  ),
-  term(
-    'root-cause',
-    'B2',
-    'the root cause',
-    'The real reason of a problem, not its signs',
-    'The root cause was a missing timeout.',
-  ),
-  term(
-    'to-scale',
-    'B2',
-    'to scale',
-    'To keep working well while the load grows',
-    'The service scales horizontally: we add more instances.',
-  ),
-  term(
-    'edge-case',
-    'B2',
-    'an edge case',
-    'A rare situation at the limit of what the software expects',
-    'An empty list is an edge case we forgot to test.',
-  ),
-  term(
-    'technical-debt',
-    'B2',
-    'technical debt',
-    'Quick decisions that make later work slower',
-    'We plan time every sprint to pay down technical debt.',
-  ),
-  term(
-    'resilient',
-    'C1',
-    'resilient',
-    'Able to keep working or recover when something fails',
-    'Retries and timeouts make the integration more resilient.',
-  ),
-  term(
-    'to-mitigate',
-    'C1',
-    'to mitigate a risk',
-    'To make a risk less likely or less harmful',
-    'We mitigated the risk with a gradual rollout.',
-  ),
-  term(
-    'to-align',
-    'C1',
-    'to align with stakeholders',
-    'To make sure that everyone involved has the same goal and expectations',
-    'We aligned with stakeholders on the scope before the design.',
-  ),
+];
+
+const word =
+  (topic?: string) =>
+  ([key, level, text, translation, meaning, example]: Word): Scenario => ({
+    ...entry(
+      topic ? `${topic}-${key}` : key,
+      'vocabulary',
+      level,
+      `Explain “${text}” in your own words and give an example.`,
+      meaning,
+      example,
+    ),
+    translation,
+    ...(topic && { topic }),
+  });
+/** Words with a topic are for those who study this direction. */
+export const wordScenarios: Scenario[] = [
+  ...generalWords.map(word()),
+  ...Object.entries(directionWords).flatMap(([topic, words]) => words.map(word(topic))),
 ];

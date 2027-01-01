@@ -1,6 +1,7 @@
 # Starts JobHunt with everything it needs and opens it in the browser. Double-click start.cmd to run it.
 # -Autostart is used when Windows starts: it asks no questions and does not open the browser.
-param([switch]$Autostart)
+# -Reset is reset.cmd: after one question and a backup the app starts with an empty database.
+param([switch]$Autostart, [switch]$Reset)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 # The version of pnpm is fixed by the project, so its advice to update would only mislead.
@@ -139,16 +140,22 @@ function Test-OldDatabase {
     return $taskApplied -notcontains $taskBaseline
 }
 
+function Clear-Database {
+    & node scripts/backup.mjs create
+    if ($LASTEXITCODE -ne 0) { throw 'The backup copy was not saved. Nothing was erased.' }
+    # The owner has just agreed to exactly this, and the copy is saved.
+    & (Join-Path $PSScriptRoot 'db.ps1') reset -Confirmed
+}
+
 function Invoke-Migration {
-    if (Test-OldDatabase) {
+    if ($Reset) {
+        Clear-Database
+    } elseif (Test-OldDatabase) {
         $taskQuestion = 'Your database was created by an older version of JobHunt and cannot be updated. ' +
             'It will be erased with all vacancies, applications and the profile in it, and an empty one is created. A copy is saved in the folder backups first.'
         $taskStopped = 'The app was not started, because the database is from an older version. Nothing was erased. Double-click start.cmd again when you are ready.'
         if (-not (Confirm-Step $taskQuestion 'save the copy and create an empty database')) { throw $taskStopped }
-        & node scripts/backup.mjs create
-        if ($LASTEXITCODE -ne 0) { throw 'The backup copy was not saved. Nothing was erased.' }
-        # The owner has just agreed to exactly this, and the copy is saved.
-        & (Join-Path $PSScriptRoot 'db.ps1') reset -Confirmed
+        Clear-Database
         if (Test-OldDatabase) { throw $taskStopped }
     }
     & pnpm db:migrate
@@ -175,7 +182,7 @@ try {
     $taskManifest = Get-Content -LiteralPath 'package.json' -Raw | ConvertFrom-Json
     $taskLock = Enter-AppLock
     & (Join-Path $PSScriptRoot 'app.ps1') status
-    if ($LASTEXITCODE -eq 0) {
+    if ($LASTEXITCODE -eq 0 -and -not $Reset) {
         $taskLock.Dispose()
         Write-Host "JobHunt is already running: $taskUrl"
         if ($Autostart) { exit 0 }
@@ -192,6 +199,11 @@ try {
     Assert-Pnpm
     Assert-Docker
     $taskFirstStart = Initialize-Setting
+    if ($Reset -and -not $taskFirstStart) {
+        $taskQuestion = 'Start from zero? All companies, vacancies, applications, the profile, resumes, answers and settings of the app are erased. ' +
+            'A copy is saved in the folder backups first. Your password, questions in storage\questions and speech models stay.'
+        if (-not (Confirm-Step $taskQuestion 'save the copy and erase everything')) { throw 'Nothing was erased. To start the app as it was, double-click start.cmd.' }
+    } else { $Reset = $false }
     Clear-AppContainer
     # A part of the app can still run after an error.
     & (Join-Path $PSScriptRoot 'app.ps1') stop | Out-Null

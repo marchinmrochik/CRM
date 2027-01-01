@@ -39,6 +39,9 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.englishCard.deleteMany({ where: { ownerId: { in: [owner, stranger] } } });
   await db.operationRun.deleteMany({ where: { ownerId: owner } });
+  await db.studySelection.deleteMany({ where: { ownerId: owner } });
+  await db.technology.deleteMany({ where: { ownerId: owner } });
+  await db.direction.deleteMany({ where: { ownerId: owner } });
   await db.setting.deleteMany({ where: { ownerId: owner } });
   await db.workerHeartbeat.deleteMany({ where: { id: workerId } });
   await db.$disconnect();
@@ -90,6 +93,25 @@ describe('English practice', () => {
     expect(await keys()).not.toContain('recruiter.questions');
     await settings.update(owner, 'application.english', { version: 1, value: { level: 'C1' } });
     expect(await keys()).toContain('recruiter.counter-offer');
+  });
+  it('adds the words of a direction that the owner studies', async () => {
+    const word = 'vocabulary.devops-blast-radius';
+    expect(await card('vocabulary.bottleneck')).toMatchObject({ translation: 'узкое место' });
+    expect(await card(word)).toBeUndefined();
+    const ownerId = owner;
+    const names = { nameEn: 'X', nameRu: 'X', position: 1 };
+    const { id: directionId } = await db.direction.create({
+      data: { ownerId, key: 'devops', ...names },
+    });
+    const { id: technologyId } = await db.technology.create({
+      data: { ownerId, key: 'docker', ...names, directions: { create: { directionId } } },
+    });
+    await db.studySelection.create({
+      data: { ownerId, language: 'ru', topics: { create: { technologyId, level: 'senior' } } },
+    });
+    expect(await card(word)).toMatchObject({ topic: 'devops', kind: 'vocabulary' });
+    await db.studySelection.delete({ where: { ownerId } });
+    expect(await card(word)).toBeUndefined();
   });
   it('makes, practises and deletes own cards of one owner only', async () => {
     await english.add(owner, { prompt: 'Describe your last release.', points: ['Date', 'Risk'] });

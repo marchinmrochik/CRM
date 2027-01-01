@@ -24,6 +24,24 @@ const heading =
   /^(?:.{0,30}(?:requirements|required|must[- ]have|qualifications|skills|what (?:we|you).{0,25}|you (?:have|will need|are)|требовани|ожида|обязательно|что (?:нужно|важно)|нам важно|вимоги|очіку|обовʼязков|обов'язков|що (?:потрібно|важливо)|нам важливо).{0,40})$/iu;
 const bullet = /^[•*·–—\-▪●✓✔]\s*|^\d{1,2}[.)]\s+/u;
 const suggested = 10;
+/** Pay, place and employment: what the company gives, not what it asks for. */
+const conditions = new RegExp(
+  [
+    String.raw`[$€£₴₽]|(?<=\d)\s?[kк](?!\p{L})|\b(?:usd|eur|gbp|pln|uah|rub|kzt|byn|chf|cad)\b|(?:руб|грн|долл|евро|євро|тыс|тис)\p{L}*`,
+    String.raw`\b(?:salary|compensation|rate|budget|gross|net|from|up to|to)\b`,
+    String.raw`(?:зарплат|оплат|ставк|вилк|доход|дохід)\p{L}*`,
+    String.raw`(?:per|an?|/|в|за|на)\s*(?:month|year|hour|day|annum|месяц|год|час|день|місяць|рік|годину)(?!\p{L})`,
+    String.raw`на руки|до вычета|(?<!\p{L})(?:от|до|від|по|мес|міс|и|или|або|та)(?!\p{L})|\b(?:or|and|with|possible)\b`,
+    String.raw`\b(?:fully |100% )?(?:remote(?:ly)?|hybrid|on-?site|office)\b|(?:полностью |повністю )?(?:удал[её]нн?|віддален|дистанционн|гибрид|гібрид|офис|офіс)\p{L}*`,
+    String.raw`\b(?:full|part)[- ]?time\b|\b(?:b2b|contract|permanent)\b|(?:полн|повн|частичн|частков)\p{L}* (?:занятост|зайнятіст|рабоч|день|ставк)\p{L}*(?: день)?`,
+    String.raw`(?<!\p{L})(?:работа|робота|формат|занятость|контракт)(?!\p{L})|\b(?:work|format|type)\b`,
+  ].join('|'),
+  'giu',
+);
+const isCondition = (line: string) => {
+  const rest = line.replace(conditions, ' ');
+  return rest !== line && !/\p{L}/u.test(rest);
+};
 /**
  * The lines that a vacancy lists as requirements. Only a start for the owner: nothing is found in
  * a text without a list, and then the owner writes the requirements.
@@ -36,6 +54,7 @@ export function mainRequirements(description: string) {
     const line = raw.trim();
     if (!line) continue;
     const item = line.replace(bullet, '').trim();
+    if (isCondition(item)) continue;
     const listed = item !== line;
     if (
       !listed &&

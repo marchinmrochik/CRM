@@ -21,6 +21,10 @@ export interface EnglishCard {
   kind: CardKind;
   prompt: string;
   points: string[];
+  /** Key of the direction that a word belongs to. */
+  topic?: string;
+  /** In Russian. */
+  translation?: string;
   repetition: number;
   answer: string;
   state: 'new' | 'due' | 'later';

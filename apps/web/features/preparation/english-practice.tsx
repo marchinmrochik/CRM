@@ -150,6 +150,9 @@ function Practice({
               <li key={index}>{point}</li>
             ))}
           </ul>
+          {locale === 'ru' && card.translation && (
+            <p>{t('Translation: {text}', { text: card.translation })}</p>
+          )}
         </details>
       )}
       {voice && (
