@@ -71,15 +71,21 @@ export class BriefService {
   /** What the vacancy asks for and how well the owner knows it so far. */
   private async topics(ownerId: string, vacancyId: string) {
     const found = await this.study.vacancyTopics(ownerId, vacancyId);
-    const ids = found.map((topic) => topic.technologyId);
+    // The same questions exist in both languages, and the owner learns them in one.
+    const study = await this.db.studySelection.findUnique({ where: { ownerId } });
+    const question = {
+      state: 'approved',
+      technologyId: { in: found.map((topic) => topic.technologyId) },
+      ...(study && { language: study.language }),
+    } as const;
     const [approved, reviews] = await Promise.all([
       this.db.question.groupBy({
         by: ['technologyId'],
-        where: { ownerId, state: 'approved', technologyId: { in: ids } },
+        where: { ownerId, ...question },
         _count: { _all: true },
       }),
       this.db.questionReview.findMany({
-        where: { ownerId, question: { state: 'approved', technologyId: { in: ids } } },
+        where: { ownerId, question },
         include: {
           question: {
             select: {
@@ -91,7 +97,7 @@ export class BriefService {
         orderBy: [{ stability: 'asc' }, { questionId: 'asc' }],
       }),
     ]);
-    return ids.map((technologyId) => {
+    return question.technologyId.in.map((technologyId) => {
       const own = reviews.filter((review) => review.question.technologyId === technologyId);
       return {
         technologyId,

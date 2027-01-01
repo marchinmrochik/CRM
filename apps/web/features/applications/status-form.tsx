@@ -1,12 +1,14 @@
 'use client';
 import { useState } from 'react';
-import { api, closedStatuses, iso, nextStatuses, type Resume } from '../../lib/api';
+import { api, iso, type Resume } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Field, Form } from '../../components/ui';
 
 export interface StatusTarget {
   id: string;
   revision: number;
+  nextStatuses: string[];
+  closed: boolean;
   status: string;
   submittedAt?: string | null;
   resumeId?: string | null;
@@ -58,7 +60,7 @@ export function StatusForm({
           <Field label={t('New status')}>
             <select required value={picked} onChange={(event) => setPicked(event.target.value)}>
               <option value="">{t('Choose a status')}</option>
-              {nextStatuses(a.status, !!a.submittedAt).map((value) => (
+              {a.nextStatuses.map((value) => (
                 <option key={value} value={value}>
                   {label(value)}
                 </option>
@@ -96,7 +98,7 @@ export function StatusForm({
           </Field>
         </>
       )}
-      {closedStatuses.includes(a.status) && (
+      {a.closed && (
         <label className="check">
           <input type="checkbox" name="reopen" required />
           {t('I confirm reopening this application')}

@@ -260,6 +260,21 @@ select {
 select {
   cursor: pointer;
 }
+input[type='file'] {
+  padding: 5px;
+}
+::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 13px;
+  border: 1px solid #cbd6ce;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
 /* Chrome and Edge draw the list with these styles, other browsers keep their own one. */
 @supports (appearance: base-select) {
   select,

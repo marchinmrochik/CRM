@@ -50,3 +50,10 @@ export function transitionProblem(
   if (next === 'accepted' && current !== 'offer') return 'Record an offer before accepting it.';
   return null;
 }
+/** What the menu of statuses offers. A closed application also asks to confirm the reopening. */
+export const statusOptions = (application: { status: string; submittedAt: Date | null }) => ({
+  nextStatuses: statuses.filter(
+    (next) => !transitionProblem(application.status, next, !!application.submittedAt, true),
+  ),
+  closed: terminal.has(application.status),
+});

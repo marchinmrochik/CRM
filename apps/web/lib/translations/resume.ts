@@ -78,7 +78,10 @@ export const resume: Message[] = [
   ['Keep at least one resume section.', 'Оставьте хотя бы один блок резюме.'],
   ['Accept all changes', 'Принять все изменения'],
   ['Reject all changes', 'Отклонить все изменения'],
-  ['Selected changes: {count}', 'Выбрано изменений: {count}'],
+  [
+    'Changes that will be saved: {count} of {total}',
+    'Будет сохранено изменений: {count} из {total}',
+  ],
   ['Section order', 'Порядок блоков'],
   ['All proposed sections', 'Все предложенные блоки'],
   ['Save accepted changes', 'Сохранить принятые изменения'],

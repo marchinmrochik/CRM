@@ -46,7 +46,7 @@ const isCondition = (line: string) => {
  * The lines that a vacancy lists as requirements. Only a start for the owner: nothing is found in
  * a text without a list, and then the owner writes the requirements.
  */
-export function mainRequirements(description: string) {
+export function mainRequirements(description: string, limit = suggested) {
   const found: string[] = [];
   const all: string[] = [];
   let inside = false;
@@ -69,7 +69,7 @@ export function mainRequirements(description: string) {
     if (inside && (listed || line.length <= 200)) found.push(item);
   }
   const chosen = found.length ? found : all;
-  return [...new Set(chosen.map((item) => item.slice(0, 500)))].slice(0, suggested);
+  return [...new Set(chosen.map((item) => item.slice(0, 500)))].slice(0, limit);
 }
 
 export interface Example {

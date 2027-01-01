@@ -68,6 +68,7 @@ test('500 cards render in bounded batches', async ({ page }) => {
     revision: 0,
     vacancy: { title: 'Example ' + i, source: 'Manual', company: { name: 'Example' } },
     actions: [],
+    nextStatuses: ['applied'],
   }));
   await page.route('**/api/v1/applications?view=board', (r) =>
     r.fulfill({ json: { items, total: 500, page: 1, pageSize: 500, sources: ['Manual'] } }),

@@ -5,9 +5,9 @@ import {
   companyInput,
   transitionInput,
   statuses,
+  statusOptions,
   terminal,
 } from '../apps/api/src/domain';
-import { nextStatuses } from '../apps/web/lib/api';
 describe('Application lifecycle', () => {
   it.each(statuses)('rejects an unchanged %s status', (status) =>
     expect(transitionProblem(status, status, status !== 'draft', false)).toBeTruthy(),
@@ -60,10 +60,13 @@ describe('Application lifecycle', () => {
   });
 });
 
-it('the menu of statuses offers exactly what the API accepts', () => {
-  for (const submitted of [true, false])
-    for (const current of statuses)
-      expect(nextStatuses(current, submitted), `${current} ${submitted}`).toEqual(
-        statuses.filter((next) => !transitionProblem(current, next, submitted, true)),
-      );
+it('offers only the statuses that are possible now', () => {
+  const options = (status: string, submittedAt: Date | null = new Date()) =>
+    statusOptions({ status, submittedAt });
+  expect(options('draft', null)).toEqual({ nextStatuses: ['applied', 'withdrawn'], closed: false });
+  expect(options('applied').nextStatuses).not.toContain('accepted');
+  expect(options('offer').nextStatuses).toContain('accepted');
+  expect(options('rejected')).toMatchObject({ closed: true });
+  for (const status of statuses)
+    for (const next of ['draft', status]) expect(options(status).nextStatuses).not.toContain(next);
 });

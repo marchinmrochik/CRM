@@ -46,10 +46,13 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
     ? [...review.edits.map((e) => e.key), ...review.rows.map((_, i) => 'requirement-' + i)]
     : [];
   const decisions = ai.run?.decisions ?? {};
-  // A wording that the owner has changed is wanted, unless they reject it later.
+  // Who accepts one change wants only that one. Who only rejects wants all the others. A wording
+  // that the owner has changed is wanted in both cases.
+  const choosing = keys.some((key) => decisions[key]?.decision === 'accepted');
   const selected = (key: string) =>
-    decisions[key] ? decisions[key].decision === 'accepted' : key in texts;
-  const partial = keys.some((key) => decisions[key]) && !keys.every(selected);
+    decisions[key] ? decisions[key].decision === 'accepted' : !choosing || key in texts;
+  const accepted = (key: string) => selected(key) && (!!decisions[key] || key in texts);
+  const partial = !keys.every(selected);
   const busy = disabled || saving;
   async function submit(fn: () => Promise<void>) {
     setSaving(true);
@@ -90,12 +93,12 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
         <button
           type="button"
           className="button"
-          aria-pressed={selected(key)}
+          aria-pressed={accepted(key)}
           disabled={disabled}
           aria-disabled={busy}
           onClick={() => !busy && choose([key], 'accepted')}
         >
-          {selected(key) && <span aria-hidden="true">✓ </span>}
+          {accepted(key) && <span aria-hidden="true">✓ </span>}
           {t('Accept suggestion')}
         </button>
         <button
@@ -117,7 +120,7 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
     void submit(async () => {
       if (Object.entries(texts).some(([key, text]) => selected(key) && !text.trim()))
         throw new Error(t('Fill in the empty text or reject the suggestion.'));
-      const changes = review.apply((key) => !partial || selected(key), texts);
+      const changes = review.apply(selected, texts);
       if (!changes.content.blocks.length) throw new Error(t('Keep at least one resume section.'));
       await api(path, { name: draft.name, revision: draft.revision, ...changes }, 'PATCH');
       setTexts({});
@@ -189,7 +192,10 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
                 {t('Reject all changes')}
               </button>
               <span role="status">
-                {t('Selected changes: {count}', { count: keys.filter(selected).length })}
+                {t('Changes that will be saved: {count} of {total}', {
+                  count: keys.filter(selected).length,
+                  total: keys.length,
+                })}
               </span>
             </div>
           )}

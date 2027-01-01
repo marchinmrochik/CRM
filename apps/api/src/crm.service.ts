@@ -13,7 +13,14 @@ import { z } from 'zod';
 import type { Prisma } from './generated/prisma/client';
 import { Database } from './database';
 import { applicationDetails } from './application-details';
-import { statuses, companyInput, vacancyInput, transitionInput, transitionProblem } from './domain';
+import {
+  statuses,
+  companyInput,
+  vacancyInput,
+  statusOptions,
+  transitionInput,
+  transitionProblem,
+} from './domain';
 import { storagePath } from './config';
 import { checkResumePdf } from './resume-readback';
 import { profileSchema, contentSchema } from './resume.domain';
@@ -354,7 +361,13 @@ export class CrmService {
       ],
       { isolationLevel: 'RepeatableRead' },
     );
-    return { items, total, page: filter.page, pageSize, sources: sources.map((v) => v.source) };
+    return {
+      items: items.map((item) => ({ ...item, ...statusOptions(item) })),
+      total,
+      page: filter.page,
+      pageSize,
+      sources: sources.map((v) => v.source),
+    };
   }
   async addNote(ownerId: string, id: string, body: unknown) {
     await this.application(ownerId, id);

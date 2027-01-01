@@ -126,7 +126,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 )}
               </div>
             ))}
-            <AddForm title={t('New action')}>
+            <AddForm key={a.actions.length} title={t('New action')}>
               <Form
                 submit={t('Add next action')}
                 onSubmit={(data) =>
@@ -205,7 +205,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 )}
               </div>
             ))}
-            <AddForm title={t('New interview')}>
+            <AddForm key={a.interviews.length} title={t('New interview')}>
               <Form
                 submit={t('Schedule interview')}
                 onSubmit={(data) =>

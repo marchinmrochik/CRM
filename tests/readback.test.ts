@@ -74,6 +74,8 @@ it('checks every field and rejects unreadable, missing and reordered text', asyn
   expect(
     vacancyTerms('C++ C# .NET JS Java React React', 'ReactJS, C# and JavaScript, .NET'),
   ).toEqual({ present: ['C#', '.NET'], missing: ['C++', 'JS', 'Java', 'React'] });
+  const vacancy = 'Orchid Travel\nRequirements:\n- Strong React\n- Docker\nWe offer:\n- Vacation';
+  expect(vacancyTerms(vacancy, 'React')).toEqual({ present: ['React'], missing: ['Docker'] });
 });
 
 import { vacancyChecks } from '../apps/web/lib/vacancy-checks';

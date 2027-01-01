@@ -26,6 +26,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { quickInput, saveQuickEntry } from './quick-entry';
 import { CrmService, parse } from './crm.service';
+import { statusOptions } from './domain';
 import { Owner } from './owner';
 
 @ApiTags('Manual CRM')
@@ -171,8 +172,9 @@ export class CrmController {
   @Post('applications') addApplication(@Owner() ownerId: string, @Body() body: unknown) {
     return this.crm.createApplication(ownerId, body);
   }
-  @Get('applications/:id') application(@Owner() ownerId: string, @Param('id') id: string) {
-    return this.crm.application(ownerId, id);
+  @Get('applications/:id') async application(@Owner() ownerId: string, @Param('id') id: string) {
+    const application = await this.crm.application(ownerId, id);
+    return { ...application, ...statusOptions(application) };
   }
   @Patch('applications/:id/details') updateDetails(
     @Owner() ownerId: string,

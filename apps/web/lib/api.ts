@@ -124,6 +124,10 @@ export interface Application {
   };
   resume?: Resume;
   noResume: boolean;
+  /** Statuses that are possible now. */
+  nextStatuses: string[];
+  /** Another status needs a confirmation that the application is open again. */
+  closed: boolean;
   events: {
     id: string;
     type: string;
@@ -138,7 +142,7 @@ export interface Application {
 }
 export type ApplicationRow = Pick<
   Application,
-  'id' | 'revision' | 'status' | 'submittedAt' | 'actions'
+  'id' | 'revision' | 'status' | 'submittedAt' | 'actions' | 'nextStatuses' | 'closed'
 > & {
   resumeId?: string | null;
   vacancy: { title: string; source: string; company: { name: string } };
@@ -177,16 +181,6 @@ export const statuses = [
   'no_response',
   'withdrawn',
 ];
-export const closedStatuses = ['accepted', 'rejected', 'no_response', 'withdrawn'];
-/** Statuses that the API accepts after the present one, so that the menu offers nothing else. */
-export const nextStatuses = (current: string, submitted: boolean) =>
-  statuses.filter(
-    (next) =>
-      next !== current &&
-      (submitted
-        ? next !== 'draft' && (next !== 'accepted' || current === 'offer')
-        : ['applied', 'withdrawn'].includes(next)),
-  );
 export const label = (value: string) =>
   value.replaceAll('_', ' ').replace(/^./, (s) => s.toUpperCase());
 export const date = (value?: string) =>

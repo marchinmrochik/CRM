@@ -36,9 +36,11 @@ export function ApplicationDetails({ application: a }: { application: Applicatio
       )}
       {!!place && <p>{place}</p>}
       {a.url && /^https?:\/\//i.test(a.url) && (
-        <a href={a.url} target="_blank" rel="noreferrer">
-          {t('Vacancy link')}
-        </a>
+        <p>
+          <a href={a.url} target="_blank" rel="noreferrer">
+            {t('Vacancy link')}
+          </a>
+        </p>
       )}
       {a.salaryAmount && (
         <p>

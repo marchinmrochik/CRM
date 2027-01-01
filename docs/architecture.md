@@ -32,6 +32,8 @@
 - Logs contain identifiers and error codes, never personal text or credentials.
 - Prisma models are not returned as a public contract by new endpoints.
 - Interface text exists in English and Russian.
+- The interface never uses `alert` or `confirm` of the browser. Ask with `ask` from `components/confirm.tsx`, and name the action on its button.
+- Lists offer only what the API accepts. The API sends the possible choices, for example `nextStatuses` of an application.
 - Built-in study topics live in `preparation/catalog.data.ts`. Every start of the API adds the missing ones by key and changes nothing else, so a key is permanent and the owner's names, order and hidden entries stay.
 - `preparation/starter.service.ts` fills the question bank from `apps/api/questions` and from `storage/questions`, which Git ignores. It remembers what it offered, so a changed or deleted question never comes back.
 - Only approved questions are used for studying. Select them with `planQuestions` from `preparation/study.service.ts`.

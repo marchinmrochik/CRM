@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { nextStatuses, statuses, type ApplicationRow, type Resume } from '../../lib/api';
+import { statuses, type ApplicationRow, type Resume } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Badge, Dialog } from '../../components/ui';
 import { useRefresh } from '../../components/actions';
@@ -87,7 +87,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
                     onChange={(e) => propose(row, e.target.value)}
                   >
                     <option value="">{t('Move to…')}</option>
-                    {nextStatuses(status, !!row.submittedAt).map((next) => (
+                    {row.nextStatuses.map((next) => (
                       <option key={next} value={next}>
                         {label(next)}
                       </option>

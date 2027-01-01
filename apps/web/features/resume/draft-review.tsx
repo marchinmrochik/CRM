@@ -27,43 +27,6 @@ export function DraftReview({
   };
   return (
     <Dialog wide title={t('Review before publication')} onClose={onClose}>
-      <div className="review-summary">
-        <p className="info-banner">
-          {t(
-            'Every text can still be changed: press Edit next to it. A published version stays as it is, but you can change the draft and publish a new one.',
-          )}
-        </p>
-        <h3>{t('What has changed')}</h3>
-        <p className="muted">
-          {t('Changes are compared with the base draft or the last published version.')}
-        </p>
-        <ChangeList changes={draft.diff} onEdit={edit} />
-        <h3>{t('Requirement coverage')}</h3>
-        {draft.requirements.length ? (
-          draft.requirements.map((r) => (
-            <div className="requirement-review" key={r.id}>
-              <p>{r.quote}</p>
-              <span className={`evidence-status evidence-${r.state}`}>{label(r.state)}</span>
-              <small>
-                {r.factIds
-                  .map((id) => draft.profileSnapshot.facts.find((f) => f.id === id)?.title)
-                  .join(' · ') || t('No supporting evidence')}
-              </small>
-            </div>
-          ))
-        ) : (
-          <p className="muted">
-            {t(
-              'No requirements mapped yet. You can publish a general resume or add requirements for this vacancy.',
-            )}
-          </p>
-        )}
-        <h3>{t('Document preview')}</h3>
-        <p className="muted">
-          {t('Preview shows content; download the PDF to check exact pagination.')}
-        </p>
-        <ResumePreview profile={draft.profileSnapshot} content={draft.content} onEdit={edit} />
-      </div>
       <Form
         submit={t('Publish version and PDF')}
         cancel={t('Back to editing')}
@@ -79,6 +42,43 @@ export function DraftReview({
           await client.invalidateQueries({ queryKey: ['operations'] });
         }}
       >
+        <div className="review-summary">
+          <p className="info-banner">
+            {t(
+              'Every text can still be changed: press Edit next to it. A published version stays as it is, but you can change the draft and publish a new one.',
+            )}
+          </p>
+          <h3>{t('What has changed')}</h3>
+          <p className="muted">
+            {t('Changes are compared with the base draft or the last published version.')}
+          </p>
+          <ChangeList changes={draft.diff} onEdit={edit} />
+          <h3>{t('Requirement coverage')}</h3>
+          {draft.requirements.length ? (
+            draft.requirements.map((r) => (
+              <div className="requirement-review" key={r.id}>
+                <p>{r.quote}</p>
+                <span className={`evidence-status evidence-${r.state}`}>{label(r.state)}</span>
+                <small>
+                  {r.factIds
+                    .map((id) => draft.profileSnapshot.facts.find((f) => f.id === id)?.title)
+                    .join(' · ') || t('No supporting evidence')}
+                </small>
+              </div>
+            ))
+          ) : (
+            <p className="muted">
+              {t(
+                'No requirements mapped yet. You can publish a general resume or add requirements for this vacancy.',
+              )}
+            </p>
+          )}
+          <h3>{t('Document preview')}</h3>
+          <p className="muted">
+            {t('Preview shows content; download the PDF to check exact pagination.')}
+          </p>
+          <ResumePreview profile={draft.profileSnapshot} content={draft.content} onEdit={edit} />
+        </div>
         <label className="check">
           <input required type="checkbox" name="approved" />
           {t('I reviewed every change and confirm the resume accurately reflects my experience.')}
