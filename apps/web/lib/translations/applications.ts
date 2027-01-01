@@ -160,6 +160,7 @@ export const applications: Message[] = [
   ['Contact method', 'Способ связи'],
   ['Contact link', 'Ссылка для связи'],
   ['Vacancy link', 'Ссылка на вакансию'],
+  ['Vacancy link (if there is one)', 'Ссылка на вакансию (если есть)'],
   ['Add contact', 'Добавить контакт'],
   ['Remove contact', 'Убрать контакт'],
   ['Application details updated', 'Данные отклика обновлены'],

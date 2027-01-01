@@ -148,11 +148,10 @@ export function QuickEntry() {
               }}
             >
               <fieldset disabled={busy}>
-                <Field label={t('Vacancy link')}>
+                <Field label={t('Vacancy link (if there is one)')}>
                   <input
                     name="url"
                     type="url"
-                    required
                     maxLength={2048}
                     value={draft.url}
                     onChange={(e) => change({ url: e.target.value })}

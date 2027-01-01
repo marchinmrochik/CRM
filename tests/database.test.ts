@@ -279,6 +279,11 @@ it('matches duplicate links and companies atomically, and rolls back invalid res
   expect(row.noResume).toBe(true);
   expect(row.events.some((e) => e.type === 'status_changed')).toBe(true);
   expect(row.vacancy.company.name).toBe(input.company);
+  const linkless = quickInput.parse({ ...input, title: 'From a message', url: '' });
+  const message = await saveQuickEntry(db, owner, linkless);
+  if (message.duplicate) throw Error('A vacancy without a link was refused');
+  expect((await crm.application(owner, message.id)).url).toBeNull();
+  expect(await saveQuickEntry(db, owner, linkless)).toEqual({ duplicate: true });
   expect(
     await db.company.count({
       where: { ownerId: owner, name: { contains: 'example', mode: 'insensitive' } },

@@ -8,7 +8,11 @@ export const quickInput = vacancyInput
   .omit({ companyId: true })
   .extend({
     company: companyInput.shape.name,
-    url: z.url({ protocol: /^https?$/ }).max(2048),
+    // A vacancy from a message of a recruiter has no link.
+    url: z
+      .union([z.url({ protocol: /^https?$/ }).max(2048), z.literal('')])
+      .default('')
+      .transform((value) => value || null),
     stack: z.string().trim().max(10000).default(''),
     level: z.string().trim().max(200).default(''),
     stopConditions: z.string().trim().max(10000).default(''),
@@ -52,7 +56,7 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
     });
     const same = companies.filter((c) => normal(c.name) === normal(company));
     if (!allowRepeat) {
-      const url = vacancyKey(fields.url);
+      const url = fields.url && vacancyKey(fields.url);
       const saved = await tx.vacancy.findMany({
         where: { ownerId },
         select: { companyId: true, title: true, url: true },
@@ -61,7 +65,7 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
         saved.some((v) => {
           if (same.some((c) => c.id === v.companyId) && normal(v.title) === normal(fields.title))
             return true;
-          if (!v.url || !URL.canParse(v.url)) return false;
+          if (!url || !v.url || !URL.canParse(v.url)) return false;
           return vacancyKey(v.url) === url;
         })
       )

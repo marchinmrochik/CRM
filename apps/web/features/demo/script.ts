@@ -29,8 +29,9 @@ const of = ({ vacancies }: Scene, role: DemoVacancy['role']) =>
 async function addVacancy(stage: Stage, scene: Scene, role: DemoVacancy['role']) {
   const { t } = scene;
   const vacancy = of(scene, role);
-  if (!stage.has(field(t('Vacancy link')))) await stage.click(button(t('Quick add')));
-  await stage.type(t('Vacancy link'), vacancy.url);
+  if (!stage.has(field(t('Vacancy link (if there is one)'))))
+    await stage.click(button(t('Quick add')));
+  await stage.type(t('Vacancy link (if there is one)'), vacancy.url);
   await stage.type(t('Full job description'), vacancy.text);
 }
 async function fillAndSave(stage: Stage, scene: Scene, role: DemoVacancy['role']) {
