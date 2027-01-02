@@ -29,6 +29,12 @@ The app belongs to one folder: a second copy of the project refuses to use or er
 - **Questions** for a senior full stack developer in English and Russian come with the app (`apps/api/questions`) and are added at the start. A question that was deleted or changed never comes back.
 - **More questions** from files in `storage/questions` are added at the next start. The format is the one of Preparation, Import and export. Git ignores this folder: put collections there whose licence does not allow them in a public repository.
 
+## Where vacancies come from
+
+- **Quick add** takes a link and the text of an advertisement on every page.
+- **The browser button** from Settings, Browser button sends the page that is open in the browser to Quick add. It runs only when you click it.
+- **New vacancies** reads one public feed of DOU and hides what your rules leave out. It is off until you turn it on in Applications, New vacancies.
+
 ## AI and voice
 
 Both are optional; everything also works by hand.

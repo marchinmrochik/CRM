@@ -64,6 +64,21 @@ const answers: Partial<Record<AiTaskId, (data: Data) => unknown>> = {
   'letter.draft': ({ vacancy }) => ({
     text: vacancyIn((vacancy as { title: string }).title).letter,
   }),
+  'message.read': ({ letter }) => {
+    const found = /(\d{4}-\d{2}-\d{2}), (\d{2}:\d{2})/.exec(String(letter));
+    const quote = found?.[0] ?? '';
+    return {
+      status: found && { value: 'interview', quote },
+      interview: found && {
+        type: 'technical',
+        date: found[1],
+        time: found[2],
+        timezone: null,
+        quote,
+      },
+      action: null,
+    };
+  },
   'answer.grade': ({ keyPoints, answer }) => ({
     ...compare(keyPoints as { number: number; text: string }[], String(answer)),
     advice: '',

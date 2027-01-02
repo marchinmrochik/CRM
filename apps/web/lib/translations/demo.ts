@@ -109,10 +109,6 @@ export const demo: Message[] = [
     'Из одного профиля получилось три резюме. Каждое можно открыть снова и взять за основу для похожей вакансии.',
   ],
   [
-    'The first company invites Daniel. The status changes, and the interview gets a date.',
-    'Первая компания зовёт Дэниела на собеседование. Меняем статус и назначаем дату.',
-  ],
-  [
     'Before the interview everything is on one page: time, requirements of the company, your own examples and questions to ask.',
     'Перед собеседованием всё на одной странице: время, требования компании, свои примеры и вопросы, которые стоит задать.',
   ],
@@ -176,5 +172,17 @@ export const demo: Message[] = [
   [
     'You send the PDF yourself on the site of the vacancy and mark it here. From this day the app counts the time to a follow-up.',
     'PDF вы отправляете сами на сайте вакансии и отмечаете это здесь. С этого дня приложение считает время до напоминания.',
+  ],
+  [
+    'The first company writes back. The letter is pasted here, and AI finds the new status and the date in it. Each change waits for your click.',
+    'Первая компания отвечает. Письмо вставлено сюда, и ИИ находит в нём новый статус и дату. Каждое изменение ждёт вашего нажатия.',
+  ],
+  [
+    'Thank you for your application! We invite you to a technical interview: {date}, 12:00.',
+    'Спасибо за отклик! Приглашаем на техническое собеседование: {date}, 12:00.',
+  ],
+  [
+    'New vacancies can come by themselves: one feed of DOU, sifted by your rules without AI. In the demo the feed is invented too. You take a vacancy or pass it by with a reason.',
+    'Новые вакансии могут приходить сами: одна лента DOU, просеянная по вашим правилам без ИИ. В демо лента тоже выдуманная. Вакансию вы берёте или пропускаете с причиной.',
   ],
 ];

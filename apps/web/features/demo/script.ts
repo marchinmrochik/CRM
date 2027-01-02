@@ -76,10 +76,9 @@ async function answerTo(question: string) {
   return (items[0]?.keyPoints ?? []).slice(0, 3).join('. ');
 }
 const asked = element('.study-question h2');
-const soon = (days: number, time = '') => {
+const soon = (days: number) => {
   const day = new Date(Date.now() + days * 86400000);
-  const local = new Date(day.getTime() - day.getTimezoneOffset() * 60000).toISOString();
-  return time ? `${local.slice(0, 10)}T${time}` : local.slice(0, 10);
+  return new Date(day.getTime() - day.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 const profile = 'Profile';
 const first = 'Vacancy 1: full stack';
@@ -239,12 +238,22 @@ export const demoSteps: DemoStep[] = [
   },
   {
     chapter: interview,
-    text: 'The first company invites Daniel. The status changes, and the interview gets a date.',
+    text: 'The first company writes back. The letter is pasted here, and AI finds the new status and the date in it. Each change waits for your click.',
     play: async (stage, { t, places }) => {
       await stage.go(places.fullstack);
-      await stage.choose(t('New status'), 'interview');
-      await stage.type(t('Scheduled date'), soon(5, '12:00'));
-      await stage.click(button(t('Update status')));
+      await stage.type(
+        t('Text of the letter'),
+        t(
+          'Thank you for your application! We invite you to a technical interview: {date}, 12:00.',
+          {
+            date: soon(5),
+          },
+        ),
+      );
+      await stage.click(button(t('Read with AI')));
+      await stage.wait(button(t('Change the status')), 40);
+      await stage.show(field(t('Scheduled date')));
+      await stage.click(button(t('Change the status')));
     },
   },
   {
@@ -333,6 +342,16 @@ export const demoSteps: DemoStep[] = [
       await stage.type(t('Question'), t('How would you split a monolith into services?'));
       await stage.click(button(t('Save question')));
       await stage.show(text(t('How would you split a monolith into services?')));
+    },
+  },
+  {
+    chapter: overview,
+    text: 'New vacancies can come by themselves: one feed of DOU, sifted by your rules without AI. In the demo the feed is invented too. You take a vacancy or pass it by with a reason.',
+    play: async (stage, { t }) => {
+      await stage.go('/applications/feed');
+      await stage.click(button(t('Check now')));
+      await stage.wait(button(t('Take it')), 40);
+      await stage.show(button(t('Take it')));
     },
   },
   {
