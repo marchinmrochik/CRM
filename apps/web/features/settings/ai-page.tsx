@@ -14,6 +14,7 @@ import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
 import { AiRoutingForm } from './ai-routing-form';
+import { AiUsage } from './ai-usage';
 import './settings.css';
 
 const active = (status?: string) => ['queued', 'running', 'retrying'].includes(status ?? '');
@@ -66,6 +67,7 @@ export function AiPage() {
             overview={overview.data}
             stored={routing.data}
           />
+          <AiUsage />
           <section className="panel settings-panel">
             <h2>{t('What is sent')}</h2>
             <p>

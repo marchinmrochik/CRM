@@ -14,12 +14,13 @@ const failures: Record<string, AiFailureCode> = {
 /** Deterministic answers for automated tests. It never leaves the process. */
 export const fakeProvider: AiProvider = {
   status: () => 'ready',
-  async generate({ task, input, model, signal }) {
+  async generate({ task, input, model, signal, onUsage }) {
     if (failures[model]) throw new AiError(failures[model]);
     if (model === 'slow')
       await new Promise((_, reject) =>
         signal.addEventListener('abort', () => reject(new AiError('AI_FAILED')), { once: true }),
       );
+    onUsage?.({ inputTokens: 1000, outputTokens: 100 });
     const data = JSON.parse(input) as Record<string, unknown>;
     if (model === 'invalid' || (model === 'invalid-once' && !data.rejectedAnswerProblem))
       return 'not the requested structure';

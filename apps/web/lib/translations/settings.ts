@@ -315,4 +315,18 @@ export const settings: Message[] = [
     'The button works only when you press it and reads only the open page. Nothing is sent to other computers. If a site blocks it, paste the link and the text by hand as before.',
     'Кнопка работает только по нажатию и читает только открытую страницу. На другие компьютеры ничего не уходит. Если сайт её блокирует, вставьте ссылку и текст вручную, как раньше.',
   ],
+  ['What AI has spent', 'Сколько потратил ИИ'],
+  ['No finished AI work in the last {days} days.', 'За последние {days} дн. ИИ ничего не делал.'],
+  [
+    'The last {days} days, as the providers counted. One word is about one or two tokens. How much of your limit is left is shown by the program itself: /usage in Claude Code, /status in Codex.',
+    'Последние {days} дн., по подсчёту самих провайдеров. Одно слово — примерно один-три токена. Сколько осталось от лимита, показывает сама программа: /usage в Claude Code, /status в Codex.',
+  ],
+  ['Task', 'Задача'],
+  ['Tokens read', 'Прочитано токенов'],
+  ['Tokens written', 'Написано токенов'],
+  [
+    'Ready settings: simple tasks go to the quick model and spend less of the limit, resumes and reviews go to the strong one.',
+    'Готовые настройки: простые задачи идут быстрой модели и тратят меньше лимита, резюме и разборы — сильной.',
+  ],
+  ['Recommended for {name}', 'Рекомендуемые для {name}'],
 ];

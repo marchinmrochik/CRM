@@ -72,7 +72,13 @@ describe('AI task runner', () => {
     const result = await run({ 'openai-api': provider });
     expect(result).toEqual({
       output: good,
-      details: { provider: 'openai-api', model: '', repaired: false, shortened: null },
+      details: {
+        provider: 'openai-api',
+        model: '',
+        repaired: false,
+        shortened: null,
+        usage: null,
+      },
     });
   });
   it.each([
@@ -530,7 +536,10 @@ describe('test provider', () => {
     await expect(fake('resume.tailor', model)).rejects.toMatchObject({ code });
   });
   it('simulates a repaired answer and an answer that never comes', async () => {
-    expect((await fake('resume.tailor', 'invalid-once')).details.repaired).toBe(true);
+    const { details } = await fake('resume.tailor', 'invalid-once');
+    expect(details.repaired).toBe(true);
+    // Both requests were paid for.
+    expect(details.usage).toEqual({ inputTokens: 2000, outputTokens: 200 });
     const controller = new AbortController();
     const slow = fake('resume.tailor', 'slow', controller.signal);
     controller.abort();

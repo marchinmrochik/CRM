@@ -22,7 +22,9 @@ The code is in `apps/api/src/ai`. A feature endpoint prepares the input and call
 
 When a stored route no longer fits, for example after a provider was removed, valid parts stay and the rest is off; it never uses the provider from the environment. `GET settings/ai.routing` then returns `valid: false`. A migration that renames a task renames its route too.
 
-Only connection failures and interrupted work are repeated automatically. Everything else that would cost another request waits for the owner. A failure is stored as a code with a fixed text from `errors.ts`.
+Only connection failures and interrupted work are repeated automatically. Everything else that would cost another request waits for the owner. After a used-up limit the owner can let the run wait: it is repeated every hour until the limit opens, and can be cancelled. A failure is stored as a code with a fixed text from `errors.ts`.
+
+A provider reports the tokens of every request through `onUsage`. The sum is stored with a finished run, and `GET ai/usage` adds it up by task.
 
 `GET ai/runs/:id` returns the state and the result, `GET ai/runs?task=&targetId=` the latest run for a record. A result is never applied automatically.
 
@@ -61,6 +63,8 @@ A proposed headline and each ordered block cite one fact. The API keeps the sour
 4. Add its title in `apps/web/lib/operations.ts`, its texts in the translations of the section, and an endpoint in the feature that calls `AiService.start`. Pass `targetId` so that the web app finds the run again, and a `key` when repeated clicks must share one run; it is unique within the task.
 
 ### Add a provider
+
+The recommended models of each program are in `apps/web/lib/ai-settings.ts`. Use only names that always mean the current model.
 
 1. Add the id and the name for the owner to `providerNames` in `provider.ts` and implement `AiProvider` in `providers/<id>.ts`. `status` is quick and spends no request. `generate` stops on `signal`, limits the output and throws `AiError` or `InvalidAnswer`.
 2. Register it in `providers/index.ts`. The web app gets the name from the API and needs no change.

@@ -1,4 +1,5 @@
 import { InvalidAnswer } from '../../errors';
+import { usageOf } from '../../provider';
 import { CliProvider, failureOf } from './cli-provider';
 import type { RunResult } from './program';
 
@@ -57,6 +58,7 @@ interface Event {
   message?: string;
   error?: { message?: string };
   item?: { type?: string; text?: string };
+  usage?: Record<string, unknown>;
 }
 /** Codex with the owner's ChatGPT subscription. */
 export class CodexCliProvider extends CliProvider {
@@ -114,14 +116,13 @@ export class CodexCliProvider extends CliProvider {
     ];
     return names.filter((name) => !harmless.has(name));
   }
+  protected usage({ stdout }: RunResult) {
+    const { usage = {} } = eventsIn(stdout).findLast((event) => event.usage) ?? {};
+    // The remembered part is already inside the input here.
+    return usageOf([usage.input_tokens], usage.output_tokens);
+  }
   protected answer({ code, stdout, stderr }: RunResult) {
-    const events = stdout.split('\n').flatMap((line): Event[] => {
-      try {
-        return [JSON.parse(line) as Event];
-      } catch {
-        return [];
-      }
-    });
+    const events = eventsIn(stdout);
     const failed = events.findLast((event) => event.type === 'turn.failed');
     if (failed) throw failureOf(failed.error?.message ?? '');
     if (code !== 0 || !events.some((event) => event.type === 'turn.completed'))
@@ -135,6 +136,15 @@ export class CodexCliProvider extends CliProvider {
     }
   }
 }
+const eventsIn = (stdout: string) =>
+  stdout.split('\n').flatMap((line): Event[] => {
+    try {
+      const event = JSON.parse(line) as Event | null;
+      return event && typeof event === 'object' ? [event] : [];
+    } catch {
+      return [];
+    }
+  });
 /** Full names, and the ones that a tool for scripts lists as headings of its description. */
 function toolNames(tools: Tool[] = [], group = ''): string[] {
   return tools.flatMap(({ tools: nested, name, type, description = '' }) =>

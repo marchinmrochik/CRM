@@ -24,6 +24,8 @@ export interface AiRun<T = unknown> {
   errorCode: string | null;
   message: string | null;
   canRetry: boolean;
+  /** The run waits until this time, because the limit was used up. */
+  waitsUntil: string | null;
   /** The provider that the owner may try after a failure. */
   fallback: AiProvider | null;
 }
@@ -79,7 +81,8 @@ export function useAiTask<T>(
       const search = new URLSearchParams({ task, ...(targetId ? { targetId } : {}) });
       return (await api<{ run: AiRun<T> | null }>(`ai/runs?${search}`)).run;
     },
-    refetchInterval: (current) => (isActiveRun(current.state.data) ? 1500 : false),
+    refetchInterval: ({ state: { data } }) =>
+      data?.waitsUntil ? 30000 : isActiveRun(data) ? 1500 : false,
   });
   const run = query.data ?? null;
 
@@ -130,8 +133,8 @@ export function useAiTask<T>(
       return started;
     },
     /** `fallback` is the provider offered by the run; the server refuses any other. */
-    retry: (fallback: string | null = null) =>
-      send(runKey, `ai/runs/${run?.id}/retry`, { fallback }),
+    retry: (fallback: string | null = null, later = false) =>
+      send(runKey, `ai/runs/${run?.id}/retry`, { fallback, later }),
     cancel: () => send(runKey, `ai/runs/${run?.id}/cancel`, {}),
   };
 }
@@ -147,7 +150,7 @@ export function AiStateNote({ state, manual }: { state?: Availability; manual: s
 }
 /** Everything about a run except its result. `manual` says how to do the same work without AI. */
 export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>; manual: string }) {
-  const { t, locale } = useLocale();
+  const { t, locale, date } = useLocale();
   const count = (value: number) => new Intl.NumberFormat(locale).format(value);
   const { state, run } = ai;
   const button = (text: string, onClick: () => Promise<unknown>) => (
@@ -162,11 +165,16 @@ export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>;
         <AiStateNote state={state} manual={manual} />
         {isActiveRun(run) && (
           <p>
-            {t(
-              run!.status === 'retrying'
-                ? 'The first try did not work. AI will try again in a moment.'
-                : 'AI is working. This can take a few minutes; you can leave this page.',
-            )}
+            {run!.waitsUntil
+              ? t('The usage limit is reached. AI will try again by itself: {date}. {manual}', {
+                  date: date(run!.waitsUntil),
+                  manual,
+                })
+              : t(
+                  run!.status === 'retrying'
+                    ? 'The first try did not work. AI will try again in a moment.'
+                    : 'AI is working. This can take a few minutes; you can leave this page.',
+                )}
           </p>
         )}
         {run?.status === 'cancelled' && <p>{t('Cancelled. Nothing was changed.')}</p>}
@@ -192,6 +200,8 @@ export function AiTaskStatus({ ai, manual }: { ai: ReturnType<typeof useAiTask>;
             button(t('Try with {provider}', { provider: run.fallback.name }), () =>
               ai.retry(run.fallback!.id),
             )}
+          {run.errorCode === 'AI_LIMIT' &&
+            button(t('Repeat by itself when the limit opens'), () => ai.retry(null, true))}
         </div>
       )}
     </div>

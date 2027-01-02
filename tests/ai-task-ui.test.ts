@@ -28,6 +28,7 @@ const run = (value: Partial<AiRun>): AiRun => ({
   errorCode: null,
   message: null,
   canRetry: false,
+  waitsUntil: null,
   fallback: null,
   ...value,
 });
@@ -170,9 +171,26 @@ describe('AI task in the interface', () => {
     expect(await screen.findByRole('button', { name: 'Try again' })).toBeTruthy();
     await click('Try with New Provider');
     await waitFor(() =>
-      expect(api).toHaveBeenCalledWith('ai/runs/run/retry', { fallback: 'new-provider' }),
+      expect(api).toHaveBeenCalledWith('ai/runs/run/retry', {
+        fallback: 'new-provider',
+        later: false,
+      }),
     );
     expect(await screen.findByText(/will try again in a moment/)).toBeTruthy();
+  });
+  it('waits for the limit after a click and says when it tries again', async () => {
+    mount({
+      [latest()]: {
+        run: run({ status: 'failed', errorCode: 'AI_LIMIT', message: 'Limit.', canRetry: true }),
+      },
+      'ai/runs/run/retry': run({ status: 'retrying', waitsUntil: '2027-01-02T12:00:00.000Z' }),
+    });
+    await click('Repeat by itself when the limit opens');
+    await waitFor(() =>
+      expect(api).toHaveBeenCalledWith('ai/runs/run/retry', { fallback: null, later: true }),
+    );
+    expect(await screen.findByText(/will try again by itself: 2 Jan 2027.*by hand/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
   });
   it('drops an outdated offer when the server refuses it', async () => {
     const failed = { status: 'failed', message: 'Request failed.', canRetry: true } as const;

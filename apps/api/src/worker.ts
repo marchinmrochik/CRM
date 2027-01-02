@@ -28,7 +28,7 @@ import {
   workerAi,
 } from './ai/providers';
 import { overallState, routeFor } from './ai/routing';
-import { AiService, type RetryChoice } from './ai/ai.service';
+import { AiService, limitPause, type RetryChoice } from './ai/ai.service';
 import { AiError } from './ai/errors';
 import type { Contacts } from './ai/redaction';
 import { runAiTask } from './ai/runner';
@@ -269,7 +269,9 @@ const worker = new Worker(
                     'Execution failed. Check worker service health and retry.',
                     true,
                   );
-      await operations.fail(run.id, attempt.id, safe);
+      const waits = safe.code === 'AI_LIMIT' && (run.details as RetryChoice).later;
+      const again = waits ? new Date(Date.now() + limitPause) : undefined;
+      await operations.fail(run.id, attempt.id, safe, false, again);
     } finally {
       clearInterval(timer);
       active.delete(controller);

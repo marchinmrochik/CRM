@@ -26,6 +26,12 @@ export type ProviderStatus =
 /** Characters accepted from a provider. Adapters stop reading here, the runner checks again. */
 export const MAX_OUTPUT_CHARS = 150_000;
 
+/** What a request cost the limits of the owner, as the provider counted it. */
+export interface AiUsage {
+  /** Everything that the model read, with the parts that the provider had remembered. */
+  inputTokens: number;
+  outputTokens: number;
+}
 export interface AiRequest {
   task: string;
   instructions: string;
@@ -37,6 +43,8 @@ export interface AiRequest {
   model: string;
   outputTokens: number;
   signal: AbortSignal;
+  /** Called also for an answer that is not usable: it was paid for. */
+  onUsage?: (usage: AiUsage) => void;
 }
 /** Returns the parsed answer. Throws `AiError`, or `InvalidAnswer` when the answer is not readable. */
 export interface AiProvider {
@@ -46,5 +54,13 @@ export interface AiProvider {
   /** Looks again at what can change outside the app. Spends no request. */
   refresh?(): Promise<void>;
   version?(): string | null;
+}
+/** Adds up the counters that are there. Undefined when the provider counted nothing. */
+export function usageOf(input: unknown[], output: unknown): AiUsage | undefined {
+  const count = (value: unknown) =>
+    typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
+  const inputTokens = input.reduce<number>((sum, value) => sum + count(value), 0);
+  const outputTokens = count(output);
+  return inputTokens || outputTokens ? { inputTokens, outputTokens } : undefined;
 }
 export type AiProviders = Partial<Record<ProviderId, AiProvider>>;

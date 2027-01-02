@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { childEnvironment } from '../../child-environment';
 import { AiError, InvalidAnswer } from '../../errors';
-import type { AiProvider, AiRequest, ProviderStatus } from '../../provider';
+import type { AiProvider, AiRequest, AiUsage, ProviderStatus } from '../../provider';
 import {
   findProgram,
   inEmptyFolder,
@@ -52,6 +52,8 @@ export abstract class CliProvider implements AiProvider {
   /** Names of the tools in a request that could read files, run commands or browse. */
   protected abstract dangerousTools(request: Record<string, unknown>): string[];
   protected abstract answer(result: RunResult): unknown;
+  /** Counters of the program. Never throws, because the answer matters more. */
+  protected abstract usage(result: RunResult): AiUsage | undefined;
 
   status() {
     return this.state;
@@ -73,7 +75,7 @@ export abstract class CliProvider implements AiProvider {
       });
     return this.refreshing;
   }
-  async generate({ instructions, input, schema, model, signal }: AiRequest) {
+  async generate({ instructions, input, schema, model, signal, onUsage }: AiRequest) {
     if (model && !modelName.test(model)) throw new AiError('AI_NOT_CONFIGURED');
     if (!this.found) await this.refresh();
     const { found } = this;
@@ -95,6 +97,8 @@ export abstract class CliProvider implements AiProvider {
       }
       throw new AiError('AI_FAILED');
     });
+    const usage = this.usage(result);
+    if (usage) onUsage?.(usage);
     try {
       return this.answer(result);
     } catch (error) {

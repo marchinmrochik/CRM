@@ -45,7 +45,11 @@ const request: AiRequest = {
   signal: new AbortController().signal,
 };
 const completed = (content: unknown) =>
-  Response.json({ status: 'completed', output: [{ content: [content] }] });
+  Response.json({
+    status: 'completed',
+    output: [{ content: [content] }],
+    usage: { input_tokens: 5, output_tokens: 7 },
+  });
 const respond = (response: Response) =>
   new OpenAiProvider('test-only-key', 'test-model', async () => response).generate(request);
 const empty = { headline: null, blocks: [], requirements: [] };
@@ -70,7 +74,12 @@ describe('OpenAI adapter without network or API keys', () => {
       signal: request.signal,
     });
     expect(output).toMatchObject(empty);
-    expect(details).toMatchObject({ provider: 'openai-api', repaired: false, shortened: null });
+    expect(details).toMatchObject({
+      provider: 'openai-api',
+      repaired: false,
+      shortened: null,
+      usage: { inputTokens: 5, outputTokens: 7 },
+    });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, options] = fetcher.mock.calls[0];
     expect(url).toBe('https://api.openai.com/v1/responses');

@@ -24,7 +24,12 @@ export type AiAvailability = ReturnType<typeof taskState> | 'worker_unavailable'
 /** Stored with a run while the owner's choice of the fallback provider is in force. */
 export interface RetryChoice {
   fallback?: ProviderId;
+  /** Each time the limit is still used up, the run waits again instead of failing. */
+  later?: true;
 }
+/** Limits of a subscription open again after some hours, so an hour between tries is enough. */
+export const limitPause = 60 * 60000;
+const usageDays = 7;
 export interface ProviderView {
   id: ProviderId;
   name: string;
@@ -45,6 +50,8 @@ export interface AiRunView {
   errorCode: string | null;
   message: string | null;
   canRetry: boolean;
+  /** The run waits until this time, because the limit was used up. */
+  waitsUntil: Date | null;
   /** Set when the owner may repeat a failed run with the fallback provider. */
   fallback: ProviderView | null;
 }
@@ -169,18 +176,55 @@ export class AiService {
     return { run: run && (await this.view(ownerId, run)) };
   }
   async retry(ownerId: string, id: string, body: unknown) {
-    const { fallback } = parse(
-      z.object({ fallback: z.enum(providerIds).nullable() }).strict(),
+    const { fallback, later } = parse(
+      z
+        .object({
+          fallback: z.enum(providerIds).nullable(),
+          later: z.boolean().default(false),
+        })
+        .strict(),
       body,
     );
     const run = await this.find(ownerId, id);
+    if (later && (fallback || run.errorCode !== 'AI_LIMIT'))
+      throw new BadRequestException('Only a run that met the usage limit can wait for it.');
     if (fallback && fallback !== (await this.offeredFallback(ownerId, run)))
       throw new ConflictException({
         code: 'AI_FALLBACK_CHANGED',
         message: aiFailures.AI_FALLBACK_CHANGED.message,
       });
-    const choice = (fallback ? { fallback } : {}) satisfies RetryChoice;
-    return this.view(ownerId, await this.operations.retry(ownerId, id, choice));
+    const choice: RetryChoice = { ...(fallback && { fallback }), ...(later && { later }) };
+    const at = later ? new Date(Date.now() + limitPause) : undefined;
+    const next = await this.operations.retry(ownerId, id, { ...choice }, at);
+    return this.view(ownerId, next);
+  }
+  /** What finished runs of the last days took, by task. Failed ones are not counted. */
+  async usage(ownerId: string) {
+    const rows = await this.operations.db.operationRun.findMany({
+      where: {
+        ownerId,
+        kind: { in: Object.keys(aiTasks) },
+        status: 'succeeded',
+        completedAt: { gte: new Date(Date.now() - usageDays * 86400000) },
+      },
+      select: { kind: true, details: true },
+    });
+    const tasks = new Map<string, { runs: number; inputTokens: number; outputTokens: number }>();
+    for (const { kind, details } of rows) {
+      const { usage } = details as Partial<AiRunDetails>;
+      const sum = tasks.get(kind) ?? { runs: 0, inputTokens: 0, outputTokens: 0 };
+      tasks.set(kind, {
+        runs: sum.runs + 1,
+        inputTokens: sum.inputTokens + (usage?.inputTokens ?? 0),
+        outputTokens: sum.outputTokens + (usage?.outputTokens ?? 0),
+      });
+    }
+    return {
+      days: usageDays,
+      tasks: [...tasks]
+        .map(([task, sum]) => ({ task, ...sum }))
+        .sort((a, b) => b.inputTokens + b.outputTokens - a.inputTokens - a.outputTokens),
+    };
   }
   async cancel(ownerId: string, id: string) {
     await this.find(ownerId, id);
@@ -217,6 +261,8 @@ export class AiService {
       errorCode: failed ? run.errorCode : null,
       message: failed ? run.errorReason : null,
       canRetry: failed && run.retryable && run.maxAttempts < 30,
+      waitsUntil:
+        run.status === 'retrying' && (run.details as RetryChoice).later ? run.nextAttemptAt : null,
       fallback: fallback && providerView(fallback),
     };
   }

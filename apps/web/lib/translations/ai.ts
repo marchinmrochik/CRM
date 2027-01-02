@@ -160,4 +160,13 @@ export const ai: Message[] = [
   ['Model (empty: the usual one)', 'Модель (пусто: обычная)'],
   ['Save AI settings', 'Сохранить настройки ИИ'],
   ['Check of an AI connection', 'Проверка подключения ИИ'],
+  [
+    'The usage limit is reached. AI will try again by itself: {date}. {manual}',
+    'Лимит исчерпан. ИИ попробует снова сам: {date}. {manual}',
+  ],
+  ['Repeat by itself when the limit opens', 'Повторить само, когда лимит откроется'],
+  [
+    'Only a run that met the usage limit can wait for it.',
+    'Ждать лимита может только запрос, который в него упёрся.',
+  ],
 ];

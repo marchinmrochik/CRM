@@ -2,7 +2,14 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import type { AiOverview, Route, RouteStep, Routing } from '../../lib/ai-settings';
+import {
+  recommendedFor,
+  recommendedRouting,
+  type AiOverview,
+  type Route,
+  type RouteStep,
+  type Routing,
+} from '../../lib/ai-settings';
 import { operationTitles } from '../../lib/operations';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
@@ -48,6 +55,9 @@ export function AiRoutingForm({ overview, stored }: { overview: AiOverview; stor
     }
   };
   const own = Object.keys(value.tasks).length;
+  const usable = overview.providers.filter(
+    ({ id, status }) => recommendedFor.includes(id) && status === 'ready',
+  );
   return (
     <section className="panel settings-panel">
       <h2>{t('Who does the work')}</h2>
@@ -62,6 +72,27 @@ export function AiRoutingForm({ overview, stored }: { overview: AiOverview; stor
             name: t(overview.defaultProvider?.name ?? 'No AI'),
           })}
         </p>
+      )}
+      {usable.length > 0 && (
+        <div className="recommended">
+          <p>
+            {t(
+              'Ready settings: simple tasks go to the quick model and spend less of the limit, resumes and reviews go to the strong one.',
+            )}
+          </p>
+          <div className="button-row">
+            {usable.map(({ id, name }) => (
+              <button
+                key={id}
+                type="button"
+                className="button"
+                onClick={() => setValue(recommendedRouting(id, overview))}
+              >
+                {t('Recommended for {name}', { name })}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
       <fieldset className="plain-fieldset">
         <legend>{t('All tasks')}</legend>

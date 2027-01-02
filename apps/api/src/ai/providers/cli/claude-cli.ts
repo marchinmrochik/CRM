@@ -1,4 +1,5 @@
 import { AiError, InvalidAnswer } from '../../errors';
+import { usageOf } from '../../provider';
 import { CliProvider, failureOf } from './cli-provider';
 import type { RunResult } from './program';
 
@@ -10,6 +11,7 @@ interface Report {
   stop_reason?: string | null;
   result?: string;
   structured_output?: unknown;
+  usage?: Record<string, unknown>;
 }
 /** Claude Code with the owner's Claude subscription. */
 export class ClaudeCliProvider extends CliProvider {
@@ -55,6 +57,17 @@ export class ClaudeCliProvider extends CliProvider {
     return ((tools ?? []) as { name?: string; type?: string }[])
       .map((tool) => tool.name ?? tool.type ?? 'unknown')
       .filter((name) => !harmless.has(name));
+  }
+  protected usage({ stdout }: RunResult) {
+    try {
+      const { usage = {} } = JSON.parse(stdout) as Report;
+      return usageOf(
+        [usage.input_tokens, usage.cache_creation_input_tokens, usage.cache_read_input_tokens],
+        usage.output_tokens,
+      );
+    } catch {
+      return undefined;
+    }
   }
   protected answer({ stdout }: RunResult) {
     let report: Report;

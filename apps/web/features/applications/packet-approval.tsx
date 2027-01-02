@@ -38,7 +38,8 @@ export function PacketApproval({
   const text = own ?? a.coverLetter ?? suggestion?.text ?? '';
   const language = chosen ?? a.letterLanguage ?? suggestion?.language ?? locale;
   const warnings = issues?.letter ?? (own === null ? (suggestion?.issues ?? []) : []);
-  const writing = isActiveRun(ai.run);
+  // A letter that waits for the limit does not hold up the resume.
+  const writing = isActiveRun(ai.run) && !ai.run?.waitsUntil;
   const approve = async () => {
     setBusy(true);
     setError(null);

@@ -128,7 +128,7 @@ export class OperationsService {
     return this.create(ownerId, 'diagnostic', null, randomUUID(), data);
   }
   /** `details` replaces a choice made for an earlier retry, so nothing is repeated silently. */
-  async retry(ownerId: string, id: string, details: Prisma.InputJsonValue = {}) {
+  async retry(ownerId: string, id: string, details: Prisma.InputJsonValue = {}, at = new Date()) {
     return this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "OperationRun" WHERE id=${id} AND "ownerId"=${ownerId} FOR UPDATE`;
       const run = await tx.operationRun.findFirst({ where: { id, ownerId } });
@@ -143,7 +143,7 @@ export class OperationsService {
           maxAttempts: { increment: 3 },
           nextTrigger: 'manual_retry',
           nextRequestedBy: ownerId,
-          nextAttemptAt: new Date(),
+          nextAttemptAt: at,
           dispatchedAt: null,
           completedAt: null,
           details,
@@ -258,13 +258,21 @@ export class OperationsService {
       return true;
     });
   }
-  async fail(id: string, attemptId: string, error: OperationError, expiredOnly = false) {
+  /** With `again` the run waits until that time, whatever the kind of the failure. */
+  async fail(
+    id: string,
+    attemptId: string,
+    error: OperationError,
+    expiredOnly = false,
+    again?: Date,
+  ) {
     return this.db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "OperationRun" WHERE id=${id} FOR UPDATE`;
       const run = await tx.operationRun.findUnique({ where: { id } });
       if (!run || run.status !== 'running' || run.activeAttemptId !== attemptId) return false;
       if (expiredOnly && run.leaseUntil && run.leaseUntil > new Date()) return false;
-      const retry = error.automatic && run.attemptCount < run.maxAttempts;
+      const waits = again && run.maxAttempts < 30;
+      const retry = waits || (error.automatic && run.attemptCount < run.maxAttempts);
       await tx.operationAttempt.update({
         where: { id: attemptId },
         data: {
@@ -286,7 +294,8 @@ export class OperationsService {
           errorCode: error.code,
           errorReason: error.message,
           retryable: error.retryable,
-          nextAttemptAt: new Date(Date.now() + retryDelay(run.attemptCount)),
+          maxAttempts: waits ? { increment: 1 } : undefined,
+          nextAttemptAt: waits ? again : new Date(Date.now() + retryDelay(run.attemptCount)),
           nextTrigger: expiredOnly ? 'recovery' : 'automatic_retry',
           nextRequestedBy: 'system',
           completedAt: retry ? null : new Date(),

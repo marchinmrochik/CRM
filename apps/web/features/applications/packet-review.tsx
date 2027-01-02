@@ -6,7 +6,7 @@ import { api, type Application } from '../../lib/api';
 import type { Run } from '../../lib/operations';
 import type { Draft } from '../../lib/resume';
 import { useRefresh } from '../../components/actions';
-import { useAiTask } from '../../components/ai-task';
+import { isActiveRun, useAiTask } from '../../components/ai-task';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
 import { DraftProposal } from '../resume/draft-proposal';
@@ -60,7 +60,7 @@ export function PacketReview({
     );
   const suggested = (proposal.run?.result as { revision: number } | null)?.revision;
   const reviewing = suggested === draft.revision;
-  const waiting = !!proposal.run && working.includes(proposal.run.status);
+  const waiting = isActiveRun(proposal.run) && !proposal.run?.waitsUntil;
   const approval = (changes?: () => Pick<Draft, 'content' | 'requirements'>) => (
     <PacketApproval application={a} draft={draft} changes={changes} />
   );

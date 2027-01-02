@@ -1,5 +1,5 @@
 import { AiError, InvalidAnswer } from '../errors';
-import { MAX_OUTPUT_CHARS, type AiProvider, type AiRequest } from '../provider';
+import { MAX_OUTPUT_CHARS, usageOf, type AiProvider, type AiRequest } from '../provider';
 
 export class OpenAiProvider implements AiProvider {
   constructor(
@@ -10,7 +10,8 @@ export class OpenAiProvider implements AiProvider {
   status() {
     return !this.key ? 'not_configured' : this.defaultModel ? 'ready' : 'needs_model';
   }
-  async generate({ task, instructions, input, schema, model, outputTokens, signal }: AiRequest) {
+  async generate(request: AiRequest) {
+    const { task, instructions, input, schema, model, outputTokens, signal, onUsage } = request;
     let response: Response;
     try {
       response = await this.request('https://api.openai.com/v1/responses', {
@@ -41,7 +42,10 @@ export class OpenAiProvider implements AiProvider {
       await response.body?.cancel().catch(() => {});
       throw new AiError(httpFailure(response.status));
     }
-    return answer(await body(response));
+    const text = await body(response);
+    const usage = usageIn(text);
+    if (usage) onUsage?.(usage);
+    return answer(text);
   }
 }
 function httpFailure(status: number) {
@@ -68,6 +72,14 @@ async function body(response: Response) {
     throw new AiError('AI_UNAVAILABLE');
   }
   throw new InvalidAnswer('The response exceeded the allowed size.');
+}
+function usageIn(text: string) {
+  try {
+    const { usage } = JSON.parse(text) as { usage?: Record<string, unknown> };
+    return usageOf([usage?.input_tokens], usage?.output_tokens);
+  } catch {
+    return undefined;
+  }
 }
 function answer(text: string): unknown {
   let parts: { type: string; text?: string }[];

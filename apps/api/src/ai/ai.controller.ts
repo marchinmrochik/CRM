@@ -29,6 +29,9 @@ export class AiController {
   @Get('tasks') tasks(@Owner() ownerId: string) {
     return this.ai.tasks(ownerId);
   }
+  @Get('usage') usage(@Owner() ownerId: string) {
+    return this.ai.usage(ownerId);
+  }
   @Get('runs') latest(@Owner() ownerId: string, @Query() query: unknown) {
     return this.ai.latest(ownerId, query);
   }

@@ -1,7 +1,7 @@
 import { assertLetterCurrent, proposeLetter, saveLetter } from '../apps/api/src/cover-letter';
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { AiService, type RetryChoice } from '../apps/api/src/ai/ai.service';
+import { AiService, limitPause, type RetryChoice } from '../apps/api/src/ai/ai.service';
 import { AiError, type AiFailureCode } from '../apps/api/src/ai/errors';
 import {
   checkConnection,
@@ -307,6 +307,32 @@ describe('AI runs', () => {
       canRetry: true,
       fallback: null,
     });
+  });
+  it('waits for the limit only after a click, and again while it is used up', async () => {
+    await route({ all: { provider: 'fake', model: 'limit' } });
+    const { id } = await tailor();
+    expect(await work(id)).toMatchObject({ errorCode: 'AI_LIMIT', waitsUntil: null });
+    await expect(ai.retry(owner, id, { fallback: 'fake', later: true })).rejects.toThrow('limit');
+    const waiting = await ai.retry(owner, id, { fallback: null, later: true });
+    expect(waiting.status).toBe('retrying');
+    expect(waiting.waitsUntil!.getTime()).toBeGreaterThan(Date.now() + limitPause - 60000);
+    expect(await operations.claim(id, 2, workerId)).toBeNull();
+    // An hour later the limit is still used up.
+    await db.operationRun.update({ where: { id }, data: { nextAttemptAt: new Date() } });
+    const claim = await operations.claim(id, (await operations.get(owner, id)).generation, 'w');
+    const again = new Date(Date.now() + limitPause);
+    await operations.fail(id, claim!.attempt.id, new AiError('AI_LIMIT'), false, again);
+    expect(await ai.get(owner, id)).toMatchObject({ status: 'retrying', waitsUntil: again });
+    await ai.cancel(owner, id);
+    expect(await ai.get(owner, id)).toMatchObject({ status: 'cancelled', waitsUntil: null });
+  });
+  it('adds up what finished work of the owner took', async () => {
+    await work((await tailor()).id);
+    expect(await ai.usage(owner)).toEqual({
+      days: 7,
+      tasks: [{ task: 'resume.tailor', runs: 1, inputTokens: 1000, outputTokens: 100 }],
+    });
+    expect((await ai.usage('other-owner')).tasks).toEqual([]);
   });
   it.each([
     [{ all: { provider: 'none' } }, 'off', 'AI is off'],

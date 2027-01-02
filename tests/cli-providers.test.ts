@@ -22,7 +22,9 @@ import { findProgram } from '../apps/api/src/ai/providers/cli/program';
 import { firstRequest } from '../apps/api/src/ai/providers/cli/stand-in';
 import { runAiTask } from '../apps/api/src/ai/runner';
 import { answerGrade } from '../apps/api/src/ai/tasks/answer-grade';
-import { nextStep } from '../apps/web/lib/ai-settings';
+import { nextStep, recommendedRouting, type ProviderInfo } from '../apps/web/lib/ai-settings';
+import { aiRoutingSchema } from '../apps/api/src/ai/routing';
+import { aiTasks } from '../apps/api/src/ai/tasks';
 
 const windows = process.platform === 'win32';
 const secrets = {
@@ -42,7 +44,18 @@ const programs = {
     request: { messages: [], tools: [{ name: 'StructuredOutput' }] },
     dangerous: [{ messages: [], tools: [{ name: 'StructuredOutput' }, { name: 'Read' }] }],
     success: (answer: unknown) => ({
-      stdout: JSON.stringify({ is_error: false, result: '', structured_output: answer }),
+      stdout: JSON.stringify({
+        is_error: false,
+        result: '',
+        structured_output: answer,
+        usage: {
+          input_tokens: 10,
+          cache_creation_input_tokens: 200,
+          cache_read_input_tokens: 3000,
+          output_tokens: 50,
+          service_tier: 'standard',
+        },
+      }),
     }),
     failure: (message: string) => ({
       code: 1,
@@ -100,7 +113,10 @@ const programs = {
           type: 'item.completed',
           item: { type: 'agent_message', text: JSON.stringify(answer) },
         }),
-        '{"type":"turn.completed"}',
+        JSON.stringify({
+          type: 'turn.completed',
+          usage: { input_tokens: 3210, cached_input_tokens: 3000, output_tokens: 50 },
+        }),
       ].join('\n'),
     }),
     failure: (message: string) => ({
@@ -261,6 +277,19 @@ describe.each(['claude', 'codex'] as const)('%s', (name) => {
       code: 'AI_NOT_CONFIGURED',
     });
   });
+  it('reports what an answer cost, and nothing when the program does not count', async () => {
+    install(kit.success({ ok: true }));
+    const used = await provider();
+    const costs: unknown[] = [];
+    const onUsage = (usage: unknown) => void costs.push(usage);
+    await used.generate(request({ onUsage }));
+    expect(costs).toEqual([{ inputTokens: 3210, outputTokens: 50 }]);
+    plan(kit.failure(kit.limit));
+    await expect(used.generate(request({ onUsage }))).rejects.toMatchObject({ code: 'AI_LIMIT' });
+    plan({ stdout: 'not json', code: 1 });
+    await expect(used.generate(request({ onUsage }))).rejects.toBeTruthy();
+    expect(costs).toHaveLength(1);
+  });
   it('turns the messages of the program into known failures', async () => {
     install();
     const cases = [
@@ -416,5 +445,35 @@ describe('the next step for the owner', () => {
     expect(step('openai-api', 'not_configured')?.text).toContain('.env');
     expect(step('openai-api', 'needs_model')?.command).toBeUndefined();
     expect(step('openai-api', 'ready')).toBeNull();
+  });
+});
+
+describe('recommended settings', () => {
+  const info = (id: string, status: string): ProviderInfo => ({
+    id,
+    status,
+    name: id,
+    version: null,
+    check: null,
+  });
+  const tasks = Object.keys(aiTasks);
+  it('gives simple tasks to the quick model and resumes to the strong one', () => {
+    const providers = [info('claude-cli', 'ready'), info('codex-cli', 'ready')];
+    const routing = recommendedRouting('claude-cli', { tasks, providers });
+    const codex = { provider: 'codex-cli', model: '' };
+    expect(routing.all).toEqual({ provider: 'claude-cli', model: 'sonnet', fallback: codex });
+    expect(routing.tasks['vacancy.parse'].model).toBe('haiku');
+    expect(routing.tasks['resume.tailor'].model).toBe('opus');
+    expect(routing.tasks).not.toHaveProperty('interview.turn');
+    // The server accepts it as it is.
+    expect(aiRoutingSchema.parse(routing)).toEqual(routing);
+  });
+  it('uses the default model of Codex and no second program that is not ready', () => {
+    const providers = [info('claude-cli', 'not_signed_in'), info('codex-cli', 'ready')];
+    expect(recommendedRouting('codex-cli', { tasks, providers })).toEqual({
+      fallbackRule: 'ask',
+      all: { provider: 'codex-cli', model: '', fallback: null },
+      tasks: {},
+    });
   });
 });

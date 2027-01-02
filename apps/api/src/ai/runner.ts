@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { AiError, allowsFallback, InvalidAnswer } from './errors';
 import { outputJsonSchema } from './output-schema';
-import { MAX_OUTPUT_CHARS, type AiProviders, type ProviderId } from './provider';
+import { MAX_OUTPUT_CHARS, type AiProviders, type AiUsage, type ProviderId } from './provider';
 import { usable, type Route, type RouteStep } from './routing';
 import { createRedactor, type Contacts } from './redaction';
 import type { AiTask, Cut } from './task';
@@ -12,6 +12,8 @@ export interface AiRunDetails {
   /** The first answer was rejected and the second one was accepted. */
   repaired: boolean;
   shortened: { originalChars: number; sentChars: number } | null;
+  /** All requests of this run together. Null when the provider does not count. */
+  usage: AiUsage | null;
 }
 interface RunOptions {
   route: Route;
@@ -71,9 +73,16 @@ export async function runAiTask<I, O>(
     steps[0] = route.fallback;
   } else if (fallbackRule === 'automatic' && route.fallback) steps.push(route.fallback);
   let first: AiError | undefined;
+  let usage: AiUsage | null = null;
+  const onUsage = ({ inputTokens, outputTokens }: AiUsage) => {
+    usage = {
+      inputTokens: (usage?.inputTokens ?? 0) + inputTokens,
+      outputTokens: (usage?.outputTokens ?? 0) + outputTokens,
+    };
+  };
   for (const step of steps)
     try {
-      const answer = await ask(task, parsed.data, prompt, step, redactor, options);
+      const answer = await ask(task, parsed.data, prompt, step, redactor, { ...options, onUsage });
       return {
         output: answer.output,
         details: {
@@ -81,6 +90,7 @@ export async function runAiTask<I, O>(
           model: step.model,
           repaired: answer.repaired,
           shortened,
+          usage,
         },
       };
     } catch (error) {
@@ -97,7 +107,7 @@ async function ask<I, O>(
   prompt: { instructions: string; data: Record<string, unknown> },
   step: RouteStep,
   redactor: ReturnType<typeof createRedactor>,
-  { providers, signal }: RunOptions,
+  { providers, signal, onUsage }: RunOptions & { onUsage: (usage: AiUsage) => void },
 ): Promise<{ output: O; repaired: boolean }> {
   const provider = providers[step.provider];
   if (!provider || !usable(provider.status(), step.model)) throw new AiError('AI_NOT_CONFIGURED');
@@ -140,6 +150,7 @@ async function ask<I, O>(
             model: step.model,
             outputTokens: task.limits.outputTokens,
             signal: controller.signal,
+            onUsage,
           }),
         ]);
         return { output: accept(task, redactor.show(answer), input), repaired };

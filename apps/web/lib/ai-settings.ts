@@ -92,3 +92,46 @@ export const destinations: Record<string, string> = {
   'codex-cli': 'Uses your ChatGPT subscription and its limits. Requests go to OpenAI.',
   'openai-api': 'Uses an API key; every request is paid. Requests go to OpenAI.',
 };
+
+/** How much thinking a task needs. The quick model answers sooner and spends less of the limit. */
+const effort: Record<string, 'light' | 'strong'> = {
+  'vacancy.parse': 'light',
+  'answer.grade': 'light',
+  'message.read': 'light',
+  'resume.tailor': 'strong',
+  'letter.draft': 'strong',
+  'interview.report': 'strong',
+  'interview.debrief': 'strong',
+};
+/**
+ * Names that always mean the current model of their kind. Codex has no such names, so its own
+ * default is used for everything.
+ */
+const models: Record<string, { usual: string; light: string; strong: string }> = {
+  'claude-cli': { usual: 'sonnet', light: 'haiku', strong: 'opus' },
+};
+export const recommendedFor = ['claude-cli', 'codex-cli'];
+/** One program does everything, and the other one waits as the second choice when it is ready. */
+export function recommendedRouting(
+  provider: string,
+  { tasks, providers }: Pick<AiOverview, 'tasks' | 'providers'>,
+): Routing {
+  const second = providers.find(
+    (item) => recommendedFor.includes(item.id) && item.id !== provider && item.status === 'ready',
+  );
+  const route = (kind: 'usual' | 'light' | 'strong'): Route => ({
+    provider,
+    model: models[provider]?.[kind] ?? '',
+    fallback: second ? { provider: second.id, model: models[second.id]?.[kind] ?? '' } : null,
+  });
+  const special = models[provider] ? tasks.filter((task) => effort[task]) : [];
+  return {
+    fallbackRule: 'ask',
+    all: route('usual'),
+    tasks: Object.fromEntries(special.map((task) => [task, route(effort[task])])),
+  };
+}
+export interface AiUsageReport {
+  days: number;
+  tasks: { task: string; runs: number; inputTokens: number; outputTokens: number }[];
+}
