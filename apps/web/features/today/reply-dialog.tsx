@@ -4,6 +4,7 @@ import { api } from '../../lib/api';
 import { useAction } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { Dialog, ErrorNotice } from '../../components/ui';
+import { applicationHref } from '../applications/links';
 
 const replies = [
   {
@@ -45,7 +46,7 @@ export function ReplyDialog({
             void run(async () => {
               await api(`applications/${id}/transition`, { revision, status });
               onClose();
-              if (status === 'interview') router.push(`/applications/${id}#interviews`);
+              if (status === 'interview') router.push(applicationHref(id, 'interviews'));
             })
           }
         >

@@ -145,31 +145,16 @@ export function changeActivity(
     return { ok: true };
   });
 }
-export async function deleteRecord(
-  db: Database,
-  ownerId: string,
-  kind: 'companies' | 'vacancies' | 'applications',
-  id: string,
-  revision: number,
-) {
-  const where = { id, ownerId, revision };
-  if (kind === 'applications')
-    return ensureChange((await db.application.deleteMany({ where })).count);
-  try {
-    const result =
-      kind === 'companies'
-        ? await db.company.deleteMany({ where: { ...where, vacancies: { none: {} } } })
-        : await db.vacancy.deleteMany({ where: { ...where, applications: { none: {} } } });
-    if (result.count) return { ok: true };
-    const exists =
-      kind === 'companies' ? await db.company.count({ where }) : await db.vacancy.count({ where });
-    ensureChange(exists);
-  } catch (error) {
-    if (!(error instanceof Error && 'code' in error && error.code === 'P2003')) throw error;
-  }
-  throw new ConflictException(
-    kind === 'companies'
-      ? 'Move or delete linked vacancies first.'
-      : 'Delete linked applications first or archive the vacancy.',
-  );
+/** The advertisement and the company go together with their last application. */
+export function deleteApplication(db: Database, ownerId: string, id: string, revision: number) {
+  return db.$transaction(async (tx) => {
+    const row = await tx.application.findFirst({
+      where: { id, ownerId },
+      select: { vacancyId: true, vacancy: { select: { companyId: true } } },
+    });
+    ensureChange((await tx.application.deleteMany({ where: { id, ownerId, revision } })).count);
+    await tx.vacancy.deleteMany({ where: { id: row!.vacancyId, applications: { none: {} } } });
+    await tx.company.deleteMany({ where: { id: row!.vacancy.companyId, vacancies: { none: {} } } });
+    return { ok: true };
+  });
 }

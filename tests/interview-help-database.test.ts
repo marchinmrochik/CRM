@@ -15,6 +15,7 @@ import { QuestionsService } from '../apps/api/src/preparation/questions.service'
 import { StudyService } from '../apps/api/src/preparation/study.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { SettingsService } from '../apps/api/src/settings.service';
+import { addApplication } from './synthetic';
 
 const db = new Database();
 const crm = new CrmService(db);
@@ -37,13 +38,12 @@ beforeAll(async () => {
   await catalogs.fill(owner);
   const { technologies } = await catalogs.catalog(owner);
   react = technologies.find((item) => item.key === 'react')!.id;
-  const company = await crm.saveCompany(owner, { name: 'Synthetic Help Company' });
-  const vacancy = await crm.saveVacancy(owner, {
-    companyId: company.id,
+  const application = await addApplication(db, owner, {
+    company: 'Synthetic Help Company',
     title: 'Senior React Engineer',
     description: 'Requirements:\n- React\n- Queues',
   });
-  id = (await crm.createApplication(owner, { vacancyId: vacancy.id })).id;
+  id = application.id;
   await db.candidateProfile.create({
     data: {
       ownerId: owner,

@@ -16,8 +16,13 @@ const categories = {
   technology: 'Technology',
   degree: 'Degree',
 };
-type Issue = { kind: keyof typeof categories; value: string };
-type Suggestion = { revision: number; language: Locale; text: string; issues: Issue[] };
+export type LetterIssue = { kind: keyof typeof categories; value: string };
+export type LetterSuggestion = {
+  revision: number;
+  language: Locale;
+  text: string;
+  issues: LetterIssue[];
+};
 
 export function CoverLetter({ application }: { application: Application }) {
   const { t } = useLocale();
@@ -61,12 +66,18 @@ export function CoverLetter({ application }: { application: Application }) {
   );
 }
 
-function Warnings({ issues }: { issues: Issue[] }) {
+export function LetterWarnings({
+  issues,
+  title = 'Check these facts before saving the letter.',
+}: {
+  issues: LetterIssue[];
+  title?: string;
+}) {
   const { t } = useLocale();
   if (!issues.length) return null;
   return (
     <div role="alert" className="letter-warning">
-      <strong>{t('Check these facts before saving the letter.')}</strong>
+      <strong>{t(title)}</strong>
       <ul>
         {issues.map(({ kind, value }, i) => (
           <li key={i}>
@@ -84,10 +95,10 @@ function LetterEditor({ application, close }: { application: Application; close:
   const [original] = useState(application);
   const [language, setLanguage] = useState<Locale>(original.letterLanguage ?? locale);
   const [text, setText] = useState(original.coverLetter ?? '');
-  const [issues, setIssues] = useState<Issue[]>([]);
+  const [issues, setIssues] = useState<LetterIssue[]>([]);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
-  const ai = useAiTask<Suggestion>('letter.draft', original.id);
+  const ai = useAiTask<LetterSuggestion>('letter.draft', original.id);
   const result = ai.run?.result;
   const current =
     result?.revision === original.revision && result.language === language ? result : null;
@@ -109,7 +120,7 @@ function LetterEditor({ application, close }: { application: Application; close:
     setBusy(true);
     setError(null);
     try {
-      const reply = await api<{ saved: boolean; issues: Issue[] }>(
+      const reply = await api<{ saved: boolean; issues: LetterIssue[] }>(
         path,
         { revision: original.revision, letter: remove ? null : { language, text }, confirmed },
         'PUT',
@@ -167,7 +178,7 @@ function LetterEditor({ application, close }: { application: Application; close:
             <p lang={language} className="description">
               {current.text}
             </p>
-            <Warnings issues={current.issues} />
+            <LetterWarnings issues={current.issues} />
             <button
               className="button"
               disabled={busy}
@@ -201,7 +212,7 @@ function LetterEditor({ application, close }: { application: Application; close:
             }}
           />
         </Field>
-        <Warnings issues={issues} />
+        <LetterWarnings issues={issues} />
         {!!issues.length && (
           <button
             type="button"

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import type { ApplicationRow } from '../../lib/api';
+import { stage, type ApplicationRow } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Badge, Empty } from '../../components/ui';
 import './applications.css';
@@ -10,7 +10,7 @@ export function ApplicationTable({ data }: { data: ApplicationRow[] }) {
   if (!data.length)
     return (
       <Empty title={t('Room for your next opportunity')}>
-        {t('Prepare an application from a saved vacancy. Matching applications will appear here.')}
+        {t('Save a vacancy with the button at the top of the page. Matching records appear here.')}
       </Empty>
     );
   return (
@@ -35,7 +35,7 @@ export function ApplicationTable({ data }: { data: ApplicationRow[] }) {
                 </Link>
               </td>
               <td data-label={t('Status')}>
-                <Badge value={application.status} />
+                <Badge value={stage(application.status)} />
               </td>
               <td data-label={t('Source')}>{known(application.vacancy.source)}</td>
               <td data-label={t('Submitted')}>{date(application.submittedAt)}</td>

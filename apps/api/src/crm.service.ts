@@ -1,4 +1,4 @@
-import { version, ensureChange, touch, interviewTime, scheduleInterview } from './record-changes';
+import { version, touch, interviewTime, scheduleInterview } from './record-changes';
 import {
   BadRequestException,
   ConflictException,
@@ -13,14 +13,8 @@ import { z } from 'zod';
 import type { Prisma } from './generated/prisma/client';
 import { Database } from './database';
 import { applicationDetails } from './application-details';
-import {
-  statuses,
-  companyInput,
-  vacancyInput,
-  statusOptions,
-  transitionInput,
-  transitionProblem,
-} from './domain';
+import { editVacancy } from './quick-entry';
+import { statuses, statusOptions, transitionInput, transitionProblem } from './domain';
 import { storagePath } from './config';
 import { checkResumePdf } from './resume-readback';
 import { profileSchema, contentSchema } from './resume.domain';
@@ -40,11 +34,6 @@ export function parse<T>(schema: z.ZodType<T>, body: unknown): T {
 @Injectable()
 export class CrmService {
   constructor(@Inject(Database) public readonly db: Database) {}
-  async company(ownerId: string, id: string) {
-    const row = await this.db.company.findFirst({ where: { id, ownerId } });
-    if (!row) throw new NotFoundException('Company not found.');
-    return row;
-  }
   async vacancy(ownerId: string, id: string) {
     const row = await this.db.vacancy.findFirst({
       where: { id, ownerId },
@@ -76,83 +65,11 @@ export class CrmService {
     if (!row) throw new NotFoundException('Application not found.');
     return row;
   }
-  async saveCompany(ownerId: string, body: unknown, id?: string) {
-    const data = parse(companyInput, body);
-    if (id) {
-      await this.company(ownerId, id);
-      const [row] = await this.db.company.updateManyAndReturn({
-        where: { id, ownerId, ...parse(version, body) },
-        data: { ...data, revision: { increment: 1 } },
-      });
-      ensureChange(row ? 1 : 0);
-      return row;
-    }
-    return this.db.company.create({ data: { ...data, ownerId } });
-  }
-  async saveVacancy(ownerId: string, body: unknown, id?: string) {
-    const data = parse(vacancyInput, body);
-    const company = await this.company(ownerId, data.companyId);
-    if (company.archived && (!id || (await this.vacancy(ownerId, id)).companyId !== company.id))
-      throw new BadRequestException('Cannot add a vacancy to an archived company.');
-    if (id) {
-      await this.vacancy(ownerId, id);
-      const [row] = await this.db.vacancy.updateManyAndReturn({
-        where: { id, ownerId, ...parse(version, body) },
-        data: { ...data, revision: { increment: 1 } },
-      });
-      ensureChange(row ? 1 : 0);
-      return row;
-    }
-    return this.db.vacancy.create({ data: { ...data, ownerId } });
-  }
-  async createApplication(ownerId: string, body: unknown, preparedResumeId?: string) {
-    const data = parse(
-      z.object({ vacancyId: z.uuid(), allowRepeat: z.boolean().default(false) }),
+  async updateDetails(ownerId: string, id: string, body: unknown) {
+    const { revision, contacts, salary, source, vacancy, ...details } = parse(
+      applicationDetails,
       body,
     );
-    const vacancy = await this.vacancy(ownerId, data.vacancyId);
-    return this.db.$transaction(async (tx) => {
-      // Lock the parent to serialize duplicate submission checks for the same vacancy.
-      await tx.$queryRaw`SELECT id FROM "Vacancy" WHERE id = ${vacancy.id} FOR UPDATE`;
-      if (
-        !data.allowRepeat &&
-        (await tx.application.count({ where: { ownerId, vacancyId: vacancy.id } }))
-      )
-        throw new ConflictException(
-          'An application already exists. Confirm creating a separate application.',
-        );
-      return tx.application.create({
-        data: {
-          ownerId,
-          vacancyId: vacancy.id,
-          resumeId: preparedResumeId,
-          location: vacancy.location,
-          workMode: vacancy.workMode,
-          url: vacancy.url,
-          vacancySnapshot: {
-            title: vacancy.title,
-            company: vacancy.company.name,
-            description: vacancy.description,
-            url: vacancy.url,
-            source: vacancy.source,
-            workMode: vacancy.workMode,
-            location: vacancy.location,
-            eligibility: vacancy.eligibility,
-          },
-          events: {
-            create: {
-              type: 'created',
-              label: 'Application draft created',
-              actor: ownerId,
-              metadata: preparedResumeId ? { resumeId: preparedResumeId } : {},
-            },
-          },
-        },
-      });
-    });
-  }
-  async updateDetails(ownerId: string, id: string, body: unknown) {
-    const { revision, contacts, salary, source, ...details } = parse(applicationDetails, body);
     return this.db.$transaction(async (tx) => {
       const changed = await tx.application.updateMany({
         where: { id, ownerId, revision },
@@ -166,17 +83,7 @@ export class CrmService {
       });
       if (!changed.count)
         throw new ConflictException('Application changed. Reload before retrying.');
-      if (source) {
-        const row = await tx.application.findUniqueOrThrow({ where: { id } });
-        const snapshot = row.vacancySnapshot as Prisma.JsonObject;
-        await tx.application.update({
-          where: { id },
-          data: {
-            vacancySnapshot: { ...snapshot, source },
-            vacancy: { update: { source } },
-          },
-        });
-      }
+      if (source || vacancy) await editVacancy(tx, ownerId, id, { source, ...vacancy });
       const ids = contacts.flatMap((contact) => (contact.id ? [contact.id] : []));
       if (new Set(ids).size !== ids.length)
         throw new BadRequestException('Check the highlighted fields.');
@@ -543,7 +450,7 @@ export class CrmService {
   async exportData(ownerId: string) {
     return this.db.$transaction(
       async (tx) => ({
-        schemaVersion: 14,
+        schemaVersion: 15,
         settings: await tx.setting.findMany({ where: { ownerId } }),
         operations: await tx.operationRun.findMany({
           where: { ownerId },

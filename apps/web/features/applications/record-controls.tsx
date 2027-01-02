@@ -9,48 +9,31 @@ import { Dialog, ErrorNotice, Field, Form } from '../../components/ui';
 import { useAction, useRefresh } from '../../components/actions';
 import { useConfirmLeave } from '../../components/unsaved-changes';
 
-const records = {
-  companies: [
-    'Delete company',
-    'Delete only this company? Linked vacancies must be moved or deleted first.',
-  ],
-  vacancies: [
-    'Delete vacancy',
-    'Delete only this vacancy? Linked applications must be deleted first.',
-  ],
-  applications: [
-    'Delete application',
-    'Delete this application, its history, notes, actions, interviews and contacts? The vacancy and resume files will remain.',
-  ],
-};
-export function DeleteRecord({
-  kind,
-  record,
-}: {
-  kind: keyof typeof records;
-  record: { id: string; revision: number };
-}) {
+export function DeleteApplication({ application }: { application: Application }) {
   const { t } = useLocale();
   const router = useRouter();
   const { error, run } = useAction();
-  const [button, message] = records[kind];
+  const remove = t('Delete application');
   return (
     <div>
       <button
         className="text-button danger"
         type="button"
         onClick={async () => {
-          if (await ask({ text: t(message), action: t(button), danger: true }))
+          const text = t(
+            'Delete this application with its vacancy, history, notes, actions, interviews and contacts? Resume files will remain.',
+          );
+          if (await ask({ text, action: remove, danger: true }))
             void run(async () => {
-              await api(kind + '/' + record.id + '/delete', {
+              await api(`applications/${application.id}/delete`, {
                 confirm: true,
-                revision: record.revision,
+                revision: application.revision,
               });
-              if (kind === 'applications') router.replace('/applications');
+              router.replace('/applications');
             });
         }}
       >
-        {t(button)}
+        {remove}
       </button>
       <ErrorNotice error={error} />
     </div>

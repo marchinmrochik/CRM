@@ -35,7 +35,6 @@ export const common: Message[] = [
   ['Open workspace', 'Войти'],
   ['Owner password', 'Пароль владельца'],
   ['Sign out', 'Выйти'],
-  ['Save vacancy', 'Сохранить вакансию'],
   ['Offers', 'Предложения'],
   ['Export CSV ↓', 'Экспорт CSV ↓'],
   ['Loading applications…', 'Загрузка откликов…'],

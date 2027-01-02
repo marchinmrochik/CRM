@@ -64,11 +64,6 @@ export interface Requirement {
   state: (typeof evidenceStates)[number];
   factIds: string[];
 }
-/** Result of the `resume.analyze` task. */
-export interface ResumeAnalysis {
-  requirements: Requirement[];
-  suggestions: { id: string; factId: string; before: string; after: string; reason: string }[];
-}
 export interface VersionSummary {
   id: string;
   number: number;

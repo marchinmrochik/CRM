@@ -35,7 +35,16 @@ export function PreparationPage() {
       <PageHeader
         title={t('Preparation')}
         subtitle={t('Get ready for interviews at your own pace.')}
-      />
+      >
+        <div className="button-row">
+          <Link className="button" href="/preparation/topics">
+            {t('What to study')}
+          </Link>
+          <Link className="button" href="/preparation/plan">
+            {t('Study plan')}
+          </Link>
+        </div>
+      </PageHeader>
       <ErrorNotice error={error} />
       {!error && !(catalog.data && overview.data && study.data && !loading) && (
         <p role="status">{t('Loading your preparation…')}</p>

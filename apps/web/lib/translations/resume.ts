@@ -38,14 +38,12 @@ export const resume: Message[] = [
     'Exact terms from the vacancy, up to 60. This check cannot predict how a hiring system will rank a resume.',
     'Сравниваем до 60 слов из вакансии по точному совпадению. Проверка не предсказывает оценку системы отбора.',
   ],
-  ['Create application draft with this PDF', 'Создать черновик отклика с этим PDF'],
   ['Application draft', 'Черновик отклика'],
   ['Current application', 'Текущий отклик'],
   ['PDF attached', 'PDF прикреплён'],
   ['Attach this PDF', 'Прикрепить этот PDF'],
   ['Attaching a PDF does not submit the application.', 'Прикрепление PDF не отправляет отклик.'],
   ['PDF attached to application draft', 'PDF прикреплён к черновику отклика'],
-  ['Application draft PDF', 'PDF для отклика'],
   ['Check before tailoring', 'Проверьте перед адаптацией'],
 
   ['Profile updates', 'Изменения профиля'],
@@ -100,12 +98,6 @@ export const resume: Message[] = [
   ['Number', 'Число'],
   ['Employer', 'Работодатель'],
 
-  [
-    'Vacancy changed. Reload before retrying.',
-    'Вакансия изменилась. Обновите страницу и повторите попытку.',
-  ],
-  ['Tailor with AI', 'Адаптировать с ИИ'],
-  ['Create resume draft', 'Создать черновик резюме'],
   ['Resume proposal', 'Предложение по резюме'],
   ['Suggest a tailored resume', 'Подготовить вариант с ИИ'],
   ['You can edit the draft below by hand.', 'Черновик ниже можно редактировать вручную.'],
@@ -213,35 +205,12 @@ export const resume: Message[] = [
   ['Back to application', 'Вернуться к отклику'],
   ['succeeded', 'Успешно'],
   ['configured', 'Настроен'],
-  ['Background tasks and AI suggestions', 'Фоновые задачи и предложения ИИ'],
-  [
-    'AI suggests changes. You decide what enters the draft.',
-    'ИИ предлагает изменения. Вы решаете, что попадёт в черновик.',
-  ],
-  ['Analyze saved draft', 'Анализировать сохранённый черновик'],
   [
     'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
     'Отправить вакансию и подтверждённые факты ИИ-провайдеру. Контактные данные исключены.',
   ],
-  [
-    'Save changes before running or accepting analysis.',
-    'Сохраните изменения перед анализом или принятием предложений.',
-  ],
-  ['Extracted requirements', 'Извлечённые требования'],
-  ['Add reviewed requirements', 'Добавить проверенные требования'],
-  [
-    'I reviewed the quoted requirements and their evidence mapping.',
-    'Я проверил требования и подтверждающие их факты.',
-  ],
-  ['Suggestion accepted', 'Предложение принято'],
-  ['Suggestion rejected', 'Предложение отклонено'],
   ['Accept suggestion', 'Принять предложение'],
   ['Reject suggestion', 'Отклонить предложение'],
-  [
-    'This wording accurately reflects my experience.',
-    'Эта формулировка соответствует моему опыту.',
-  ],
-  ['No wording suggestions returned.', 'Предложений по формулировкам нет.'],
   ['Profile', 'Профиль'],
   [
     'Your confirmed experience is the source of every resume.',
@@ -424,23 +393,6 @@ export const resume: Message[] = [
     'Profile or draft changed. Create or reload the draft.',
     'Профиль или черновик изменился. Создайте черновик заново или обновите его.',
   ],
-  ['Completed analysis not found.', 'Готовый анализ не найден.'],
-  ['Requirements already reviewed.', 'Требования уже проверены.'],
-  [
-    'Analysis evidence is no longer valid.',
-    'Подтверждения из анализа устарели. Запустите новый анализ.',
-  ],
-  ['Suggestion not found.', 'Предложение не найдено.'],
-  ['Suggestion already reviewed.', 'Это предложение уже рассмотрено.'],
-  [
-    'Suggestion source changed. Run a new analysis.',
-    'Исходный текст изменился. Запустите новый анализ.',
-  ],
-  ['Suggestion source is no longer approved.', 'Исходный факт больше не подтверждён.'],
-  [
-    'You can add requirements and edit the wording above yourself, then review and publish the PDF.',
-    'Вы можете сами добавить требования и изменить текст выше, затем проверить и опубликовать PDF.',
-  ],
   [
     'Profile or draft changed before analysis. Review the current draft.',
     'Профиль или черновик изменился до анализа. Проверьте текущий черновик.',
@@ -499,5 +451,20 @@ export const resume: Message[] = [
   [
     'To take facts from a PDF, load it in the profile:',
     'Чтобы взять факты из PDF, загрузите его в профиле:',
+  ],
+  ['Work in the background', 'Фоновые задачи'],
+  [
+    'The PDF gets its own number, never changes and is attached to the application.',
+    'PDF получит номер, не будет меняться и прикрепится к отклику.',
+  ],
+  ['The suggestion was not found.', 'Предложение не найдено.'],
+  [
+    'The evidence of this suggestion is no longer valid.',
+    'Подтверждение этого предложения больше не действует.',
+  ],
+  ['This application was already sent.', 'Этот отклик уже отправлен.'],
+  [
+    'Nothing is saved yet. Change any text right here or reject a suggestion. Everything that stays enters the PDF after your approval below.',
+    'Пока ничего не сохранено. Меняйте любой текст прямо здесь или отклоняйте предложения. Всё, что останется, войдёт в PDF после вашего утверждения внизу.',
   ],
 ];

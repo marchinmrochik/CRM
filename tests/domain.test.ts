@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   transitionProblem,
   vacancyInput,
-  companyInput,
   transitionInput,
   statuses,
   statusOptions,
   terminal,
 } from '../apps/api/src/domain';
+import { quickInput } from '../apps/api/src/quick-entry';
 describe('Application lifecycle', () => {
   it.each(statuses)('rejects an unchanged %s status', (status) =>
     expect(transitionProblem(status, status, status !== 'draft', false)).toBeTruthy(),
@@ -25,13 +25,10 @@ describe('Application lifecycle', () => {
   );
   it('allows acceptance of a recorded offer', () =>
     expect(transitionProblem('offer', 'accepted', true, false)).toBeNull());
-  it.each(['javascript:alert(1)', 'http://example.com', 'data:text/html,test'])(
-    'rejects unsafe company website %s',
-    (website) => expect(companyInput.safeParse({ name: 'Fixture', website }).success).toBe(false),
-  );
   it('bounds company names and revision input', () => {
-    expect(companyInput.safeParse({ name: ' '.repeat(4) }).success).toBe(false);
-    expect(companyInput.safeParse({ name: 'x'.repeat(201) }).success).toBe(false);
+    const { company } = vacancyInput.shape;
+    expect(company.safeParse(' '.repeat(4)).success).toBe(false);
+    expect(company.safeParse('x'.repeat(201)).success).toBe(false);
     expect(transitionInput.safeParse({ status: 'applied', revision: -1 }).success).toBe(false);
     expect(transitionInput.safeParse({ status: 'unknown', revision: 0 }).success).toBe(false);
     expect(
@@ -50,13 +47,9 @@ describe('Application lifecycle', () => {
   it('requires an offer before acceptance', () =>
     expect(transitionProblem('responded', 'accepted', true, false)).toBeTruthy());
   it('preserves unknown eligibility and blocks unsafe source links', () => {
-    const data = {
-      companyId: '00000000-0000-4000-8000-000000000001',
-      title: 'Senior React',
-      description: 'Remote role',
-    };
-    expect(vacancyInput.parse(data).eligibility).toBe('unknown');
-    expect(vacancyInput.safeParse({ ...data, url: 'javascript:alert(1)' }).success).toBe(false);
+    const data = { company: 'Fixture', title: 'Senior React', description: 'Remote role' };
+    expect(quickInput.parse(data).eligibility).toBe('unknown');
+    expect(quickInput.safeParse({ ...data, url: 'javascript:alert(1)' }).success).toBe(false);
   });
 });
 

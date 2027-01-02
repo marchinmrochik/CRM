@@ -17,6 +17,7 @@ import { AskedQuestion } from './asked-question';
 import '../preparation/preparation.css';
 import './applications.css';
 import './interview-help.css';
+import { applicationHref } from './links';
 
 export function DebriefPage({ id }: { id: string }) {
   const { t, locale } = useLocale();
@@ -51,7 +52,7 @@ export function DebriefPage({ id }: { id: string }) {
   return (
     <div className="debrief">
       <p>
-        <Link href={`/applications/${id}`}>{t('← Back to the application')}</Link>
+        <Link href={applicationHref(id, 'interviews')}>{t('← Back to the application')}</Link>
       </p>
       <PageHeader
         title={t('After the interview')}

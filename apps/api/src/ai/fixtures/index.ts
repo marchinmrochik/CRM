@@ -9,7 +9,6 @@ import { interviewDebriefFixture } from './interview-debrief';
 import { interviewReportFixture } from './interview-report';
 import { interviewTurnFixture } from './interview-turn';
 import { questionsGenerateFixture } from './questions-generate';
-import { resumeAnalysisFixture } from './resume-analysis';
 
 /** One valid prepared answer per task, built from the data that the provider receives. */
 export const fixtures: Record<AiTaskId, (data: Record<string, unknown>) => unknown> = {
@@ -17,7 +16,6 @@ export const fixtures: Record<AiTaskId, (data: Record<string, unknown>) => unkno
   'resume.tailor': resumeTailorFixture,
   'resume.import': resumeImportFixture,
   'vacancy.parse': vacancyParseFixture,
-  'resume.analyze': resumeAnalysisFixture,
   'questions.generate': questionsGenerateFixture,
   'answer.grade': answerGradeFixture,
   'interview.turn': interviewTurnFixture,

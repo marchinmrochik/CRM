@@ -26,3 +26,27 @@ export const withProfile = (page: Page) =>
   page.route('**/api/v1/profile', (route) =>
     route.fulfill({ json: { revision: 1, content: { facts: [{ id: 'fact', approved: true }] } } }),
   );
+/** Saves a synthetic vacancy through the API and returns its application. */
+export async function addVacancy(
+  page: Page,
+  fields: { title: string; company: string; description?: string; source?: string },
+): Promise<{ id: string; vacancyId: string }> {
+  const headers = {
+    Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
+    'X-Jobhunt-Client': 'web',
+  };
+  const saved = await page.request.post('/api/v1/applications/quick', {
+    headers,
+    data: { description: 'Synthetic vacancy.', ...fields, allowRepeat: true },
+  });
+  if (!saved.ok()) throw new Error(await saved.text());
+  const { id } = await saved.json();
+  const application = await (await page.request.get(`/api/v1/applications/${id}`)).json();
+  return { id, vacancyId: application.vacancy.id };
+}
+/** Opens one part of an application by its tab. */
+export const openTab = (page: Page, name: string) =>
+  page
+    .getByRole('navigation', { name: 'Parts of the application' })
+    .getByRole('link', { name, exact: true })
+    .click();

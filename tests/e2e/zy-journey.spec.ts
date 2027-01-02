@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { messages, translate, type Locale } from '../../apps/web/lib/translations';
-import { respond, test, expect } from './fixtures';
+import { openTab, respond, test, expect } from './fixtures';
 
 const run = Date.now();
 const local = (days: number) => {
@@ -81,42 +81,41 @@ test('a pasted vacancy becomes an application, a resume, a prepared interview an
     await expect(dialog.getByLabel('Role title · Suggested by AI')).toHaveValue(title, {
       timeout: 30000,
     });
-    await dialog.getByRole('button', { name: 'Save application' }).click();
-    await dialog.getByRole('link', { name: 'Open application' }).click();
+    await dialog.getByRole('button', { name: 'Save and prepare with AI' }).click();
+    await expect(page).toHaveURL(/\/applications\/[^/]+\?tab=documents$/);
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
   });
-  const application = page.url();
-  await test.step('AI suggests a resume and the PDF is attached', async () => {
-    await page.getByRole('link', { name: 'Create tailored resume' }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: 'Create draft' }).click();
-    await expect(page).toHaveURL(/\/resume\/drafts\//);
-    await page.getByRole('button', { name: 'Suggest a tailored resume' }).click();
-    await respond(page, 'yes');
-    await page
-      .getByRole('button', { name: 'Replace draft with proposal' })
-      .click({ timeout: 30000 });
-    await page.getByRole('button', { name: 'Review and publish' }).click();
-    await page.getByRole('dialog').getByRole('checkbox').check();
-    await page.getByRole('button', { name: 'Publish version and PDF' }).click();
-    await expect(page).toHaveURL(/\/resume\/versions\//, { timeout: 30000 });
-    await page.getByRole('button', { name: /Attach/ }).click();
-    // Attaching returns to the application.
-    await expect(page).toHaveURL(application);
+  const application = new URL(page.url()).pathname;
+  await test.step('the resume and the letter are checked once and the PDF attaches itself', async () => {
+    await expect(page.getByRole('heading', { name: 'Suggested resume' })).toBeVisible({
+      timeout: 30000,
+    });
+    const letter = page.getByLabel('Letter text');
+    await expect(letter).toHaveValue(/interested/, { timeout: 30000 });
+    await page.screenshot({ path: 'test-results/screens/packet.png', fullPage: true });
+    await page.getByLabel(/^I checked the resume and the letter/).check();
+    await page.getByRole('button', { name: 'Approve and make the PDF' }).click();
+    await expect(page.getByRole('heading', { name: 'Ready to send' })).toBeVisible({
+      timeout: 30000,
+    });
+    await expect(page.getByRole('link', { name: 'Published version 1' })).toBeVisible();
+    await expect(page.locator('.cover-letter')).toContainText('interested');
   });
   await test.step('the application is sent and an interview is scheduled', async () => {
-    await page.getByLabel('New status').selectOption('applied');
-    await page.getByRole('button', { name: 'Update status' }).click();
-    await expect(page.getByText('Draft → Applied')).toBeVisible();
+    await page.screenshot({ path: 'test-results/screens/ready.png', fullPage: true });
+    await page.getByRole('button', { name: 'Mark as sent' }).click();
+    await expect(page.getByRole('heading', { name: 'Submitted document' })).toBeVisible();
+    await openTab(page, 'Overview');
     await page.getByLabel('New status').selectOption('interview');
-    await page.getByRole('button', { name: 'Update status' }).click();
-    await expect(page.getByText('Applied → Interview')).toBeVisible();
-    await page.getByText('New interview', { exact: true }).click();
+    await page.getByLabel('Interview type').selectOption('technical');
     await page.getByLabel('Scheduled date').fill(local(5));
-    await page.getByRole('button', { name: 'Schedule interview' }).click();
-    await expect(
-      page.getByText('Technical interview').or(page.getByText('Recruiter interview')).first(),
-    ).toBeVisible();
+    await page.getByRole('button', { name: 'Update status' }).click();
+    await expect(page.getByText('Status now: Interview')).toBeVisible();
+    await openTab(page, 'Interviews');
+    await expect(page.getByText('Technical interview')).toBeVisible();
+    await openTab(page, 'Notes and history');
+    await expect(page.getByText('Saved → Applied')).toBeVisible();
+    await expect(page.getByText('Applied → Interview')).toBeVisible();
   });
   await test.step('the vacancy gives topics, questions and a plan', async () => {
     await page.goto('/preparation/topics');
@@ -160,7 +159,7 @@ test('a pasted vacancy becomes an application, a resume, a prepared interview an
     await expect(page.getByText('Prepared summary of the test provider.')).toBeVisible({
       timeout: 20000,
     });
-    await page.goto(application);
+    await page.goto(application + '?tab=interviews');
     await page.getByRole('link', { name: 'Before the interview' }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Vue' })).toBeVisible();
@@ -203,12 +202,13 @@ test('the same path works by hand in Russian on a narrow screen', async ({ page 
     await dialog.getByLabel(t('Company name')).fill(`Пример ${run}`);
     await dialog.getByLabel(t('Role title')).fill('Разработчик');
     await look();
-    await dialog.getByRole('button', { name: t('Save application') }).click();
+    await dialog.getByRole('button', { name: t('Save for later') }).click();
     await dialog.getByRole('link', { name: t('Open application') }).click();
     await expect(page.getByRole('heading', { name: 'Разработчик' })).toBeVisible();
     await look();
     const application = page.url();
-    for (const path of ['/prepare', '/debrief']) {
+    const tabs = ['documents', 'interviews', 'vacancy', 'history'].map((tab) => '?tab=' + tab);
+    for (const path of [...tabs, '/prepare', '/debrief']) {
       await page.goto(application + path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await look();
@@ -217,8 +217,6 @@ test('the same path works by hand in Russian on a narrow screen', async ({ page 
       '/today',
       '/demo',
       '/applications',
-      '/applications/vacancies',
-      '/applications/companies',
       '/applications/statistics',
       '/resume',
       '/resume/profile',
@@ -236,6 +234,7 @@ test('the same path works by hand in Russian on a narrow screen', async ({ page 
       '/preparation/import',
       '/settings',
       '/settings/ai',
+      '/settings/browser',
       '/settings/topics',
       '/settings/voice',
       '/settings/data',

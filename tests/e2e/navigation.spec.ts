@@ -1,10 +1,6 @@
-import { respond, withProfile, test, expect } from './fixtures';
+import { addVacancy, openTab, respond, withProfile, test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-const headers = {
-  Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
-  'X-Jobhunt-Client': 'web',
-};
 const sections = [
   { path: '/today', name: 'Today' },
   { path: '/applications', name: 'Applications' },
@@ -13,14 +9,12 @@ const sections = [
   { path: '/settings', name: 'Settings' },
 ];
 const pages = [
-  { path: '/applications/vacancies', section: 'Applications', name: 'Vacancies' },
-  { path: '/applications/companies', section: 'Applications', name: 'Companies' },
   { path: '/applications/statistics', section: 'Applications', name: 'Statistics' },
   { path: '/resume/profile', section: 'Resume', name: 'Profile' },
-  { path: '/preparation/topics', section: 'Preparation', name: 'What to study' },
-  { path: '/preparation/plan', section: 'Preparation', name: 'Study plan' },
+  { path: '/preparation/topics', section: 'Preparation', name: 'What to study', tab: 'Overview' },
+  { path: '/preparation/plan', section: 'Preparation', name: 'Study plan', tab: 'Overview' },
   { path: '/preparation/questions', section: 'Preparation', name: 'Questions' },
-  { path: '/preparation/import', section: 'Preparation', name: 'Import and export' },
+  { path: '/settings/browser', section: 'Settings', name: 'Browser button' },
   { path: '/settings/topics', section: 'Settings', name: 'Study topics' },
   { path: '/settings/data', section: 'Settings', name: 'Data' },
   { path: '/settings/system', section: 'Settings', name: 'System activity' },
@@ -32,17 +26,8 @@ async function expectPage(page: Page, path: string, name: string, section = name
   await expect(page).toHaveTitle(`${name} · Job Search OS`);
   await expect(menu(page).locator('[aria-current]')).toHaveText(new RegExp(`^${section}`));
 }
-async function createApplication(page: Page, title: string) {
-  const post = async (path: string, data: object) =>
-    (await page.request.post(`/api/v1/${path}`, { headers, data })).json();
-  const company = await post('companies', { name: `Navigation Company ${Date.now()}` });
-  const vacancy = await post('vacancies', {
-    companyId: company.id,
-    title,
-    description: 'Synthetic vacancy.',
-  });
-  return post('applications', { vacancyId: vacancy.id });
-}
+const createApplication = (page: Page, title: string) =>
+  addVacancy(page, { title, company: `Navigation Company ${Date.now()}` });
 test('every section opens by link, survives reload and follows Back and Forward', async ({
   page,
 }) => {
@@ -62,10 +47,10 @@ test('every section opens by link, survives reload and follows Back and Forward'
   }
   await page.reload();
   await expectPage(page, '/settings', 'Settings');
-  for (const { path, name, section } of pages) {
+  for (const { path, name, section, tab = name } of pages) {
     await page.goto(path);
     await expectPage(page, path, name, section);
-    await expect(page.locator('.section-nav [aria-current="page"]')).toHaveText(name);
+    await expect(page.locator('.section-nav [aria-current]')).toHaveText(tab);
   }
   await page.getByTestId('language-switch').selectOption('ru');
   await expect(page).toHaveTitle('Состояние системы · Job Search OS');
@@ -204,8 +189,8 @@ test('creating a resume does not open its window again after Back', async ({ pag
   );
   await withProfile(page);
   const application = await createApplication(page, 'Draft Window Engineer');
-  await page.goto(`/applications/${application.id}`);
-  await page.getByRole('link', { name: 'Create tailored resume' }).click();
+  const { id: source, vacancyId } = application;
+  await page.goto(`/resume?create=true&vacancy=${vacancyId}&application=${source}`);
   await page.getByLabel('Resume name').fill('Synthetic resume');
   await page.getByRole('button', { name: 'Create draft', exact: true }).click();
   await expect(page).toHaveURL(`/resume/drafts/${id}?application=${application.id}`);
@@ -214,7 +199,7 @@ test('creating a resume does not open its window again after Back', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'Resume', exact: true })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('link', { name: 'Back to application' }).click();
-  await expect(page).toHaveURL(`/applications/${application.id}`);
+  await expect(page).toHaveURL(`/applications/${application.id}?tab=documents`);
 });
 test('the menu works from the keyboard', async ({ page }) => {
   await page.goto('/today');
@@ -257,11 +242,31 @@ test('all pages fit a phone and the menu stays within reach', async ({ page }) =
   await expect(page.getByRole('main').getByRole('button', { name: 'Sign out' })).toBeVisible();
 });
 
+test('every part of an application has its own address', async ({ page }) => {
+  const title = 'Tabs ' + randomUUID();
+  const { id } = await createApplication(page, title);
+  await page.goto(`/applications/${id}?tab=vacancy`);
+  await expect(page.getByText('Synthetic vacancy.')).toBeVisible();
+  for (const [name, tab, heading] of [
+    ['Interviews', 'interviews', 'Interviews'],
+    ['Notes and history', 'history', 'Activity timeline'],
+    ['Resume and letter', 'documents', 'Prepare the application'],
+  ]) {
+    await openTab(page, name);
+    await expect(page).toHaveURL(`/applications/${id}?tab=${tab}`);
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+  }
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Activity timeline' })).toBeVisible();
+  await page.goto(`/applications/${id}?tab=unknown`);
+  await expect(page.getByRole('heading', { name: 'Application details' })).toBeVisible();
+});
 test('cancelled navigation keeps notes and vacancy edits', async ({ page }) => {
   const title = 'History ' + randomUUID();
   const { id } = await createApplication(page, title);
   await page.goto('/applications');
   await page.getByRole('link', { name: new RegExp(title) }).click();
+  await openTab(page, 'Notes and history');
   const note = page.locator('textarea[name=content]');
   await note.fill('Synthetic note');
   const cancel = async (action: () => Promise<unknown>) => {
@@ -269,14 +274,13 @@ test('cancelled navigation keeps notes and vacancy edits', async ({ page }) => {
     await respond(page, 'no');
   };
   await cancel(() => page.evaluate(() => history.back()));
-  await expect(page).toHaveURL('/applications/' + id);
+  await expect(page).toHaveURL(`/applications/${id}?tab=history`);
   await expect(note).toHaveValue('Synthetic note');
   await page.getByRole('button', { name: 'Add note', exact: true }).click();
   await expect(note).toHaveValue('');
   await page.goBack();
-  await expect(page).toHaveURL('/applications');
-  await page.getByRole('link', { name: 'Vacancies', exact: true }).click();
-  await page.getByRole('button', { name: 'Save vacancy', exact: true }).click();
+  await expect(page).toHaveURL(`/applications/${id}`);
+  await page.getByRole('button', { name: 'Edit details' }).click();
   const role = page.getByLabel('Role title');
   await role.fill('Keep me');
   for (const width of [1280, 390]) {
@@ -287,7 +291,7 @@ test('cancelled navigation keeps notes and vacancy edits', async ({ page }) => {
   await cancel(() => page.keyboard.press('Escape'));
   await expect(role).toHaveValue('Keep me');
   await cancel(() => page.evaluate(() => history.back()));
-  await expect(page).toHaveURL('/applications/vacancies');
+  await expect(page).toHaveURL(`/applications/${id}`);
   await expect(role).toHaveValue('Keep me');
   await page.keyboard.press('Escape');
   await respond(page, 'yes');

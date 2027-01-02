@@ -1,13 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { CrmService } from '../apps/api/src/crm.service';
 import { Database } from '../apps/api/src/database';
 import { NotificationService } from '../apps/api/src/notifications/notification.service';
 import type { Message } from '../apps/api/src/notifications/sender';
 import { SettingsService } from '../apps/api/src/settings.service';
+import { addApplication } from './synthetic';
 
 const db = new Database();
-const crm = new CrmService(db);
 const settings = new SettingsService(db);
 const owner = `notification-test-${randomUUID()}`;
 const send = vi.fn<(message: Message) => Promise<void>>();
@@ -22,13 +21,8 @@ const at = (minutes: number) => new Date(Date.UTC(2027, 0, 10, 10, minutes));
 let applicationId = '';
 
 beforeAll(async () => {
-  const company = await crm.saveCompany(owner, { name: 'Synthetic Notice Company' });
-  const vacancy = await crm.saveVacancy(owner, {
-    companyId: company.id,
-    title: 'Secret role',
-    description: 'Synthetic',
-  });
-  applicationId = (await crm.createApplication(owner, { vacancyId: vacancy.id })).id;
+  const company = 'Synthetic Notice Company';
+  applicationId = (await addApplication(db, owner, { company, title: 'Secret role' })).id;
   await settings.update(owner, 'application.notifications', {
     version: 0,
     value: { enabled: true, everyMinutes: 60 },

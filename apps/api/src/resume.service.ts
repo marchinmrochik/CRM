@@ -10,6 +10,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Database } from './database';
+import type { Prisma } from './generated/prisma/client';
 import { CrmService, parse } from './crm.service';
 import { storagePath } from './config';
 import { OperationError } from './operation-error';
@@ -122,7 +123,6 @@ export class ResumeService {
         .object({
           name: z.string().trim().min(1).max(160),
           vacancyId: z.uuid(),
-          vacancyRevision: revision.optional(),
         })
         .strict(),
       body,
@@ -131,8 +131,6 @@ export class ResumeService {
       this.profile(ownerId),
       this.crm.vacancy(ownerId, data.vacancyId),
     ]);
-    if (data.vacancyRevision !== undefined && vacancy.revision !== data.vacancyRevision)
-      throw new ConflictException('Vacancy changed. Reload before retrying.');
     if (!profile) throw profileProblem('Save your profile before creating a resume.');
     const snapshot = parse(profileSchema, profile.content);
     const content = fromProfile(snapshot);
@@ -251,7 +249,6 @@ export class ResumeService {
     const vacancy = await this.db.vacancy.findFirst({
       where: { ownerId, id: vacancyId },
       select: {
-        _count: { select: { applications: { where: { ownerId } } } },
         applications: {
           where: { ownerId, status: 'draft', submittedAt: null },
           orderBy: { createdAt: 'desc' },
@@ -259,54 +256,52 @@ export class ResumeService {
         },
       },
     });
-    return {
-      ...report,
-      applications: vacancy?.applications ?? [],
-      canCreate: vacancy?._count.applications === 0,
-    };
+    return { ...report, applications: vacancy?.applications ?? [] };
   }
   async attach(ownerId: string, id: string, body: unknown) {
-    const data = parse(
-      z.union([
-        z.object({ create: z.literal(true) }).strict(),
-        z.object({ applicationId: z.uuid(), revision }).strict(),
-      ]),
-      body,
-    );
+    const data = parse(z.object({ applicationId: z.uuid(), revision }).strict(), body);
     const version = await this.version(ownerId, id);
     const vacancyId = parse(vacancySnapshotSchema, version.vacancySnapshot).id;
     const resumeId = version.artifactId;
     if (!(await this.crm.checkGenerated(ownerId, resumeId)))
       throw new NotFoundException('Resume version not found.');
-    if ('create' in data) {
-      const application = await this.crm.createApplication(ownerId, { vacancyId }, resumeId);
-      return { id: application.id };
-    }
     return this.db.$transaction(async (tx) => {
-      const update = await tx.application.updateMany({
-        where: {
-          id: data.applicationId,
-          ownerId,
-          vacancyId,
-          revision: data.revision,
-          status: 'draft',
-          submittedAt: null,
-        },
-        data: { resumeId, noResume: false, revision: { increment: 1 } },
-      });
-      if (!update.count)
+      const target = { ...data, vacancyId, versionId: id };
+      if (!(await this.pin(tx, ownerId, resumeId, target)))
         throw new ConflictException('Application changed. Reload before retrying.');
-      await tx.applicationEvent.create({
-        data: {
-          applicationId: data.applicationId,
-          type: 'resume_attached',
-          actor: ownerId,
-          label: 'PDF attached to application draft',
-          metadata: { resumeId, versionId: id },
-        },
-      });
       return { id: data.applicationId };
     });
+  }
+  /** Only an application that was not sent takes another PDF. */
+  private async pin(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    resumeId: string,
+    target: { applicationId: string; vacancyId: string; versionId: string; revision?: number },
+  ) {
+    const { applicationId, vacancyId, versionId, revision } = target;
+    const { count } = await tx.application.updateMany({
+      where: {
+        id: applicationId,
+        ownerId,
+        vacancyId,
+        revision,
+        status: 'draft',
+        submittedAt: null,
+      },
+      data: { resumeId, noResume: false, revision: { increment: 1 } },
+    });
+    if (!count) return false;
+    await tx.applicationEvent.create({
+      data: {
+        applicationId,
+        type: 'resume_attached',
+        actor: ownerId,
+        label: 'PDF attached to application draft',
+        metadata: { resumeId, versionId },
+      },
+    });
+    return true;
   }
   async fork(ownerId: string, id: string) {
     const [version, profile] = await Promise.all([
@@ -354,7 +349,7 @@ export class ResumeService {
     ownerId: string,
     id: string,
     body: unknown,
-    operation?: { runId: string; attemptId: string; buffer: Buffer },
+    operation?: { runId: string; attemptId: string; buffer: Buffer; applicationId?: string },
   ) {
     const data = parse(z.object({ revision, approved: z.literal(true) }).strict(), body);
     const row = await this.draft(ownerId, id);
@@ -437,6 +432,13 @@ export class ResumeService {
             where: { id },
             data: { revision: { increment: 1 }, baseline: content, parentVersionId: version.id },
           });
+          if (operation?.applicationId)
+            // An application that was sent meanwhile keeps what was sent.
+            await this.pin(tx, ownerId, artifact.id, {
+              applicationId: operation.applicationId,
+              vacancyId: parse(vacancySnapshotSchema, row.vacancySnapshot).id,
+              versionId: version.id,
+            });
           if (operation) {
             await tx.operationRun.update({
               where: { id: operation.runId },

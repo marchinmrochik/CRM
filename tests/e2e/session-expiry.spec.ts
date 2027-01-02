@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { addVacancy, test, expect } from './fixtures';
 import { readFileSync } from 'node:fs';
 import { parse } from 'dotenv';
 const settings = parse(readFileSync('.env'));
@@ -14,13 +14,10 @@ test('typed text survives an ended session and is cleared by signing out', async
   const post = async (path: string, data: object) =>
     (await page.request.post(`/api/v1/${path}`, { headers, data })).json();
   await post('auth/login', { password });
-  const company = await post('companies', { name: `Session Company ${Date.now()}` });
-  const vacancy = await post('vacancies', {
-    companyId: company.id,
+  const { id } = await addVacancy(page, {
     title: 'Session Engineer',
-    description: 'Synthetic vacancy.',
+    company: `Session Company ${Date.now()}`,
   });
-  const { id } = await post('applications', { vacancyId: vacancy.id });
   const cover = page.getByRole('dialog', { name: 'Sign in again' });
   const signIn = async () => {
     await cover.getByLabel('Owner password').fill(password);
@@ -28,7 +25,7 @@ test('typed text survives an ended session and is cleared by signing out', async
     await expect(cover).toHaveCount(0);
   };
 
-  await page.goto(`/applications/${id}`);
+  await page.goto(`/applications/${id}?tab=history`);
   const note = page.getByRole('textbox', { name: 'Note', exact: true });
   await note.fill('Typed before the session ended.');
   await page.context().clearCookies();
@@ -47,15 +44,14 @@ test('typed text survives an ended session and is cleared by signing out', async
   await expect(page.locator('.note')).toHaveText(/Typed before the session ended\./);
 
   // An open window stays open, and pages that refresh by themselves wait for the sign-in.
-  await page.goto('/applications/vacancies');
-  await page.getByRole('button', { name: 'Save vacancy', exact: true }).click();
+  await page.goto(`/applications/${id}`);
+  await page.getByRole('button', { name: 'Edit details' }).click();
   await page.getByLabel('Role title').fill('Typed in a window');
-  await page.getByLabel('Full job description').fill('Synthetic vacancy.');
   await page.context().clearCookies();
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Save details', exact: true }).click();
   await signIn();
   await expect(page.getByLabel('Role title')).toHaveValue('Typed in a window');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Save details', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Typed in a window' })).toBeVisible();
 
   await page.goto('/settings/system');

@@ -5,37 +5,29 @@ import { CrmService } from '../apps/api/src/crm.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { OperationsService } from '../apps/api/src/operations.service';
 import { AnalyticsService } from '../apps/api/src/analytics.service';
+import { addApplication } from './synthetic';
 const db = new Database(),
   crm = new CrmService(db),
   analytics = new AnalyticsService(db, new OperationsService(db, new ResumeService(db, crm))),
   owner = `analytics-test-${randomUUID()}`;
 let id: string;
 beforeAll(async () => {
-  const company = await crm.saveCompany(owner, { name: 'Synthetic Cohort Company' });
-  const vacancy = await crm.saveVacancy(owner, {
-    companyId: company.id,
+  const application = await addApplication(db, owner, {
+    company: 'Synthetic Cohort Company',
     title: 'React role',
-    description: 'React required',
     source: 'Captured provider',
   });
-  id = (await crm.createApplication(owner, { vacancyId: vacancy.id })).id;
+  id = application.id;
   await crm.transition(owner, id, {
     status: 'applied',
     revision: 0,
     submittedAt: new Date(Date.now() - 86400000).toISOString(),
     noResume: true,
   });
-  await crm.saveVacancy(
-    owner,
-    {
-      companyId: company.id,
-      revision: vacancy.revision,
-      title: 'Changed title',
-      description: 'Changed requirements',
-      source: 'Changed provider',
-    },
-    vacancy.id,
-  );
+  await db.vacancy.update({
+    where: { id: application.vacancyId },
+    data: { title: 'Changed title', source: 'Changed provider' },
+  });
 });
 afterAll(async () => {
   await db.applicationEvent.deleteMany({ where: { application: { ownerId: owner } } });

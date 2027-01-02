@@ -71,7 +71,8 @@ test('the owner adds a technology and combines topics of two directions', async 
     .click();
   await expect(row(page, `What is a process ${run}?`)).toBeVisible();
 
-  await section(page).getByRole('link', { name: 'What to study' }).click();
+  await section(page).getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('link', { name: 'What to study' }).click();
   await expect(page.getByLabel(`Level: ${name}`)).toHaveValue('senior');
   await page.getByRole('checkbox', { name: 'Vue', exact: true }).check();
   await section(page).getByRole('link', { name: 'Overview' }).click();

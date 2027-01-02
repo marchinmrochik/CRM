@@ -13,7 +13,19 @@ import { VacancyChecks } from '../../components/vacancy-checks';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
 import { Comparison } from './change-list';
 
-export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boolean }) {
+/** What the owner accepted, with the wordings that they changed. Throws when a text is empty. */
+export type ProposalChanges = Pick<Draft, 'content' | 'requirements'>;
+
+/** `finish` replaces the button that saves the draft when the proposal is a part of something bigger. */
+export function DraftProposal({
+  draft,
+  disabled,
+  finish,
+}: {
+  draft: Draft;
+  disabled: boolean;
+  finish?: (changes: () => ProposalChanges) => React.ReactNode;
+}) {
   const unavailable = useSearchParams().get('proposal') === 'unavailable';
   const { t, label } = useLocale();
   const ai = useAiTask<Proposal>('resume.tailor', draft.id);
@@ -115,14 +127,16 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
       </div>
     );
   }
+  function collect(): ProposalChanges {
+    if (Object.entries(texts).some(([key, text]) => selected(key) && !text.trim()))
+      throw new Error(t('Fill in the empty text or reject the suggestion.'));
+    const changes = review!.apply(selected, texts);
+    if (!changes.content.blocks.length) throw new Error(t('Keep at least one resume section.'));
+    return changes;
+  }
   function apply() {
-    if (!review) return;
     void submit(async () => {
-      if (Object.entries(texts).some(([key, text]) => selected(key) && !text.trim()))
-        throw new Error(t('Fill in the empty text or reject the suggestion.'));
-      const changes = review.apply(selected, texts);
-      if (!changes.content.blocks.length) throw new Error(t('Keep at least one resume section.'));
-      await api(path, { name: draft.name, revision: draft.revision, ...changes }, 'PATCH');
+      await api(path, { name: draft.name, revision: draft.revision, ...collect() }, 'PATCH');
       setTexts({});
       await client.invalidateQueries({ queryKey: ['resume-draft', draft.id] });
       await client.invalidateQueries({ queryKey: ['resume-drafts'] });
@@ -158,7 +172,9 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
         <>
           <p className="muted">
             {t(
-              'Nothing is saved yet. Change any suggested text right here, accept or reject it, then save. You can edit everything again in the draft below.',
+              finish
+                ? 'Nothing is saved yet. Change any text right here or reject a suggestion. Everything that stays enters the PDF after your approval below.'
+                : 'Nothing is saved yet. Change any suggested text right here, accept or reject it, then save. You can edit everything again in the draft below.',
             )}
           </p>
           {current.skipped > 0 && (
@@ -280,14 +296,16 @@ export function DraftProposal({ draft, disabled }: { draft: Draft; disabled: boo
                   ) : (
                     <p>{t('Not included')}</p>
                   )}
-                  {controls('requirement-' + i)}
+                  {!finish && controls('requirement-' + i)}
                 </article>
               ))}
               {!review.rows.length && <p>{t('No verified requirement quotes.')}</p>}
             </div>
           </div>
           <ErrorNotice error={error} />
-          {current.blocks.length ? (
+          {finish && current.blocks.length ? (
+            finish(collect)
+          ) : current.blocks.length ? (
             <button
               className="button primary"
               type="button"

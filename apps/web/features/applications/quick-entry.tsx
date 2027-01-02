@@ -2,21 +2,22 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { api, type Resume } from '../../lib/api';
+import { useAiState } from '../../components/ai-task';
 import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { useRefresh } from '../../components/actions';
 import { Dialog, Field, FormActions } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { readCapture } from '../../lib/capture';
 import { ChannelSelect } from './channel';
-import { CurrencyOptions } from './currency-options';
-import {
-  initialDraft as empty,
-  manualEdit,
-  optionalFields,
-  VacancySuggestions,
-} from './vacancy-suggestions';
+import { languageOf, preparePacket } from './packet';
+import { PreparationNote } from './packet-start';
+import { useCaption, VacancyFields } from './quick-entry-fields';
+import { initialDraft as empty, manualEdit, VacancySuggestions } from './vacancy-suggestions';
+import { applicationHref } from './links';
 const now = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 type Result = { duplicate: true } | { duplicate: false; id: string };
@@ -26,7 +27,8 @@ const event = 'jobhunt:quick-add';
 export const quickAdd = () => void dispatchEvent(new Event(event));
 
 export function QuickEntry() {
-  const { t, label } = useLocale();
+  const { t } = useLocale();
+  const router = useRouter();
   const refresh = useRefresh();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(empty);
@@ -38,6 +40,8 @@ export function QuickEntry() {
     .filter((key) => !['targetId', 'started', 'lastRun', 'suggested', 'manual'].includes(key))
     .some((k) => draft[k as keyof typeof empty] !== empty[k as keyof typeof empty]);
   useUnsavedChanges(dirty);
+  const caption = useCaption(draft);
+  const withAi = useAiState('resume.tailor', open) === 'ready';
   const resumes = useQuery({
     queryKey: ['resumes'],
     queryFn: () => api<Resume[]>('resumes'),
@@ -50,15 +54,7 @@ export function QuickEntry() {
     setDuplicate(false);
     setError(null);
   };
-  const caption = (name: string, text: string) =>
-    t(text) + (draft.suggested.has(name) ? ' · ' + t('Suggested by AI') : '');
-  const input = (key: keyof typeof optionalFields) => ({
-    name: key,
-    value: draft[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
-      change({ [key]: e.target.value }),
-  });
-  const save = async () => {
+  const save = async (prepare: boolean) => {
     if (busy) return;
     setBusy(true);
     setError(null);
@@ -90,9 +86,18 @@ export function QuickEntry() {
         setDuplicate(true);
         return;
       }
-      setSaved(result.id);
       setDraft(empty);
       setDuplicate(false);
+      if (prepare && !applied) {
+        // Whatever stops the preparation is explained on the page that opens now.
+        await preparePacket(result.id, {
+          revision: 0,
+          language: languageOf(description),
+          consent: withAi,
+        }).catch(() => null);
+        setOpen(false);
+        router.push(applicationHref(result.id, 'documents'));
+      } else setSaved(result.id);
       void refresh();
     } catch (e) {
       setError(e instanceof Error ? e : new Error('Request failed.'));
@@ -105,8 +110,22 @@ export function QuickEntry() {
       setDraft((old) => (old.targetId ? old : { ...old, targetId: crypto.randomUUID() }));
       setOpen(true);
     };
+    const capture = () => {
+      const captured = readCapture(location.hash);
+      if (!captured) return;
+      // A reload must not bring the same vacancy again.
+      history.replaceState(null, '', location.pathname + location.search);
+      setDraft({ ...manualEdit(empty, captured, ''), targetId: crypto.randomUUID() });
+      setSaved('');
+      setOpen(true);
+    };
+    capture();
     addEventListener(event, start);
-    return () => removeEventListener(event, start);
+    addEventListener('hashchange', capture);
+    return () => {
+      removeEventListener(event, start);
+      removeEventListener('hashchange', capture);
+    };
   }, []);
   return (
     <>
@@ -134,7 +153,7 @@ export function QuickEntry() {
           {saved ? (
             <Link
               className="button primary"
-              href={'/applications/' + saved}
+              href={applicationHref(saved)}
               onClick={() => {
                 setOpen(false);
                 setSaved('');
@@ -146,7 +165,8 @@ export function QuickEntry() {
             <form
               onSubmit={(event) => {
                 event.preventDefault();
-                void save();
+                const { submitter } = event.nativeEvent as SubmitEvent;
+                void save(submitter?.getAttribute('value') !== 'later');
               }}
             >
               <fieldset disabled={busy}>
@@ -169,6 +189,11 @@ export function QuickEntry() {
                     onChange={(e) => change({ description: e.target.value })}
                   />
                 </Field>
+                <p className="muted">
+                  <Link href="/settings/browser" onClick={() => setOpen(false)}>
+                    {t('Save vacancies from their pages with one click')}
+                  </Link>
+                </p>
                 <VacancySuggestions draft={draft} update={setDraft} />
                 <div className="form-row">
                   <Field label={caption('title', 'Role title')}>
@@ -190,66 +215,7 @@ export function QuickEntry() {
                     />
                   </Field>
                 </div>
-                <details
-                  open={
-                    !!draft.lastRun || Object.keys(optionalFields).some((k) => draft.manual.has(k))
-                  }
-                >
-                  <summary>{t('Vacancy details')}</summary>
-                  <div className="form-row">
-                    <Field label={caption('location', 'Location / region')}>
-                      <input {...input('location')} maxLength={5000} />
-                    </Field>
-                    <Field label={caption('workMode', 'Work mode')}>
-                      <select {...input('workMode')}>
-                        {['unknown', 'remote', 'hybrid', 'office'].map((key) => (
-                          <option key={key} value={key}>
-                            {label(key)}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                  </div>
-                  <div className="form-row">
-                    <Field label={caption('level', 'Job level')}>
-                      <input {...input('level')} maxLength={200} />
-                    </Field>
-                    <Field label={caption('stack', 'Technology stack')}>
-                      <input {...input('stack')} maxLength={10000} />
-                    </Field>
-                  </div>
-                  <Field label={caption('stopConditions', 'Mandatory conditions')}>
-                    <textarea {...input('stopConditions')} maxLength={10000} rows={2} />
-                  </Field>
-                  <div className="form-row salary">
-                    <Field label={caption('amount', 'Salary amount')}>
-                      <input
-                        {...input('amount')}
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        max="999999999999.99"
-                        required={!!(draft.currency || draft.period)}
-                      />
-                    </Field>
-                    <Field label={caption('currency', 'Currency code')}>
-                      <select {...input('currency')} required={!!draft.amount}>
-                        <option value="">—</option>
-                        <CurrencyOptions current={draft.currency} />
-                      </select>
-                    </Field>
-                    <Field label={caption('period', 'Pay period')}>
-                      <select {...input('period')} required={!!draft.amount}>
-                        <option value="">—</option>
-                        {['hour', 'day', 'week', 'month', 'year'].map((key) => (
-                          <option key={key} value={key}>
-                            {label(key)}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
-                  </div>
-                </details>
+                <VacancyFields draft={draft} change={change} />
                 <Field label={t('How you reached them')}>
                   <ChannelSelect
                     name="channel"
@@ -297,12 +263,28 @@ export function QuickEntry() {
                   </>
                 )}
                 {duplicate && (
-                  <p role="alert">{t('This link or company and role already exists.')}</p>
+                  <p role="alert">
+                    {t('This link or company and role already exists. Save again to keep both.')}
+                  </p>
                 )}
+                {withAi && !draft.applied && <PreparationNote />}
                 <FormActions error={error ?? resumes.error}>
                   <button type="submit" className="button primary">
-                    {t(busy ? 'Saving…' : duplicate ? 'Save anyway' : 'Save application')}
+                    {t(
+                      busy
+                        ? 'Saving…'
+                        : draft.applied
+                          ? 'Save application'
+                          : withAi
+                            ? 'Save and prepare with AI'
+                            : 'Save and prepare',
+                    )}
                   </button>
+                  {!draft.applied && (
+                    <button type="submit" value="later" className="button">
+                      {t('Save for later')}
+                    </button>
+                  )}
                   {dirty && (
                     <button
                       type="button"

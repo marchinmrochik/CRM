@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { addVacancy, test, expect } from './fixtures';
 
 const root = '/api/v1/';
 const headers = { 'X-Jobhunt-Client': 'web', Origin: 'http://127.0.0.1:43170' };
@@ -15,13 +15,11 @@ test('a real interview is prepared on one page and written down afterwards', asy
     await page.request.put(root + 'settings/ai.routing', { headers, data: { version, value } });
   };
   const initial = await read('settings/ai.routing');
-  const company = await create('companies', { name: 'Real Interview Company' });
-  const vacancy = await create('vacancies', {
-    companyId: company.id,
+  const { id } = await addVacancy(page, {
+    company: 'Real Interview Company',
     title: 'Senior Rust Engineer',
     description: 'Requirements:\n- Three years of Rust\n- Clear English\nWe offer:\n- Coffee',
   });
-  const { id } = await create('applications', { vacancyId: vacancy.id });
   await create(`applications/${id}/interviews`, {
     type: 'technical',
     scheduledAt: new Date(Date.now() + 86400000).toISOString(),
@@ -30,7 +28,7 @@ test('a real interview is prepared on one page and written down afterwards', asy
   await route({ all: { provider: 'none' } });
   try {
     await test.step('before', async () => {
-      await page.goto(`/applications/${id}`);
+      await page.goto(`/applications/${id}?tab=interviews`);
       await page.getByRole('link', { name: 'Before the interview' }).click();
       const requirements = page.getByLabel('Main requirements, one per line');
       await expect(requirements).toHaveValue('Three years of Rust\nClear English');
@@ -59,7 +57,7 @@ test('a real interview is prepared on one page and written down afterwards', asy
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
     await test.step('after, by keyboard and without AI', async () => {
-      await page.goto(`/applications/${id}`);
+      await page.goto(`/applications/${id}?tab=interviews`);
       await page.getByRole('link', { name: 'After the interview' }).click();
       const question = page.getByLabel('Question', { exact: true });
       await question.fill('How does rebase work in Git?');

@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
-import { test, expect } from './fixtures';
+import { addVacancy, respond, test, expect } from './fixtures';
 const headers = {
   Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
   'X-Jobhunt-Client': 'web',
@@ -43,17 +43,17 @@ async function longDraft(page: Page) {
     });
     expect(saved.ok()).toBe(true);
   }
-  const company = await create(page, 'companies', { name: `Synthetic AI Company ${Date.now()}` });
-  const vacancy = await create(page, 'vacancies', {
-    companyId: company.id,
+  const description = `React required.\n${'Long synthetic text. '.repeat(3000)}`
+    .slice(0, 59999)
+    .padEnd(60000, '.')
+    .replace(/ $/, '.');
+  expect(description).toHaveLength(60000);
+  const { vacancyId } = await addVacancy(page, {
+    company: `Synthetic AI Company ${Date.now()}`,
     title: 'Synthetic long vacancy',
-    description: `React required.\n${'Long synthetic text. '.repeat(3000)}`
-      .slice(0, 59999)
-      .padEnd(60000, '.')
-      .replace(/ $/, '.'),
+    description,
   });
-  expect(vacancy.description).toHaveLength(60000);
-  return create(page, 'resume-drafts', { name: 'Synthetic AI draft', vacancyId: vacancy.id });
+  return create(page, 'resume-drafts', { name: 'Synthetic AI draft', vacancyId });
 }
 test.afterEach(async ({ page }) => route(page.request, {}));
 
@@ -61,9 +61,9 @@ test('a tailored resume continues by hand when AI is off', async ({ page }) => {
   await route(page.request, { all: { provider: 'none' } });
   const draft = await longDraft(page);
   await page.goto(`/resume/drafts/${draft.id}`);
-  await expect(page.getByText(/AI is off\. You can add requirements/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Analyze saved draft' })).toHaveCount(0);
-  const refused = await page.request.post(`/api/v1/resume-drafts/${draft.id}/analyze`, {
+  await expect(page.getByRole('button', { name: 'Save draft' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Suggest a tailored resume' })).toHaveCount(0);
+  const refused = await page.request.post(`/api/v1/resume-drafts/${draft.id}/tailor`, {
     headers,
     data: { revision: 0, consent: true },
   });
@@ -77,30 +77,30 @@ test('a tailored resume continues by hand when AI is off', async ({ page }) => {
   await page.getByRole('button', { name: 'Publish version and PDF' }).click();
   await expect(page).toHaveURL(/\/resume\/versions\//, { timeout: 30000 });
 });
-test('AI analyses a long vacancy, reports failures and can be cancelled', async ({ page }) => {
+test('AI reads a long vacancy, reports failures and can be cancelled', async ({ page }) => {
   await route(page.request, { all: { provider: 'fake', model: 'slow' } });
   const draft = await longDraft(page);
   await page.goto(`/resume/drafts/${draft.id}`);
-  const start = page.getByRole('button', { name: 'Analyze saved draft' });
-  await page.getByRole('checkbox', { name: /Send this vacancy/ }).check();
-  await start.click();
+  const start = async () => {
+    await page.getByRole('button', { name: 'Suggest a tailored resume' }).click();
+    await respond(page, 'yes');
+  };
+  await start();
   await expect(page.getByText(/AI is working/)).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByText('Cancelled. Nothing was changed.')).toBeVisible();
 
   await route(page.request, { all: { provider: 'fake', model: 'limit' } });
-  await page.getByRole('checkbox', { name: /Send this vacancy/ }).check();
-  await start.click();
+  await start();
   await expect(page.getByText(/The AI usage limit is reached/)).toBeVisible({ timeout: 20000 });
 
   await route(page.request, { all: { provider: 'fake', model: 'invalid-once' } });
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { name: 'Extracted requirements' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Suggested resume' })).toBeVisible({
     timeout: 20000,
   });
   await expect(page.getByText(/of 60,000 characters, without the middle part/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Accept suggestion' })).toBeVisible();
   const saved = await (await page.request.get(`/api/v1/resume-drafts/${draft.id}`)).json();
   expect(saved.revision).toBe(0);
   await page.getByTestId('language-switch').selectOption('ru');

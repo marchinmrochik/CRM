@@ -1,11 +1,4 @@
-import {
-  activity,
-  changeActivity,
-  version,
-  deletion,
-  deleteRecord,
-  ensureChange,
-} from './record-changes';
+import { activity, changeActivity, deleteApplication, deletion } from './record-changes';
 import {
   Body,
   Controller,
@@ -23,7 +16,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
-import { z } from 'zod';
+import { latestDraft } from './latest-draft';
 import { quickInput, saveQuickEntry } from './quick-entry';
 import { CrmService, parse } from './crm.service';
 import { statusOptions } from './domain';
@@ -35,9 +28,6 @@ export class CrmController {
   constructor(@Inject(CrmService) private readonly crm: CrmService) {}
   @Get('auth/me') me(@Req() req: Request) {
     return { authenticated: !!req.session.ownerId, demo: !!req.session.demo };
-  }
-  @Get('companies') companies(@Owner() ownerId: string) {
-    return this.crm.db.company.findMany({ where: { ownerId }, orderBy: { name: 'asc' } });
   }
   @Get('today') async today(@Owner() ownerId: string) {
     const until = new Date(Date.now() + 7 * 86400000);
@@ -64,41 +54,19 @@ export class CrmController {
     ]);
     return { actions, interviews, drafts };
   }
-  @Post('companies') addCompany(@Owner() ownerId: string, @Body() body: unknown) {
-    return this.crm.saveCompany(ownerId, body);
-  }
-  @Patch('companies/:id') editCompany(
-    @Owner() ownerId: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    return this.crm.saveCompany(ownerId, body, id);
-  }
-  @Post('companies/:id/archive') async archiveCompany(
-    @Owner() ownerId: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    await this.crm.company(ownerId, id);
-    return ensureChange(
-      (
-        await this.crm.db.company.updateMany({
-          where: { id, ownerId, ...parse(version, body) },
-          data: { archived: true, revision: { increment: 1 } },
-        })
-      ).count,
-    );
-  }
+  /** What the lists of other sections offer: an advertisement with the state of its application. */
   @Get('vacancies') vacancies(@Owner() ownerId: string) {
     return this.crm.db.vacancy.findMany({
       where: { ownerId },
-      include: {
-        company: true,
-        _count: { select: { applications: true } },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        eligibility: true,
+        company: { select: { name: true } },
         applications: {
-          where: { ownerId, status: 'draft', stopConditions: { not: null } },
-          select: { stopConditions: true },
-          orderBy: { updatedAt: 'desc' },
+          select: { id: true, status: true, stopConditions: true },
+          orderBy: { createdAt: 'desc' },
           take: 1,
         },
       },
@@ -106,48 +74,12 @@ export class CrmController {
       take: 500,
     });
   }
-  @Post('vacancies') addVacancy(@Owner() ownerId: string, @Body() body: unknown) {
-    return this.crm.saveVacancy(ownerId, body);
-  }
-  @Patch('vacancies/:id') editVacancy(
+  @Post('applications/:id/delete') remove(
     @Owner() ownerId: string,
     @Param('id') id: string,
     @Body() body: unknown,
   ) {
-    return this.crm.saveVacancy(ownerId, body, id);
-  }
-  @Post('vacancies/:id/disposition') async disposition(
-    @Owner() ownerId: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    await this.crm.vacancy(ownerId, id);
-    const data = parse(
-      z.object({ disposition: z.enum(['inbox', 'shortlisted', 'dismissed', 'archived']) }),
-      body,
-    );
-    return ensureChange(
-      (
-        await this.crm.db.vacancy.updateMany({
-          where: { id, ownerId, ...parse(version, body) },
-          data: { ...data, revision: { increment: 1 } },
-        })
-      ).count,
-    );
-  }
-  @Post(':kind/:id/delete') remove(
-    @Owner() ownerId: string,
-    @Param('kind') kind: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    return deleteRecord(
-      this.crm.db,
-      ownerId,
-      parse(z.enum(['companies', 'vacancies', 'applications']), kind),
-      id,
-      parse(deletion, body).revision,
-    );
+    return deleteApplication(this.crm.db, ownerId, id, parse(deletion, body).revision);
   }
   @Patch('applications/:id/activity/:itemId') change(
     @Owner() ownerId: string,
@@ -169,12 +101,10 @@ export class CrmController {
       await this.crm.checkGenerated(ownerId, input.submission.resumeId);
     return saveQuickEntry(this.crm.db, ownerId, input);
   }
-  @Post('applications') addApplication(@Owner() ownerId: string, @Body() body: unknown) {
-    return this.crm.createApplication(ownerId, body);
-  }
   @Get('applications/:id') async application(@Owner() ownerId: string, @Param('id') id: string) {
     const application = await this.crm.application(ownerId, id);
-    return { ...application, ...statusOptions(application) };
+    const draft = await latestDraft(this.crm.db, ownerId, application.vacancyId);
+    return { ...application, ...statusOptions(application), draftId: draft?.id ?? null };
   }
   @Patch('applications/:id/details') updateDetails(
     @Owner() ownerId: string,
@@ -270,14 +200,13 @@ export class CrmController {
     res.send(buffer);
   }
   @Get('overview') async overview(@Owner() ownerId: string) {
-    const [groups, vacancies, actions, submitted] = await this.crm.db.$transaction([
+    const [groups, actions, submitted] = await this.crm.db.$transaction([
       this.crm.db.application.groupBy({
         by: ['status'],
         where: { ownerId },
         orderBy: { status: 'asc' },
         _count: { _all: true },
       }),
-      this.crm.db.vacancy.count({ where: { ownerId, disposition: { not: 'archived' } } }),
       this.crm.db.nextAction.findMany({
         where: { completedAt: null, application: { ownerId } },
         include: { application: { include: { vacancy: { include: { company: true } } } } },
@@ -286,7 +215,7 @@ export class CrmController {
       }),
       this.crm.db.application.count({ where: { ownerId, submittedAt: { not: null } } }),
     ]);
-    return { groups, vacancies, actions, submitted };
+    return { groups, actions, submitted };
   }
   @Get('export/json') async json(@Owner() ownerId: string, @Res() res: Response) {
     res

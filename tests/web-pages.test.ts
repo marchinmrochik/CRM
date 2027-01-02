@@ -3,9 +3,9 @@ import { createElement as h, type ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { VacancyDialog } from '../apps/web/features/applications/vacancy-dialog';
+import { ApplicationDetails } from '../apps/web/features/applications/application-details';
 import { SystemPage } from '../apps/web/features/settings/system-page';
-import { api, ApiError, type Vacancy } from '../apps/web/lib/api';
+import { api, ApiError, type Application } from '../apps/web/lib/api';
 vi.mock('../apps/web/lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../apps/web/lib/api')>()),
   api: vi.fn(),
@@ -49,36 +49,42 @@ describe('recent tasks in system activity', () => {
     expect(await screen.findByText('No tasks yet.')).toBeTruthy();
   });
 });
-describe('vacancy window', () => {
-  const companies = [
-    { id: 'active', name: 'Active Company', archived: false },
-    { id: 'archived', name: 'Archived Company', archived: true },
-  ];
-  it('keeps the archived company of an edited vacancy', async () => {
-    answers({ companies, 'vacancies/role': {} });
-    const vacancy = {
-      id: 'role',
-      title: 'Role',
-      description: 'Description',
-      source: 'Manual',
-      companyId: 'archived',
-    } as Vacancy;
-    mount(h(VacancyDialog, { vacancy, onClose: () => {} }));
-    const company = (await screen.findByLabelText('Company')) as HTMLSelectElement;
-    expect(company.value).toBe('archived');
+describe('details of an application', () => {
+  const application = {
+    id: 'one',
+    revision: 2,
+    vacancy: { eligibility: 'unknown' },
+    vacancySnapshot: { title: 'Role', company: 'Example', description: 'Text' },
+  } as Application;
+  const open = (changes: Partial<Application>) => {
+    answers({ 'applications/one/details': {} });
+    mount(h(ApplicationDetails, { application: { ...application, ...changes } }));
+    fireEvent.click(screen.getByText('Edit details'));
+  };
+  it('corrects the advertisement until the application is sent', async () => {
+    open({});
+    const company = screen.getByLabelText('Company name') as HTMLInputElement;
+    fireEvent.change(company, { target: { value: 'Example Labs' } });
     fireEvent.submit(company.form!);
     await waitFor(() =>
       expect(api).toHaveBeenCalledWith(
-        'vacancies/role',
-        expect.objectContaining({ companyId: 'archived' }),
+        'applications/one/details',
+        expect.objectContaining({
+          revision: 2,
+          vacancy: {
+            title: 'Role',
+            company: 'Example Labs',
+            description: 'Text',
+            eligibility: 'unknown',
+          },
+        }),
         'PATCH',
       ),
     );
   });
-  it('offers only active companies for a new vacancy', async () => {
-    answers({ companies });
-    mount(h(VacancyDialog, { onClose: () => {} }));
-    const company = (await screen.findByLabelText('Company')) as HTMLSelectElement;
-    expect([...company.options].map((option) => option.value)).toEqual(['active']);
+  it('leaves the advertisement of a sent application alone', () => {
+    open({ submittedAt: '2027-01-02T10:00:00.000Z' });
+    expect(screen.queryByLabelText('Company name')).toBeNull();
+    expect(screen.getByLabelText('Source')).toBeTruthy();
   });
 });

@@ -305,6 +305,27 @@
   }
 }
 
+.packet-start .field {
+  max-width: 260px;
+}
+.packet-start .more-fields {
+  margin: 16px 0 0;
+}
+.packet-approval {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.packet-again {
+  margin-bottom: 20px;
+}
+.packet-again > summary {
+  margin-bottom: 14px;
+}
+.referral-hint[open] > summary {
+  margin-bottom: 12px;
+}
+
 .cover-letter .button-row {
   flex-wrap: wrap;
 }

@@ -97,6 +97,14 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
             'applications/' + a.id + '/details',
             {
               revision: a.revision,
+              ...(!a.submittedAt && {
+                vacancy: {
+                  title: data.get('title'),
+                  company: data.get('company'),
+                  description: data.get('description'),
+                  eligibility: data.get('eligibility'),
+                },
+              }),
               level: data.get('level'),
               stack: data.get('stack'),
               stopConditions: data.get('stopConditions'),
@@ -127,6 +135,44 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
           void refresh();
         }}
       >
+        {!a.submittedAt && (
+          <>
+            <div className="form-row">
+              <Field label={t('Role title')}>
+                <input
+                  name="title"
+                  required
+                  maxLength={200}
+                  defaultValue={a.vacancySnapshot.title}
+                />
+              </Field>
+              <Field label={t('Company name')}>
+                <input
+                  name="company"
+                  required
+                  maxLength={200}
+                  defaultValue={a.vacancySnapshot.company}
+                />
+              </Field>
+            </div>
+            <Field label={t('Full job description')}>
+              <textarea
+                name="description"
+                required
+                rows={6}
+                maxLength={60000}
+                defaultValue={a.vacancySnapshot.description}
+              />
+            </Field>
+            <Field label={t('Can you work there?')}>
+              <select name="eligibility" defaultValue={a.vacancy.eligibility}>
+                <option value="unknown">{t('Not checked')}</option>
+                <option value="eligible">{t('Yes, I can')}</option>
+                <option value="ineligible">{t('No, it does not accept me')}</option>
+              </select>
+            </Field>
+          </>
+        )}
         <Field label={t('Location / region')}>
           <input
             name="location"

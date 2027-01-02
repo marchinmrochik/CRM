@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { addVacancy, test, expect } from './fixtures';
 
 test('unsupported manual edits are recoverable but cannot be published', async ({ page }) => {
   const headers = {
@@ -41,9 +41,8 @@ test('unsupported manual edits are recoverable but cannot be published', async (
         })
       ).ok(),
     ).toBeTruthy();
-  const { id: companyId } = await post('companies', { name: 'Synthetic check ' + Date.now() });
-  const { id: vacancyId } = await post('vacancies', {
-    companyId,
+  const { vacancyId } = await addVacancy(page, {
+    company: 'Synthetic check ' + Date.now(),
     title: 'Developer',
     description: 'Kubernetes preferred.',
   });

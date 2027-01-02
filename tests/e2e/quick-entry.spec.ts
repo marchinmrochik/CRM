@@ -27,16 +27,42 @@ test('quick entry survives closing, warns on tracked duplicates and opens the su
   await page.screenshot({ path: 'test-results/quick-desktop.png' });
   await dialog.getByRole('button', { name: 'Save application' }).click();
   await dialog.getByRole('link', { name: 'Open application' }).click();
-  await expect(page.getByText('Draft → Applied')).toBeVisible();
+  await expect(page.getByText('Status now: Applied')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await add.click();
   await fill(url);
-  await dialog.getByRole('button', { name: 'Save application' }).click();
+  const later = dialog.getByRole('button', { name: 'Save for later' });
+  await later.click();
   await expect(dialog.getByRole('alert')).toBeVisible();
   await page.screenshot({ path: 'test-results/quick-phone.png' });
-  await dialog.getByRole('button', { name: 'Save anyway' }).click();
+  await later.click();
   await dialog.getByRole('link', { name: 'Open application' }).click();
-  await expect(page.locator('.detail-heading .badge')).toHaveText('Draft');
+  await expect(page.locator('.detail-heading .badge')).toHaveText('Saved');
+});
+test('the browser button fills the form, and nothing is saved before a click', async ({ page }) => {
+  const captured = {
+    url: 'https://jobs.dou.ua/companies/example/vacancies/' + Date.now(),
+    title: 'Captured role',
+    company: 'Captured Company ' + Date.now(),
+    description: 'We need React.',
+    workMode: 'remote',
+  };
+  const count = async () => (await (await page.request.get('/api/v1/applications')).json()).total;
+  const before = await count();
+  await page.goto('/applications#add=' + encodeURIComponent(JSON.stringify(captured)));
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Role title')).toHaveValue(captured.title);
+  await expect(dialog.getByLabel('Full job description')).toHaveValue(captured.description);
+  await expect(page).toHaveURL(/\/applications$/);
+  expect(await count()).toBe(before);
+  await dialog.getByLabel('How you reached them').selectOption('job_site');
+  await dialog.getByRole('button', { name: 'Save for later' }).click();
+  await dialog.getByRole('link', { name: 'Open application' }).click();
+  await expect(page.getByText('Source: DOU')).toBeVisible();
+  await expect(page.getByText('How you reached them: Job site')).toBeVisible();
+  await page.goto('/settings/browser');
+  const button = page.getByRole('link', { name: 'Save vacancy' });
+  await expect(button).toHaveAttribute('href', /^javascript:/);
 });
 
 test('vacancy suggestions require consent, preserve edits and become part of the saved application', async ({
@@ -81,7 +107,7 @@ test('vacancy suggestions require consent, preserve edits and become part of the
     await page.setViewportSize({ width: 390, height: 844 });
     await dialog.getByLabel('Technology stack').scrollIntoViewIfNeeded();
     await page.screenshot({ path: 'test-results/parse-phone.png' });
-    await dialog.getByRole('button', { name: 'Save application' }).click();
+    await dialog.getByRole('button', { name: 'Save for later' }).click();
     await dialog.getByRole('link', { name: 'Open application' }).click();
     await expect(page.getByRole('heading', { name: 'Senior Role' })).toBeVisible();
     await expect(page.getByText('Job level: Edited')).toBeVisible();

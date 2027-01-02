@@ -84,7 +84,10 @@ export function eventLabel(
     );
   const transition = event.label.match(/^(\w+) → (\w+)$/);
   if (transition)
-    return `${statusLabel(locale, transition[1])} → ${statusLabel(locale, transition[2])}`;
+    return transition
+      .slice(1, 3)
+      .map((status) => statusLabel(locale, status === 'draft' ? 'saved' : status))
+      .join(' → ');
   if (event.label.startsWith('Next action: '))
     return t('Next action: {title}', { title: event.label.slice(13) });
   const interview = event.label.match(/^(\w+) interview scheduled$/);

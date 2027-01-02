@@ -276,4 +276,43 @@ export const settings: Message[] = [
     'Опубликованные резюме нельзя удалить по одному, чтобы отправленное не менялось. Чтобы стереть все записи, дважды щёлкните reset.cmd в папке проекта. Он сохранит копию, сотрёт всё и запустит приложение заново. Затем удалите папку storage\\resumes и старые копии сами.',
   ],
   ['Start copying', 'Включить копирование'],
+  ['Browser button', 'Кнопка в браузере'],
+  ['Save vacancy', 'Сохранить вакансию'],
+  ['The address of the bookmark is copied.', 'Адрес закладки скопирован.'],
+  [
+    'Drag the button instead: the browser did not allow copying.',
+    'Браузер не разрешил копирование, перетащите кнопку.',
+  ],
+  [
+    'Save a vacancy from its own page with one click.',
+    'Сохраняйте вакансию прямо с её страницы одним нажатием.',
+  ],
+  ['Set it up once', 'Один раз настройте'],
+  [
+    'Show the bookmarks bar: press Ctrl+Shift+B.',
+    'Покажите панель закладок: нажмите Ctrl+Shift+B.',
+  ],
+  ['Drag this button to the bookmarks bar:', 'Перетащите эту кнопку на панель закладок:'],
+  [
+    'Drag the button to the bookmarks bar, a click here does nothing.',
+    'Перетащите кнопку на панель закладок, нажатие здесь ничего не делает.',
+  ],
+  [
+    'If dragging does not work, add any page to bookmarks and replace its address:',
+    'Если перетащить не получается, добавьте в закладки любую страницу и замените её адрес:',
+  ],
+  ['Copy the address', 'Копировать адрес'],
+  ['How to use it', 'Как пользоваться'],
+  [
+    'Open a vacancy on its site and press the bookmark. The app opens in a new tab with the link and the text filled in: check them and save.',
+    'Откройте вакансию на её сайте и нажмите закладку. Приложение откроется в новой вкладке с заполненными ссылкой и текстом: проверьте их и сохраните.',
+  ],
+  [
+    'On LinkedIn and Indeed select the text of the vacancy first: these sites forbid programs to copy their pages, so only your selection is taken.',
+    'На LinkedIn и Indeed сначала выделите текст вакансии: эти сайты запрещают программам копировать страницы, поэтому берётся только ваше выделение.',
+  ],
+  [
+    'The button works only when you press it and reads only the open page. Nothing is sent to other computers. If a site blocks it, paste the link and the text by hand as before.',
+    'Кнопка работает только по нажатию и читает только открытую страницу. На другие компьютеры ничего не уходит. Если сайт её блокирует, вставьте ссылку и текст вручную, как раньше.',
+  ],
 ];

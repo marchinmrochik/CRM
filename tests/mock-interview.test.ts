@@ -17,6 +17,7 @@ import { QuestionsService } from '../apps/api/src/preparation/questions.service'
 import { StudyService } from '../apps/api/src/preparation/study.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { SettingsService } from '../apps/api/src/settings.service';
+import { addApplication } from './synthetic';
 
 const db = new Database();
 const crm = new CrmService(db);
@@ -84,14 +85,12 @@ beforeAll(async () => {
   const id = (key: string) => technologies.find((item) => item.key === key)!.id;
   react = id('react');
   git = id('git');
-  const company = await crm.saveCompany(owner, { name: 'Synthetic Interview Company' });
-  vacancyId = (
-    await crm.saveVacancy(owner, {
-      companyId: company.id,
-      title: 'React Engineer',
-      description: 'We need someone who knows accessibility.',
-    })
-  ).id;
+  const application = await addApplication(db, owner, {
+    company: 'Synthetic Interview Company',
+    title: 'React Engineer',
+    description: 'We need someone who knows accessibility.',
+  });
+  vacancyId = application.vacancyId;
   await db.workerHeartbeat.create({
     data: {
       id: workerId,
@@ -114,6 +113,7 @@ afterAll(async () => {
   await db.studySelection.deleteMany({ where });
   await db.technology.deleteMany({ where });
   await db.direction.deleteMany({ where });
+  await db.application.deleteMany({ where });
   await db.vacancy.deleteMany({ where });
   await db.company.deleteMany({ where });
   await db.setting.deleteMany({ where });

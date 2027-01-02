@@ -21,19 +21,16 @@ enum ApplicationStatus {
 }
 
 model Company {
-  revision Int @default(0)
   id String @id @default(uuid())
   ownerId String
   name String
-  website String?
-  archived Boolean @default(false)
   createdAt DateTime @default(now())
   vacancies Vacancy[]
   @@index([ownerId, name])
 }
 
+/// The advertisement of an application. They are created, edited and deleted together.
 model Vacancy {
-  revision Int @default(0)
   id String @id @default(uuid())
   ownerId String
   companyId String
@@ -45,11 +42,9 @@ model Vacancy {
   location String @default("Unknown")
   workMode String @default("remote")
   eligibility String @default("unknown")
-  disposition String @default("inbox")
-  availability String @default("unknown")
   createdAt DateTime @default(now())
   applications Application[]
-  @@index([ownerId, disposition, createdAt])
+  @@index([ownerId, createdAt])
 }
 
 model Application {

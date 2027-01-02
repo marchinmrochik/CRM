@@ -37,14 +37,15 @@ const unavailable: Record<Exclude<Availability, 'ready'>, string> = {
     'Background work is stopped, so AI cannot start. Restart the app or continue by hand.',
 };
 
-const useAiTasks = () =>
+const useAiTasks = (enabled = true) =>
   useQuery({
     queryKey: ['ai-tasks'],
     queryFn: () => api<Record<string, { state: Availability }>>('ai/tasks'),
     refetchInterval: 5000,
+    enabled,
   });
 /** Whether a task can start now. Undefined until it is known. */
-export const useAiState = (task: string) => useAiTasks().data?.[task]?.state;
+export const useAiState = (task: string, enabled = true) => useAiTasks(enabled).data?.[task]?.state;
 
 /**
  * Starts one AI task, waits for it and gives its result, also after a reload. `targetId` is the

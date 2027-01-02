@@ -90,7 +90,8 @@ export function StatusForm({
           </Field>
           <Field label={t('Resume actually sent')}>
             <select
-              key={resumes ? 'loaded' : 'loading'}
+              // The chosen document can be newer than the list that is shown first.
+              key={String(resumes?.some((resume) => resume.id === a.resumeId))}
               name="resume"
               required
               defaultValue={a.resumeId ?? ''}

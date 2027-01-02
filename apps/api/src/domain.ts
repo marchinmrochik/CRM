@@ -22,18 +22,10 @@ export const channels = [
   'other',
 ] as const;
 export const terminal = new Set<string>(['accepted', 'rejected', 'no_response', 'withdrawn']);
-export const companyInput = z.object({
-  name: z.string().trim().min(1).max(200),
-  website: z.union([z.url().startsWith('https://'), z.literal('')]).optional(),
-});
 export const vacancyInput = z.object({
-  companyId: z.uuid(),
+  company: z.string().trim().min(1).max(200),
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().min(1).max(60000),
-  url: z.union([z.url().refine((s) => /^https?:\/\//.test(s)), z.literal('')]).optional(),
-  source: z.string().trim().min(1).max(100).default('Manual'),
-  location: z.string().trim().max(5000).default('Unknown'),
-  workMode: z.enum(['unknown', 'remote', 'hybrid', 'office']).default('remote'),
   eligibility: z.enum(['unknown', 'eligible', 'ineligible']).default('unknown'),
 });
 export const transitionInput = z.object({

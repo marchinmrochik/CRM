@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { addVacancy, openTab, test, expect } from './fixtures';
 import { randomUUID } from 'node:crypto';
 
 test('owner analytics records, corrects and exports evidence for an isolated submission cohort', async ({
@@ -11,23 +11,12 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
     Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
     'X-Jobhunt-Client': 'web',
   };
-  const company = await (
-    await page.request.post('/api/v1/companies', { headers, data: { name: source } })
-  ).json();
-  const vacancy = await (
-    await page.request.post('/api/v1/vacancies', {
-      headers,
-      data: {
-        companyId: company.id,
-        title: 'Synthetic Analytics React Engineer',
-        description: 'React required.',
-        source,
-      },
-    })
-  ).json();
-  const app = await (
-    await page.request.post('/api/v1/applications', { headers, data: { vacancyId: vacancy.id } })
-  ).json();
+  const app = await addVacancy(page, {
+    company: source,
+    title: 'Synthetic Analytics React Engineer',
+    description: 'React required.',
+    source,
+  });
   await page.request.post(`/api/v1/applications/${app.id}/transition`, {
     headers,
     data: {
@@ -41,17 +30,21 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   await expect(page.getByRole('heading', { name: 'Observed milestones' })).toHaveCount(0);
   await page.getByLabel('New status').selectOption('interview');
   await page.getByRole('button', { name: 'Update status' }).click();
-  await expect(page.getByText('Applied → Interview')).toBeVisible();
+  await expect(page.getByText('Status now: Interview')).toBeVisible();
   await page.getByLabel('New status').selectOption('rejected');
   await page.getByText('Another date or a correction').click();
   await page.getByLabel('Correct the last status and exclude it from statistics').check();
   await page.getByRole('button', { name: 'Update status' }).click();
+  await expect(page.getByText('Status now: Rejected')).toBeVisible();
+  await openTab(page, 'Notes and history');
+  await expect(page.getByText('Applied → Interview')).toBeVisible();
   await expect(page.getByText('Status correction', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Statistics', exact: true }).click();
   await page.getByLabel('Captured source').selectOption(source);
   const submitted = page.locator('.stat-card').filter({ hasText: /^Submitted/ });
   await expect(submitted.locator('strong')).toHaveText('1');
   await expect(page.getByRole('heading', { name: 'Source comparison' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Channel comparison' })).toBeVisible();
   const query = `source=${encodeURIComponent(source)}`;
   const live = await (await page.request.get(`/api/v1/analytics?${query}`)).json();
   const exported = await (await page.request.get(`/api/v1/analytics/export?${query}`)).json();
@@ -60,6 +53,7 @@ test('owner analytics records, corrects and exports evidence for an isolated sub
   expect(exported.responseTime.sample).toBe(1);
   expect(exported.ids.interview).toEqual([]);
   expect(exported.ids.recruiter_response).toEqual([app.id]);
+  expect(exported.ids.positive_response).toEqual([]);
   await page
     .getByRole('button', { name: /^Responses: 1/ })
     .first()

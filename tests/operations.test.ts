@@ -8,21 +8,14 @@ import { CrmService } from '../apps/api/src/crm.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { OperationsService } from '../apps/api/src/operations.service';
 import { SettingsService } from '../apps/api/src/settings.service';
-import { ResumeAnalysisService } from '../apps/api/src/resume-analysis.service';
 import { OperationError } from '../apps/api/src/operation-error';
-import { AiService } from '../apps/api/src/ai/ai.service';
-import {
-  analysisInputSchema,
-  analysisSchema,
-  resumeAnalysis,
-} from '../apps/api/src/ai/tasks/resume-analysis';
 import { profileSchema } from '../apps/api/src/resume.domain';
 import { renderResume } from '../apps/api/src/resume.pdf';
 import { storagePath } from '../apps/api/src/config';
+import { addApplication } from './synthetic';
 const db = new Database(),
   resumes = new ResumeService(db, new CrmService(db)),
-  ops = new OperationsService(db, resumes),
-  analysis = new ResumeAnalysisService(db, resumes, new AiService(ops, new SettingsService(db)));
+  ops = new OperationsService(db, resumes);
 const owner = `operations-test-${randomUUID()}`,
   factId = randomUUID();
 let draftId: string;
@@ -46,10 +39,8 @@ const profile = profileSchema.parse({
 });
 beforeAll(async () => {
   await db.$connect();
-  const crm = new CrmService(db),
-    company = await crm.saveCompany(owner, { name: 'Synthetic Operations Company' });
-  const vacancy = await crm.saveVacancy(owner, {
-    companyId: company.id,
+  const { vacancy } = await addApplication(db, owner, {
+    company: 'Synthetic Operations Company',
     title: 'React Engineer',
     description: 'React required. Kubernetes preferred.',
   });
@@ -67,6 +58,7 @@ afterAll(async () => {
   await db.resumeDraft.deleteMany({ where: { ownerId: owner } });
   await db.resumeArtifact.deleteMany({ where: { ownerId: owner } });
   await db.candidateProfile.deleteMany({ where: { ownerId: owner } });
+  await db.application.deleteMany({ where: { ownerId: owner } });
   await db.vacancy.deleteMany({ where: { ownerId: owner } });
   await db.company.deleteMany({ where: { ownerId: owner } });
   for (const file of files) await unlink(join(storagePath, file.storageKey)).catch(() => {});
@@ -192,94 +184,6 @@ describe('Durable PostgreSQL operation ledger', () => {
     expect(cancelled).toMatchObject({ status: 'cancelled', output: null, retryable: false });
     expect(cancelled.attempts[0].status).toBe('cancelled');
     await expect(ops.cancel(owner, running.id)).rejects.toThrow('already finished');
-  });
-  it('requires explicit decisions and protects changed draft/profile evidence', async () => {
-    const draft = await resumes.draft(owner, draftId);
-    const input = analysisInputSchema.parse({
-      draftId,
-      revision: draft.revision,
-      profileRevision: 1,
-      profile: draft.profileSnapshot,
-      content: draft.content,
-      vacancy: { description: 'React required. Kubernetes preferred.' },
-    });
-    const suggestionId = randomUUID(),
-      requirementId = randomUUID();
-    const output = resumeAnalysis.check!(
-      analysisSchema.parse({
-        requirements: [
-          {
-            id: requirementId,
-            quote: 'React required.',
-            kind: 'mandatory',
-            state: 'supported',
-            factIds: [factId],
-          },
-        ],
-        suggestions: [
-          {
-            id: suggestionId,
-            factId,
-            before: 'Built React interfaces.',
-            after: 'Developed interfaces using React.',
-            reason: 'Clear wording.',
-          },
-        ],
-      }),
-      input,
-    );
-    const run = await ops.create(owner, 'resume.analyze', draftId, randomUUID(), input),
-      claim = await ops.claim(run.id, 0, 'fixture-provider');
-    await ops.finish(run.id, claim!.attempt.id, output);
-    await expect(
-      analysis.decide('other-owner', run.id, {
-        revision: draft.revision,
-        suggestionId,
-        decision: 'accepted',
-      }),
-    ).rejects.toThrow('not found');
-    await analysis.decide(owner, run.id, {
-      revision: draft.revision,
-      suggestionId,
-      decision: 'accepted',
-    });
-    let changed = await resumes.draft(owner, draftId);
-    expect((changed.content as { blocks: { text: string }[] }).blocks[0].text).toBe(
-      'Developed interfaces using React.',
-    );
-    await expect(
-      analysis.decide(owner, run.id, {
-        revision: changed.revision,
-        suggestionId,
-        decision: 'accepted',
-      }),
-    ).rejects.toThrow('already');
-    await analysis.adoptRequirements(owner, run.id, { revision: changed.revision, reviewed: true });
-    changed = await resumes.draft(owner, draftId);
-    expect(changed.requirements).toHaveLength(1);
-    expect((await db.resumeVersion.findFirst({ where: { draftId } }))!.content).toEqual(
-      input.content,
-    );
-    const stale = await ops.create(owner, 'resume.analyze', draftId, randomUUID(), {
-        ...input,
-        revision: changed.revision,
-      }),
-      staleClaim = await ops.claim(stale.id, 0, 'fixture');
-    const newSuggestion = {
-      ...output,
-      suggestions: [
-        { ...output.suggestions[0], id: randomUUID(), before: 'Developed interfaces using React.' },
-      ],
-    };
-    await ops.finish(stale.id, staleClaim!.attempt.id, newSuggestion);
-    await resumes.saveProfile(owner, { revision: 1, content: profile });
-    await expect(
-      analysis.decide(owner, stale.id, {
-        revision: changed.revision,
-        suggestionId: newSuggestion.suggestions[0].id,
-        decision: 'accepted',
-      }),
-    ).rejects.toThrow('Profile changed');
   });
 });
 

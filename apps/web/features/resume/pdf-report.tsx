@@ -8,10 +8,11 @@ import type { Version } from '../../lib/resume';
 import { ask } from '../../components/confirm';
 import { useLocale } from '../../components/locale';
 import { ErrorNotice } from '../../components/ui';
+import { applicationHref } from '../applications/links';
 import { useSourceApplication } from './links';
 
 type Target = { id: string; createdAt: string; revision: number; resumeId: string | null };
-type Report = { present: string[]; missing: string[]; applications: Target[]; canCreate: boolean };
+type Report = { present: string[]; missing: string[]; applications: Target[] };
 
 export function PdfReport({ version }: { version: Version }) {
   const { t, date } = useLocale();
@@ -27,25 +28,25 @@ export function PdfReport({ version }: { version: Version }) {
     retry: false,
   });
   const report = query.data;
-  async function attach(target?: Target) {
+  async function attach(target: Target) {
     if (
-      target?.resumeId &&
+      target.resumeId &&
       !(await ask({ text: t('Replace the PDF attached to this draft?'), action: t('Replace') }))
     )
       return;
     setBusy(true);
     setError(null);
     try {
-      const { id } = await api<{ id: string }>(
-        path + '/attach',
-        target ? { applicationId: target.id, revision: target.revision } : { create: true },
-      );
+      const { id } = await api<{ id: string }>(path + '/attach', {
+        applicationId: target.id,
+        revision: target.revision,
+      });
       await Promise.all(
         ['application', 'applications', 'overview', 'vacancies', 'pdf-report'].map((key) =>
           client.invalidateQueries({ queryKey: [key] }),
         ),
       );
-      router.push('/applications/' + id);
+      router.push(applicationHref(id, 'documents'));
     } catch (e) {
       setError(e instanceof Error ? e : new Error('Request failed.'));
       setBusy(false);
@@ -84,16 +85,6 @@ export function PdfReport({ version }: { version: Version }) {
               'Exact terms from the vacancy, up to 60. This check cannot predict how a hiring system will rank a resume.',
             )}
           </p>
-          {report.canCreate && (
-            <button
-              type="button"
-              className="button primary"
-              disabled={busy}
-              onClick={() => void attach()}
-            >
-              {t('Create application draft with this PDF')}
-            </button>
-          )}
           {report.applications.map((target) => (
             <div key={target.id} className="button-row">
               <Link href={'/applications/' + target.id}>
@@ -114,7 +105,7 @@ export function PdfReport({ version }: { version: Version }) {
               )}
             </div>
           ))}
-          {(report.canCreate || report.applications.length > 0) && (
+          {report.applications.length > 0 && (
             <p className="muted">{t('Attaching a PDF does not submit the application.')}</p>
           )}
         </>

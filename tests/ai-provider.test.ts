@@ -7,11 +7,7 @@ import { outputJsonSchema } from '../apps/api/src/ai/output-schema';
 import type { AiRequest } from '../apps/api/src/ai/provider';
 import { OpenAiProvider } from '../apps/api/src/ai/providers/openai-api';
 import { runAiTask } from '../apps/api/src/ai/runner';
-import {
-  analysisInputSchema,
-  analysisSchema,
-  resumeAnalysis,
-} from '../apps/api/src/ai/tasks/resume-analysis';
+import { resumeTailor } from '../apps/api/src/ai/tasks/resume-tailor';
 import { profileSchema, fromProfile } from '../apps/api/src/resume.domain';
 const factId = randomUUID();
 const profile = profileSchema.parse({
@@ -32,19 +28,18 @@ const profile = profileSchema.parse({
     },
   ],
 });
-const input = analysisInputSchema.parse({
+const input = resumeTailor.input.parse({
   draftId: randomUUID(),
   revision: 1,
   profileRevision: 1,
-  profile,
-  content: fromProfile(profile),
-  vacancy: { description: 'React required' },
+  facts: fromProfile(profile).blocks,
+  vacancy: { title: 'Engineer', description: 'React required' },
 });
 const request: AiRequest = {
-  task: 'resume.analyze',
+  task: 'resume.tailor',
   instructions: 'Synthetic instructions',
   input: '{}',
-  schema: outputJsonSchema(analysisSchema),
+  schema: outputJsonSchema(resumeTailor.output),
   model: '',
   outputTokens: 100,
   signal: new AbortController().signal,
@@ -53,7 +48,7 @@ const completed = (content: unknown) =>
   Response.json({ status: 'completed', output: [{ content: [content] }] });
 const respond = (response: Response) =>
   new OpenAiProvider('test-only-key', 'test-model', async () => response).generate(request);
-const empty = { requirements: [], suggestions: [] };
+const empty = { headline: null, blocks: [], requirements: [] };
 
 describe('OpenAI adapter without network or API keys', () => {
   it('reports what is missing before a request is spent', () => {
@@ -67,21 +62,21 @@ describe('OpenAI adapter without network or API keys', () => {
       .mockImplementation(async () =>
         completed({ type: 'output_text', text: JSON.stringify(empty) }),
       );
-    const { output, details } = await runAiTask(resumeAnalysis, input, {
+    const { output, details } = await runAiTask(resumeTailor, input, {
       route: { provider: 'openai-api', model: '', fallback: null },
       fallbackRule: 'ask',
       contacts: {},
       providers: { 'openai-api': new OpenAiProvider('test-only-key', 'test-model', fetcher) },
       signal: request.signal,
     });
-    expect(output).toEqual(empty);
+    expect(output).toMatchObject(empty);
     expect(details).toMatchObject({ provider: 'openai-api', repaired: false, shortened: null });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, options] = fetcher.mock.calls[0];
     expect(url).toBe('https://api.openai.com/v1/responses');
     expect(options.redirect).toBe('error');
     const body = JSON.parse(options.body);
-    expect(body).toMatchObject({ model: 'test-model', store: false, max_output_tokens: 5000 });
+    expect(body).toMatchObject({ model: 'test-model', store: false, max_output_tokens: 8500 });
     expect(body.text.format).toMatchObject({ type: 'json_schema', strict: true });
     expect(body.text.format.name).toMatch(/^[a-z_]+$/);
     expect(body.input).toContain('React required');
@@ -142,42 +137,6 @@ describe('OpenAI adapter without network or API keys', () => {
       code: 'AI_REFUSED',
       automatic: false,
     });
-  });
-});
-describe('resume analysis rules', () => {
-  const check = (raw: unknown) => resumeAnalysis.check!(analysisSchema.parse(raw), input);
-  it('accepts an answer bound to the evidence', () => {
-    expect(check(empty)).toEqual(empty);
-  });
-  it.each(['missing', 'duplicate', 'stale'])('rejects %s block references', (kind) => {
-    const s = {
-      id: randomUUID(),
-      factId: kind === 'missing' ? randomUUID() : factId,
-      before: kind === 'stale' ? 'Changed' : 'React',
-      after: 'React interfaces',
-      reason: 'Clarity',
-    };
-    expect(() =>
-      check({ requirements: [], suggestions: kind === 'duplicate' ? [s, s] : [s] }),
-    ).toThrow('invalid or duplicate');
-  });
-  it('rejects unknown fields, invented quotes and invented evidence', () => {
-    expect(analysisSchema.safeParse({ ...empty, extra: true }).success).toBe(false);
-    const requirement = { id: randomUUID(), kind: 'mandatory' };
-    expect(() =>
-      check({
-        ...empty,
-        requirements: [{ ...requirement, state: 'unsupported', quote: 'Kubernetes', factIds: [] }],
-      }),
-    ).toThrow('must quote');
-    expect(() =>
-      check({
-        ...empty,
-        requirements: [
-          { ...requirement, state: 'supported', quote: 'React', factIds: [randomUUID()] },
-        ],
-      }),
-    ).toThrow('approved profile facts');
   });
 });
 describe('environment of a child process', () => {

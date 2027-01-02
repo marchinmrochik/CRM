@@ -14,6 +14,7 @@ import '../preparation/preparation.css';
 import { InterviewTime } from './interview-time';
 import './applications.css';
 import './interview-help.css';
+import { applicationHref } from './links';
 
 const companyQuestions = [
   'What will be my tasks in the first three months?',
@@ -48,7 +49,7 @@ export function BriefPage({ id }: { id: string }) {
   return (
     <div className="brief">
       <p className="no-print">
-        <Link href={`/applications/${id}`}>{t('← Back to the application')}</Link>
+        <Link href={applicationHref(id, 'interviews')}>{t('← Back to the application')}</Link>
       </p>
       <PageHeader
         title={vacancy ? `${vacancy.title} · ${vacancy.company}` : t('Before the interview')}
@@ -150,7 +151,7 @@ function Editor({ application, brief }: { application: Application; brief: Brief
         ) : (
           <p className="no-print">
             {t('No interview is scheduled.')}{' '}
-            <Link href={`/applications/${application.id}`}>{t('Schedule it')}</Link>
+            <Link href={applicationHref(application.id, 'interviews')}>{t('Schedule it')}</Link>
           </p>
         )}
         <div className="no-print">

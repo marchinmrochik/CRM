@@ -128,7 +128,7 @@ describe('Today dashboard', () => {
     mount();
     const link = await screen.findByRole('link', { name: /Fixture/ });
     expect(link.getAttribute('href')).toBe('/applications/app');
-    expect(screen.getByText(/Draft applications: 2/)).toBeTruthy();
+    expect(screen.getByText(/Saved and not sent yet: 2/)).toBeTruthy();
   });
   it('exposes failed requests instead of silently claiming success', async () => {
     vi.mocked(api).mockRejectedValue(new ApiError('Service unavailable', 503));

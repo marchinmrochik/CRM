@@ -20,7 +20,8 @@ import { OperationsService } from './operations.service';
 import { OperationsController } from './operations.controller';
 import { AiController } from './ai/ai.controller';
 import { AiService } from './ai/ai.service';
-import { ResumeAnalysisService } from './resume-analysis.service';
+import { ApplicationPacketService } from './application-packet.service';
+import { ResumeProposalService } from './resume-proposal.service';
 import { SettingsController } from './settings.controller';
 import { SettingsService } from './settings.service';
 import { AnalyticsService } from './analytics.service';
@@ -103,7 +104,8 @@ class SafeErrors implements ExceptionFilter {
     AnalyticsService,
     SettingsService,
     AiService,
-    ResumeAnalysisService,
+    ResumeProposalService,
+    ApplicationPacketService,
     CatalogService,
     StarterService,
     StudyService,

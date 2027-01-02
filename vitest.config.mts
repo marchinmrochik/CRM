@@ -13,6 +13,7 @@ const integration = [
   'tests/mock-interview.test.ts',
   'tests/english-database.test.ts',
   'tests/interview-help-database.test.ts',
+  'tests/application-packet-database.test.ts',
 ];
 export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },

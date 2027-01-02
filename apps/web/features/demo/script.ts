@@ -43,16 +43,12 @@ async function fillAndSave(stage: Stage, scene: Scene, role: DemoVacancy['role']
   );
   await stage.show(field(t('Role title')));
   await stage.show(field(t('Company name')));
-  await stage.click(button(t('Save application')));
-  await stage.click(button(t('Open application')));
+  await stage.click(button(t('Save and prepare with AI')));
   await stage.wait(heading(of(scene, role).title));
   scene.places[role] = location.pathname;
 }
-async function suggestResume(stage: Stage, { t }: Scene) {
-  await stage.click(button(t('Create tailored resume')));
-  await stage.click(button(t('Create draft')));
-  await stage.click(button(t('Suggest a tailored resume')));
-  await stage.wait(heading(t('Suggested resume')), 40);
+async function suggestion(stage: Stage, { t }: Scene) {
+  await stage.wait(heading(t('Suggested resume')), 60);
   await stage.show(heading(t('Suggested resume')));
 }
 /** The change of one fact of the profile, found by its title. */
@@ -62,22 +58,17 @@ const change =
     [...document.querySelectorAll<HTMLElement>('.proposal-row')].find(
       (row) => row.querySelector('strong')?.textContent?.trim() === title,
     );
-async function publish(stage: Stage, scene: Scene, role: DemoVacancy['role']) {
-  const { t } = scene;
-  await stage.click(button(t('Replace draft with proposal')));
-  await stage.click(button(t('Review and publish')));
-  await stage.click(element('dialog[open] input[type="checkbox"]'));
-  await stage.click(button(t('Publish version and PDF')));
-  await stage.wait(heading(t('PDF readability')), 40);
-  scene.places[`${role} resume`] = location.pathname;
+async function approve(stage: Stage, { t }: Scene) {
+  await stage.wait(field(t('Letter text')), 60);
+  await stage.tick(t('I checked the resume and the letter: everything in them is true.'));
+  await stage.click(button(t('Approve and make the PDF')));
+  await stage.wait(heading(t('Ready to send')), 60);
 }
-async function send(stage: Stage, scene: Scene, role: DemoVacancy['role']) {
-  const { t } = scene;
-  await stage.click(button(t('Attach this PDF')));
-  await stage.wait(heading(of(scene, role).title));
-  await stage.choose(t('New status'), 'applied');
-  await stage.click(button(t('Update status')));
+async function send(stage: Stage, { t }: Scene) {
+  await stage.click(button(t('Mark as sent')));
+  await stage.wait(heading(t('Submitted document')));
 }
+const documents = (place: string) => `${place}?tab=documents`;
 /** Three key points of the question, so that the answer in the demo is a good one. */
 async function answerTo(question: string) {
   const search = new URLSearchParams({ q: question.slice(0, 200) });
@@ -124,13 +115,8 @@ export const demoSteps: DemoStep[] = [
   },
   {
     chapter: first,
-    text: 'This is the page of an application. Status, resume, letter, interviews, notes and history are all here.',
-    play: (stage, { t }) => stage.show(heading(t('Interviews'))),
-  },
-  {
-    chapter: first,
-    text: 'Now the resume for this vacancy. AI takes the profile and suggests what to put first and how to say it.',
-    play: suggestResume,
+    text: 'This is the page of an application. Saving has started the preparation: AI takes the confirmed facts and suggests what to put first and how to say it.',
+    play: suggestion,
   },
   {
     chapter: first,
@@ -159,18 +145,30 @@ export const demoSteps: DemoStep[] = [
   },
   {
     chapter: first,
-    text: 'The suggestion is accepted, checked once more and published as a PDF. A published version never changes, so you always know what you sent.',
-    play: (stage, scene) => publish(stage, scene, 'fullstack'),
+    text: 'The letter was written at the same time. It is addressed to this company and uses only confirmed facts. It is a field too.',
+    play: (stage, { t }) => stage.show(field(t('Letter text'))),
+  },
+  {
+    chapter: first,
+    text: 'One approval for everything. The resume becomes a PDF that never changes, so you always know what you sent, and it is attached by itself.',
+    play: approve,
   },
   {
     chapter: first,
     text: 'The app reads its own PDF the way a recruiting system does and shows which words of the vacancy it found.',
-    play: (stage, { t }) => stage.show(heading(t('PDF readability'))),
+    play: async (stage, { t }) => {
+      await stage.click(button(t('Published version {number}', { number: 1 })));
+      await stage.wait(heading(t('PDF readability')), 40);
+      await stage.show(heading(t('PDF readability')));
+    },
   },
   {
     chapter: first,
-    text: 'The PDF is attached, and the application is marked as sent.',
-    play: (stage, scene) => send(stage, scene, 'fullstack'),
+    text: 'You send the PDF yourself on the site of the vacancy and mark it here. From this day the app counts the time to a follow-up.',
+    play: async (stage, scene) => {
+      await stage.go(documents(scene.places.fullstack));
+      await send(stage, scene);
+    },
   },
   {
     chapter: second,
@@ -184,7 +182,7 @@ export const demoSteps: DemoStep[] = [
     chapter: second,
     text: 'Compare it with the first resume: testing tools are on top now, and the work as a test automation engineer stands above the newer job.',
     play: async (stage, scene) => {
-      await suggestResume(stage, scene);
+      await suggestion(stage, scene);
       await stage.click(button(scene.t('All proposed sections')));
       await stage.show(element('.proposal-grid details[open]'));
     },
@@ -202,8 +200,8 @@ export const demoSteps: DemoStep[] = [
     chapter: second,
     text: 'The second resume is published and sent.',
     play: async (stage, scene) => {
-      await publish(stage, scene, 'qa');
-      await send(stage, scene, 'qa');
+      await approve(stage, scene);
+      await send(stage, scene);
     },
   },
   {
@@ -218,7 +216,7 @@ export const demoSteps: DemoStep[] = [
     chapter: third,
     text: 'Now Kubernetes, Terraform and AWS open the resume. The work as an administrator, which was left out before, is back with servers and monitoring.',
     play: async (stage, scene) => {
-      await suggestResume(stage, scene);
+      await suggestion(stage, scene);
       await stage.click(button(scene.t('All proposed sections')));
       await stage.show(element('.proposal-grid details[open]'));
     },
@@ -227,8 +225,8 @@ export const demoSteps: DemoStep[] = [
     chapter: third,
     text: 'The third resume is published and sent too.',
     play: async (stage, scene) => {
-      await publish(stage, scene, 'devops');
-      await send(stage, scene, 'devops');
+      await approve(stage, scene);
+      await send(stage, scene);
     },
   },
   {
@@ -245,16 +243,15 @@ export const demoSteps: DemoStep[] = [
     play: async (stage, { t, places }) => {
       await stage.go(places.fullstack);
       await stage.choose(t('New status'), 'interview');
-      await stage.click(button(t('Update status')));
-      await stage.click(button(t('New interview')));
       await stage.type(t('Scheduled date'), soon(5, '12:00'));
-      await stage.click(button(t('Schedule interview')));
+      await stage.click(button(t('Update status')));
     },
   },
   {
     chapter: interview,
     text: 'Before the interview everything is on one page: time, requirements of the company, your own examples and questions to ask.',
     play: async (stage, { t }) => {
+      await stage.click(button(t('Interviews')));
       await stage.click(button(t('Before the interview')));
       await stage.show(heading(t('My examples')));
     },

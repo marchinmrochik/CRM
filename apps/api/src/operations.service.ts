@@ -98,7 +98,14 @@ export class OperationsService {
   }
   async publish(ownerId: string, id: string, body: unknown) {
     const data = parse(
-      z.object({ revision: z.number().int().nonnegative(), approved: z.literal(true) }).strict(),
+      z
+        .object({
+          revision: z.number().int().nonnegative(),
+          approved: z.literal(true),
+          /** The application in preparation that gets the PDF as soon as it is ready. */
+          applicationId: z.uuid().optional(),
+        })
+        .strict(),
       body,
     );
     const draft = await this.resumes.draft(ownerId, id);
@@ -108,10 +115,8 @@ export class OperationsService {
       throw new ConflictException('Profile changed. Review the updates in this draft.');
     if (draft.issues.length)
       throw new BadRequestException('Resolve unverified facts before publishing.');
-    return this.create(ownerId, 'pdf_publish', id, `pdf-${id}-${data.revision}`, {
-      draftId: id,
-      ...data,
-    });
+    const input = { draftId: id, ...data };
+    return this.create(ownerId, 'pdf_publish', id, `pdf-${id}-${data.revision}`, input, true);
   }
   diagnostic(ownerId: string, body: unknown) {
     const data = parse(

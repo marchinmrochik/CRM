@@ -13,8 +13,8 @@ describe('localization preserves evidence and user text', () => {
   it.each(['en', 'ru'] as Locale[])(
     'interpolates %s numbers and leaves unavailable values visible',
     (locale) => {
-      expect(translate(locale, 'Draft applications: {count}', { count: 0 })).toContain('0');
-      expect(translate(locale, 'Draft applications: {count}')).toContain('{count}');
+      expect(translate(locale, 'Saved and not sent yet: {count}', { count: 0 })).toContain('0');
+      expect(translate(locale, 'Saved and not sent yet: {count}')).toContain('{count}');
       expect(translate(locale, 'Custom personal note')).toBe('Custom personal note');
       expect(formatDate(locale)).toBe('—');
       expect(formatDate(locale, '2026-11-01T12:00:00Z')).toMatch(/2026/);
@@ -23,7 +23,7 @@ describe('localization preserves evidence and user text', () => {
         'Personal employer wording',
       );
       expect(eventLabel(locale, { label: 'draft → applied' })).toBe(
-        `${statusLabel(locale, 'draft')} → ${statusLabel(locale, 'applied')}`,
+        `${statusLabel(locale, 'saved')} → ${statusLabel(locale, 'applied')}`,
       );
       for (const kind of [
         'recruiter_response',
@@ -45,7 +45,8 @@ describe('localization preserves evidence and user text', () => {
   });
   it.each([
     'operations',
-    'resume-analysis',
+    'resume-proposal',
+    'application-packet',
     'resume',
     'settings',
     'ai/ai',

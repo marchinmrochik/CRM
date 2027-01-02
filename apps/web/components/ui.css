@@ -174,14 +174,12 @@
   text-transform: uppercase;
 }
 .badge-applied,
-.badge-scheduled,
-.badge-inbox {
+.badge-scheduled {
   background: #e8eff9;
   color: #2f5580;
 }
 .badge-responded,
-.badge-interview,
-.badge-shortlisted {
+.badge-interview {
   background: #fbf0d6;
   color: #74540d;
 }
@@ -200,7 +198,8 @@
   background: #fbe9e7;
   color: #96362d;
 }
-.badge-draft {
+.badge-draft,
+.badge-saved {
   background: #efebf6;
   color: #5d4c7e;
 }

@@ -9,14 +9,12 @@ import { interviewDebrief } from './interview-debrief';
 import { interviewReport } from './interview-report';
 import { interviewTurn } from './interview-turn';
 import { questionsGenerate } from './questions-generate';
-import { resumeAnalysis } from './resume-analysis';
 
 export const aiTasks = {
   'letter.draft': letterDraft,
   'resume.tailor': resumeTailor,
   'resume.import': resumeImport,
   'vacancy.parse': vacancyParse,
-  'resume.analyze': resumeAnalysis,
   'questions.generate': questionsGenerate,
   'answer.grade': answerGrade,
   'interview.turn': interviewTurn,

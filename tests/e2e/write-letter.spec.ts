@@ -1,4 +1,4 @@
-import { respond, test, expect } from './fixtures';
+import { addVacancy, respond, test, expect } from './fixtures';
 
 test('a letter works without AI and requires review even when suggested', async ({ page }) => {
   const headers = {
@@ -50,14 +50,19 @@ test('a letter works without AI and requires review even when suggested', async 
       (await page.request.put(root + path, { headers, data: { version, value } })).ok(),
     ).toBeTruthy();
   };
-  const { id: companyId } = await post('companies', { name: 'Synthetic letter ' + Date.now() });
-  const { id: vacancyId } = await post('vacancies', {
-    companyId,
+  const { id } = await addVacancy(page, {
+    company: 'Synthetic letter ' + Date.now(),
     title: 'Engineer',
     description: 'React and Kubernetes.',
   });
-  const { id } = await post('applications', { vacancyId });
-  const link = '/applications/' + id;
+  // A letter of a sent application has its own window; before that it is a part of the review.
+  await post('applications/' + id + '/transition', {
+    revision: 0,
+    status: 'applied',
+    submittedAt: new Date().toISOString(),
+    noResume: true,
+  });
+  const link = `/applications/${id}?tab=documents`;
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'clipboard', {
       value: {

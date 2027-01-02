@@ -1,4 +1,4 @@
-import { respond, test, expect } from './fixtures';
+import { openTab, respond, test, expect } from './fixtures';
 test('edits and deletes each record, preserves submitted text and rejects stale updates', async ({
   page,
 }) => {
@@ -38,23 +38,9 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(dialog).toHaveCount(0);
   };
-  await page.goto('/applications/companies');
-  const card = page.locator('section.panel').filter({ hasText: company });
-  await card.getByRole('button', { name: 'Edit', exact: true }).click();
-  await dialog.getByLabel('Company name').fill(company + ' updated');
-  await save();
-  await expect(card.getByText(company + ' updated')).toBeVisible();
-  await card.getByRole('button', { name: 'Delete company' }).click();
-  await respond(page, 'yes');
-  await expect(card.getByText(/Move or delete linked vacancies/)).toBeVisible();
-  await page.goto('/applications/vacancies');
-  const vacancy = page.locator('.vacancy-card').filter({ hasText: title });
-  await vacancy.getByRole('button', { name: 'Edit', exact: true }).click();
-  await dialog.getByLabel('Full job description').fill('Changed vacancy text');
-  await save();
-  await expect(vacancy.getByText('Changed vacancy text')).toBeVisible();
-  await page.goto('/' + path);
+  await page.goto('/' + path + '?tab=vacancy');
   await expect(page.getByText('Preserved ' + key)).toBeVisible();
+  await openTab(page, 'Notes and history');
   await btn('Edit note').click();
   await dialog.getByLabel('Note', { exact: true }).fill('Stale edit');
   await post(path + '/notes', { content: 'Other tab' });
@@ -75,10 +61,12 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
   await dialog.getByLabel('Note', { exact: true }).fill('Updated note');
   await save();
   await expect(page.getByText('Updated note')).toBeVisible();
+  await openTab(page, 'Overview');
   await btn('Edit action').click();
   await dialog.getByLabel('Action', { exact: true }).fill('Updated action');
   await save();
   await expect(page.getByText('Updated action', { exact: true })).toBeVisible();
+  await openTab(page, 'Interviews');
   await btn('Edit interview').click();
   await dialog.getByLabel('Interview type').selectOption('final');
   await page.screenshot({ path: 'test-results/records-desktop.png' });
@@ -86,7 +74,9 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
   await page.screenshot({ path: 'test-results/records-phone.png' });
   await save();
   await expect(page.getByText('Final interview', { exact: true })).toBeVisible();
+  await openTab(page, 'Overview');
   await btn('Edit details').click();
+  await expect(dialog.getByLabel('Full job description')).toHaveCount(0);
   await dialog.getByLabel('Technology stack').fill('TypeScript');
   await btn('Add contact').click();
   await dialog.getByLabel('Contact name').fill('Synthetic person');
@@ -102,27 +92,26 @@ test('edits and deletes each record, preserves submitted text and rejects stale 
   await btn('Remove contact').click();
   await btn('Save details').click();
   await expect(page.getByText('Updated person')).toHaveCount(0);
-  for (const kind of ['note', 'action', 'interview']) {
+  for (const [kind, tab] of [
+    ['note', 'Notes and history'],
+    ['action', 'Overview'],
+    ['interview', 'Interviews'],
+  ]) {
+    await openTab(page, tab);
     await btn('Delete ' + kind)
       .last()
       .click();
     await respond(page, 'yes');
+    await openTab(page, 'Notes and history');
     await expect(
       page.getByText(kind[0].toUpperCase() + kind.slice(1) + ' deleted', { exact: true }),
     ).toBeVisible();
   }
+  await openTab(page, 'Overview');
   await btn('Delete application').click();
   await respond(page, 'yes');
   await expect(page).toHaveURL(/\/applications$/);
   expect((await page.request.get('/api/v1/' + path)).status()).toBe(404);
-  await page.goto('/applications/vacancies');
-  await expect(vacancy).toBeVisible();
-  await vacancy.getByRole('button', { name: 'Delete vacancy' }).click();
-  await respond(page, 'yes');
-  await expect(vacancy).toHaveCount(0);
-  await page.goto('/applications/companies');
-  await expect(card).toBeVisible();
-  await card.getByRole('button', { name: 'Delete company' }).click();
-  await respond(page, 'yes');
-  await expect(card).toHaveCount(0);
+  const vacancies = await (await page.request.get('/api/v1/vacancies')).json();
+  expect(vacancies.map((vacancy: { title: string }) => vacancy.title)).not.toContain(title);
 });

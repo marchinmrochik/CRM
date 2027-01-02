@@ -49,7 +49,7 @@ test.describe('with its own session', () => {
     });
     test.setTimeout(240000);
     const all = await endpoints(ownerRequest);
-    expect(all.length).toBeGreaterThan(90);
+    expect(all.length).toBeGreaterThan(80);
     await expectRefused(request, all);
     expect(
       (
@@ -77,24 +77,31 @@ test.describe('with its own session', () => {
   });
 });
 test('invalid filters and mutations fail without writing domain records', async ({ request }) => {
-  const before = await (await request.get('/api/v1/companies')).json();
+  const before = await (await request.get('/api/v1/applications')).json();
   for (const query of ['page=-1', 'page=1.5', 'status=unknown', 'q=' + 'x'.repeat(201)])
     expect((await request.get('/api/v1/applications?' + query)).status(), query).toBe(400);
-  for (const payload of [
-    { name: '' },
-    { name: 'x'.repeat(201) },
-    { name: 'Unsafe', website: 'javascript:alert(1)' },
+  const vacancy = { title: 'Role', company: 'Example', description: 'Text' };
+  for (const wrong of [
+    { company: '' },
+    { title: 'x'.repeat(201) },
+    { url: 'javascript:alert(1)' },
+    { channel: 'unknown' },
   ])
-    expect((await request.post('/api/v1/companies', { headers, data: payload })).status()).toBe(
-      400,
-    );
-  expect(await (await request.get('/api/v1/companies')).json()).toEqual(before);
+    expect(
+      (
+        await request.post('/api/v1/applications/quick', {
+          headers,
+          data: { ...vacancy, ...wrong },
+        })
+      ).status(),
+    ).toBe(400);
+  expect(await (await request.get('/api/v1/applications')).json()).toEqual(before);
   expect((await request.get('/api/v1/analytics?from=2026-11-03&to=2026-11-01')).status()).toBe(400);
   expect(
     (
-      await request.post('/api/v1/companies', {
+      await request.post('/api/v1/applications/quick', {
         headers: { Origin: headers.Origin },
-        data: { name: 'Missing client header' },
+        data: vacancy,
       })
     ).status(),
   ).toBe(403);
@@ -105,8 +112,8 @@ test('application URL restores filters and survive reload and Back', async ({ pa
   await page.getByLabel('Search applications').fill('nonexistent-role-fixture');
   await page.getByLabel('Filter status').selectOption('applied');
   await expect(page).toHaveURL(/q=nonexistent-role-fixture&status=applied/);
-  await page.getByRole('link', { name: 'Companies', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Companies', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Statistics', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Statistics', exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByLabel('Search applications')).toHaveValue('nonexistent-role-fixture');
   await expect(page.getByLabel('Filter status')).toHaveValue('applied');

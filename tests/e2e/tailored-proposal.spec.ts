@@ -1,4 +1,4 @@
-import { respond, test, expect } from './fixtures';
+import { addVacancy, test, expect } from './fixtures';
 
 test('a saved vacancy opens a grounded proposal and keeps missing skills out of the draft', async ({
   page,
@@ -9,11 +9,6 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
   };
   const root = '/api/v1/';
   const read = async (path: string) => (await page.request.get(root + path)).json();
-  const post = async (path: string, data: unknown) => {
-    const res = await page.request.post(root + path, { headers, data });
-    expect(res.ok(), path).toBeTruthy();
-    return res.json();
-  };
   const profile = await read('profile');
   test.skip(!!profile && profile.content.name !== 'Alex Morgan', 'Only use a synthetic candidate.');
   if (!profile) {
@@ -47,25 +42,19 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
     ).toBeTruthy();
   };
   const title = 'Proposal engineer ' + Date.now();
-  const { id: companyId } = await post('companies', { name: 'Synthetic proposal ' + Date.now() });
-  const vacancy = await post('vacancies', {
-    companyId,
-    title,
-    description: 'React required. Kubernetes preferred.',
-  });
-  const card = page.locator('.vacancy-card').filter({ hasText: title });
+  const company = 'Synthetic proposal ' + Date.now();
+  const description = 'React required. Kubernetes preferred.';
+  const { id, vacancyId } = await addVacancy(page, { company, title, description });
+  const start = page.getByRole('button', { name: 'Prepare with AI' });
   try {
     await route({ tasks: { 'resume.tailor': { provider: 'fake' } } });
-    await page.goto('/applications/vacancies');
-    const start = card.getByRole('button', { name: 'Tailor with AI' });
-    const previous = (await read('resume-drafts')).length;
+    await page.goto(`/applications/${id}?tab=documents`);
+    await expect(page.getByText(/sends the vacancy and your confirmed facts/)).toBeVisible();
     await start.click();
-    await respond(page, 'no');
-    expect((await read('resume-drafts')).length).toBe(previous);
-    await start.click();
-    await respond(page, 'yes');
-    await expect(page).toHaveURL(/\/resume\/drafts\//);
-    const path = 'resume-drafts/' + new URL(page.url()).pathname.split('/').at(-1);
+    await expect(page.locator('.proposal')).toBeVisible({ timeout: 20000 });
+    const { draftId } = await read('applications/' + id);
+    const path = 'resume-drafts/' + draftId;
+    await page.goto('/resume/drafts/' + draftId);
     const panel = page.locator('.proposal');
     await expect(panel.getByText('Missing evidence', { exact: true })).toBeVisible({
       timeout: 20000,
@@ -73,7 +62,7 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
     await expect(panel.getByText('Kubernetes preferred.', { exact: true })).toBeVisible();
     await expect(panel.getByText('Supported', { exact: true })).toBeVisible();
     const before = await read(path);
-    expect(before.vacancySnapshot.id).toBe(vacancy.id);
+    expect(before.vacancySnapshot.id).toBe(vacancyId);
     expect(before.requirements).toEqual([]);
     await page.reload();
     const apply = panel.getByRole('button', { name: 'Replace draft with proposal' });
@@ -122,8 +111,11 @@ test('a saved vacancy opens a grounded proposal and keeps missing skills out of 
     expect([headline, ...blocks.map(({ text }: { text: string }) => text)]).toContain(own);
     expect(saved.versions).toHaveLength(0);
     await route({ all: { provider: 'none' } });
-    await page.goto('/applications/vacancies');
-    await card.getByRole('button', { name: 'Create resume draft' }).click();
+    const fields = { company, title, description };
+    const second = await addVacancy(page, fields);
+    await page.goto(`/applications/${second.id}?tab=documents`);
+    await expect(start).toHaveCount(0);
+    await page.getByRole('button', { name: 'Prepare by hand' }).click();
     await expect(page.getByRole('button', { name: 'Save draft' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Suggest a tailored resume' })).toHaveCount(0);
   } finally {

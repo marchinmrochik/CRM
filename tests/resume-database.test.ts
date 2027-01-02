@@ -7,6 +7,7 @@ import { CrmService } from '../apps/api/src/crm.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { storagePath } from '../apps/api/src/config';
 import { profileSchema, contentSchema, requirementsSchema } from '../apps/api/src/resume.domain';
+import { addApplication } from './synthetic';
 const db = new Database(),
   crm = new CrmService(db),
   resumes = new ResumeService(db, crm);
@@ -38,13 +39,13 @@ const profile = profileSchema.parse({
 });
 beforeAll(async () => {
   await db.$connect();
-  const company = await crm.saveCompany(owner, { name: 'Northstar Labs' });
-  const vacancy = await crm.saveVacancy(owner, {
-    companyId: company.id,
+  const application = await addApplication(db, owner, {
+    company: 'Northstar Labs',
     title: 'Senior Frontend Engineer',
     description: 'React and TypeScript experience required. Kubernetes preferred.',
   });
-  vacancyId = vacancy.id;
+  appId = application.id;
+  vacancyId = application.vacancyId;
   await resumes.saveProfile(owner, { revision: 0, content: profile });
   draftId = (await resumes.create(owner, { name: 'React role', vacancyId })).id;
 });
@@ -169,22 +170,20 @@ describe('Structured resume integrity in PostgreSQL', () => {
   });
   it('pins the exact version to submission and preserves it across profile/vacancy/draft changes', async () => {
     const report = await resumes.readability(owner, versionId);
-    expect(report.canCreate).toBe(true);
+    expect(report.applications).toMatchObject([{ id: appId, resumeId: null }]);
+    const target = { applicationId: appId, revision: 0 };
     expect(report.missing).toContain('Kubernetes');
     const valid = await crm.download(owner, artifactId);
     const spy = vi
       .spyOn(crm, 'download')
       .mockResolvedValueOnce({ ...valid, buffer: Buffer.from('broken') });
     try {
-      await expect(resumes.attach(owner, versionId, { create: true })).rejects.toThrow(
-        'could not be read',
-      );
+      await expect(resumes.attach(owner, versionId, target)).rejects.toThrow('could not be read');
     } finally {
       spy.mockRestore();
     }
-    expect(await db.application.count({ where: { ownerId: owner } })).toBe(0);
-    const a = await resumes.attach(owner, versionId, { create: true });
-    appId = a.id;
+    expect((await crm.application(owner, appId)).resume).toBeNull();
+    await resumes.attach(owner, versionId, target);
     const draft = await crm.application(owner, appId);
     expect(draft.resume?.id).toBe(artifactId);
     expect(draft.submittedAt).toBeNull();
@@ -192,25 +191,18 @@ describe('Structured resume integrity in PostgreSQL', () => {
       resumes.attach('other-owner', versionId, { applicationId: appId, revision: 0 }),
     ).rejects.toThrow('not found');
     await crm.transition(owner, appId, {
-      revision: 0,
+      revision: 1,
       status: 'applied',
       submittedAt: new Date().toISOString(),
       resumeId: artifactId,
     });
     await expect(
-      resumes.attach(owner, versionId, { applicationId: appId, revision: 1 }),
+      resumes.attach(owner, versionId, { applicationId: appId, revision: 2 }),
     ).rejects.toThrow('Application changed');
-    const original = await crm.vacancy(owner, vacancyId);
-    await crm.saveVacancy(
-      owner,
-      {
-        companyId: original.companyId,
-        revision: original.revision,
-        title: 'Changed role',
-        description: 'Changed description',
-      },
-      vacancyId,
-    );
+    await db.vacancy.update({
+      where: { id: vacancyId },
+      data: { title: 'Changed role', description: 'Changed description' },
+    });
     const d = await resumes.draft(owner, draftId);
     const content = contentSchema.parse(d.content);
     await resumes.save(owner, draftId, {
@@ -270,7 +262,7 @@ describe('Structured resume integrity in PostgreSQL', () => {
       'Approve at least one',
     );
     const exported = await crm.exportData(owner);
-    expect(exported.schemaVersion).toBe(14);
+    expect(exported.schemaVersion).toBe(15);
     expect(exported.resumeVersions).toHaveLength(1);
     expect(exported.profile).not.toBeNull();
   });

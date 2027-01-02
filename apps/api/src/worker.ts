@@ -124,7 +124,7 @@ async function runAi(
   attemptId: string,
   signal: AbortSignal,
 ) {
-  if (run.kind === 'resume.analyze' || run.kind === 'resume.tailor')
+  if (run.kind === 'resume.tailor')
     await resumes.assertCurrent(
       run.ownerId,
       run.input as { draftId: string; revision: number; profileRevision: number },
@@ -215,7 +215,7 @@ const worker = new Worker(
           message: 'Synthetic worker diagnostic completed.',
         });
       } else if (run.kind === 'pdf_publish') {
-        const input = run.input as { draftId: string; revision: number; approved: true };
+        const input = run.input as { draftId: string; revision: number; applicationId?: string };
         const draft = await resumes.draft(run.ownerId, input.draftId);
         if (draft.revision !== input.revision)
           throw new OperationError(
@@ -241,6 +241,7 @@ const worker = new Worker(
             runId: run.id,
             attemptId: attempt.id,
             buffer,
+            applicationId: input.applicationId,
           },
         );
       } else if (isAiTask(run.kind)) {

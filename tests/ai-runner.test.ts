@@ -361,14 +361,14 @@ describe('choice of the provider', () => {
   it('prefers the route of the task, then the common one, then the environment', () => {
     const routing = aiRoutingSchema.parse({});
     expect(routing).toEqual({ fallbackRule: 'ask', all: null, tasks: {} });
-    expect(routeFor(routing, 'resume.analyze', 'openai-api').provider).toBe('openai-api');
+    expect(routeFor(routing, 'resume.tailor', 'openai-api').provider).toBe('openai-api');
     const common = aiRoutingSchema.parse({ all: { provider: 'none' } });
-    expect(routeFor(common, 'resume.analyze', 'openai-api').provider).toBe('none');
+    expect(routeFor(common, 'resume.tailor', 'openai-api').provider).toBe('none');
     const own = aiRoutingSchema.parse({
       ...common,
-      tasks: { 'resume.analyze': { provider: 'fake' } },
+      tasks: { 'resume.tailor': { provider: 'fake' } },
     });
-    expect(routeFor(own, 'resume.analyze', 'none').provider).toBe('fake');
+    expect(routeFor(own, 'resume.tailor', 'none').provider).toBe('fake');
   });
   it.each([
     { all: { provider: 'unknown' } },
@@ -388,10 +388,10 @@ describe('choice of the provider', () => {
     [{ all: { provider: 'removed' } }, 'none'],
     [{ all: { provider: 'openai-api', fallback: { provider: 'removed' } } }, 'openai-api'],
     [
-      { all: { provider: 'openai-api' }, tasks: { 'resume.analyze': { provider: 'removed' } } },
+      { all: { provider: 'openai-api' }, tasks: { 'resume.tailor': { provider: 'removed' } } },
       'none',
     ],
-    [{ tasks: { 'resume.analyze': { provider: 'openai-api' }, 'old.task': {} } }, 'openai-api'],
+    [{ tasks: { 'resume.tailor': { provider: 'openai-api' }, 'old.task': {} } }, 'openai-api'],
     [{ tasks: { 'old.task': { provider: 'none' } } }, 'none'],
     [{ fallbackRule: 'removed' }, 'none'],
     ['text', 'none'],
@@ -399,7 +399,7 @@ describe('choice of the provider', () => {
   ])('reads the outdated route %j without opening a provider', (stored, expected) => {
     expect(aiRoutingSchema.safeParse(stored).success).toBe(false);
     const repaired = repairAiRouting(stored);
-    expect(routeFor(repaired, 'resume.analyze', 'openai-api')).toMatchObject({
+    expect(routeFor(repaired, 'resume.tailor', 'openai-api')).toMatchObject({
       provider: expected,
       fallback: null,
     });
@@ -413,7 +413,7 @@ describe('choice of the provider', () => {
     const state = (all: unknown) => {
       const routing = aiRoutingSchema.parse({ all });
       return [
-        taskState(routeFor(routing, 'resume.analyze', ai.defaultProvider), ai),
+        taskState(routeFor(routing, 'resume.tailor', ai.defaultProvider), ai),
         overallState(routing, ai),
       ];
     };
@@ -504,25 +504,6 @@ describe('test provider', () => {
       description:
         'Title: Senior Role\nCompany: Example\nRequired: Permit\nLevel: Senior\nLocation: Remote\nReact 4500 EUR/month',
     },
-    'resume.analyze': {
-      draftId: randomUUID(),
-      revision: 0,
-      profileRevision: 1,
-      profile: {
-        name: 'Synthetic Candidate',
-        headline: '',
-        email: '',
-        phone: '',
-        location: '',
-        website: '',
-        facts: [{ id: factId, kind: 'skill', title: 'Skills', text: 'React', approved: true }],
-      },
-      content: {
-        headline: '',
-        blocks: [{ factId, kind: 'skill', title: 'Skills', context: '', text: 'React' }],
-      },
-      vacancy: { description: 'React required.\nRemote.' },
-    },
   };
   const fake = (id: AiTaskId, model: string, signal = new AbortController().signal) =>
     runAiTask(aiTasks[id] as AiTask, samples[id], {
@@ -546,12 +527,12 @@ describe('test provider', () => {
     ['not-configured', 'AI_NOT_CONFIGURED'],
     ['invalid', 'AI_INVALID_OUTPUT'],
   ])('simulates %s', async (model, code) => {
-    await expect(fake('resume.analyze', model)).rejects.toMatchObject({ code });
+    await expect(fake('resume.tailor', model)).rejects.toMatchObject({ code });
   });
   it('simulates a repaired answer and an answer that never comes', async () => {
-    expect((await fake('resume.analyze', 'invalid-once')).details.repaired).toBe(true);
+    expect((await fake('resume.tailor', 'invalid-once')).details.repaired).toBe(true);
     const controller = new AbortController();
-    const slow = fake('resume.analyze', 'slow', controller.signal);
+    const slow = fake('resume.tailor', 'slow', controller.signal);
     controller.abort();
     await expect(slow).rejects.toBeInstanceOf(AiError);
   });

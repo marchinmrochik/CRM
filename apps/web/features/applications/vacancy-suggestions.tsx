@@ -39,7 +39,8 @@ export const initialDraft = {
   manual: new Set<string>(),
   suggested: new Set<string>(),
 };
-type Draft = typeof initialDraft;
+export type VacancyDraft = typeof initialDraft;
+type Draft = VacancyDraft;
 const pay = ['amount', 'currency', 'period'];
 function clearSuggestions(draft: Draft) {
   const next = { ...draft, suggested: new Set<string>() };

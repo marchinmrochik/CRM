@@ -43,7 +43,7 @@ Only suggestions with matching source excerpts can be added. New facts start una
 
 ### Cover letters
 
-The owner can write a letter without a provider. With explicit confirmation the letter.draft task uses the captured vacancy title, company and description, requested language and approved profile text. It excludes application notes, prior letters and contact fields. The worker checks both revisions. Suggestions remain separate until the owner chooses to edit one. Saving checks the text against the current approved profile and asks the owner to confirm unmatched claims. Naming the company of the application is not a claim. Later changes to that profile do not rewrite saved letters. The application export includes the saved text and language. As with other AI tasks, the operation history stores the input and suggestion independently of the application.
+The owner can write a letter without a provider. After a click next to the note about what is sent, or after a confirmation, the letter.draft task uses the captured vacancy title, company and description, requested language and approved profile text. It excludes application notes, prior letters and contact fields. The worker checks both revisions. Suggestions remain separate until the owner chooses to edit one. Saving checks the text against the current approved profile and asks the owner to confirm unmatched claims. Naming the company of the application is not a claim. Later changes to that profile do not rewrite saved letters. The application export includes the saved text and language. As with other AI tasks, the operation history stores the input and suggestion independently of the application.
 
 ### Tailored resumes
 

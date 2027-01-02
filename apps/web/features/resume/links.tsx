@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { isRecordId } from '../../lib/record-id';
 import { useLocale } from '../../components/locale';
+import { applicationHref } from '../applications/links';
 
 /** The application the owner came from stays in the address while they work on its resume. */
 export function useSourceApplication() {
@@ -22,6 +23,6 @@ export function ReturnToApplication() {
   const { t } = useLocale();
   const application = useSourceApplication();
   return application ? (
-    <Link href={`/applications/${application}`}>{t('Back to application')}</Link>
+    <Link href={applicationHref(application, 'documents')}>{t('Back to application')}</Link>
   ) : null;
 }

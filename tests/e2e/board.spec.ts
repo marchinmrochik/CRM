@@ -24,14 +24,14 @@ test('board uses drag, the keyboard and URL filters while failed moves keep the 
   const card = page.locator('.board-card').filter({ hasText: title });
   const column = (name: string) => page.getByRole('region', { name, exact: true });
   const confirm = page.getByRole('button', { name: 'Confirm move' });
-  await expect(column('Draft').getByText(title)).toBeVisible();
+  await expect(column('Saved').getByText(title)).toBeVisible();
   await card.dragTo(column('Applied'));
   await page.getByLabel('Resume actually sent').selectOption('none');
   await confirm.click();
   await expect(column('Applied').getByText(title)).toBeVisible();
   const menu = page.getByLabel('Move ' + title);
-  await expect(menu.locator('option', { hasText: 'Draft' })).toHaveCount(0);
-  await card.dragTo(column('Draft'));
+  await expect(menu.locator('option', { hasText: 'Saved' })).toHaveCount(0);
+  await card.dragTo(column('Saved'));
   await confirm.click();
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('cannot return to draft');
   await page.keyboard.press('Escape');
@@ -41,7 +41,7 @@ test('board uses drag, the keyboard and URL filters while failed moves keep the 
   await confirm.click();
   await expect(page.getByRole('status').filter({ hasText: title })).toContainText('Responded');
   await expect(column('Responded').getByText(title)).toBeVisible();
-  await page.getByRole('combobox', { name: 'Source', exact: true }).selectOption('Manual');
+  await page.getByRole('combobox', { name: 'Source', exact: true }).selectOption('example.com');
   await page.getByRole('combobox', { name: 'Submitted resume', exact: true }).selectOption('none');
   await page.getByLabel('Submitted from (UTC)').fill('2020-01-01');
   await page.getByRole('combobox', { name: 'Sort by', exact: true }).selectOption('oldest');
@@ -50,7 +50,9 @@ test('board uses drag, the keyboard and URL filters while failed moves keep the 
   await expect(page.getByRole('combobox', { name: 'Submitted resume', exact: true })).toHaveValue(
     'none',
   );
-  await expect(page.getByRole('combobox', { name: 'Source', exact: true })).toHaveValue('Manual');
+  await expect(page.getByRole('combobox', { name: 'Source', exact: true })).toHaveValue(
+    'example.com',
+  );
   await expect(card).toBeVisible();
   await expect(card.getByRole('link')).toHaveAttribute('href', '/applications/' + id);
   await page.screenshot({ path: 'test-results/board-desktop.png' });

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
-import { api, statuses, type Resume, type List } from '../../lib/api';
+import { api, stage, statuses, type Resume, type List } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { ErrorNotice } from '../../components/ui';
@@ -98,7 +98,7 @@ export function ApplicationsPage() {
           <option value="">{t('All statuses')}</option>
           {statuses.map((value) => (
             <option value={value} key={value}>
-              {label(value)}
+              {label(stage(value))}
             </option>
           ))}
         </select>

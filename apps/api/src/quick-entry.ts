@@ -2,13 +2,12 @@ import { salaryInput } from './application-details';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import type { Database } from './database';
-import { channels, companyInput, vacancyInput } from './domain';
+import type { Prisma } from './generated/prisma/client';
+import { channels, vacancyInput } from './domain';
 import { sourceOfLink } from './vacancy-source';
 
 export const quickInput = vacancyInput
-  .omit({ companyId: true })
   .extend({
-    company: companyInput.shape.name,
     // A vacancy from a message of a recruiter has no link.
     url: z
       .union([z.url({ protocol: /^https?$/ }).max(2048), z.literal('')])
@@ -21,6 +20,7 @@ export const quickInput = vacancyInput
     level: z.string().trim().max(200).default(''),
     stopConditions: z.string().trim().max(10000).default(''),
     salary: salaryInput.nullable().default(null),
+    location: z.string().trim().max(5000).default('Unknown'),
     workMode: z.enum(['unknown', 'remote', 'office', 'hybrid']).default('unknown'),
     allowRepeat: z.boolean().default(false),
     submission: z
@@ -43,6 +43,29 @@ export function vacancyKey(value: string) {
   return url.href;
 }
 const normal = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+interface Advertisement {
+  title: string;
+  company: string;
+  url: string | null;
+}
+/** The same link, or the same role at the same company. */
+export function sameVacancy(a: Advertisement, b: Advertisement) {
+  if (normal(a.company) === normal(b.company) && normal(a.title) === normal(b.title)) return true;
+  if (!a.url || !b.url || !URL.canParse(a.url) || !URL.canParse(b.url)) return false;
+  return vacancyKey(a.url) === vacancyKey(b.url);
+}
+/** The record of a company with this name, whatever its spacing and case. */
+export async function companyOf(tx: Prisma.TransactionClient, ownerId: string, name: string) {
+  const companies = await tx.company.findMany({
+    where: { ownerId },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true },
+  });
+  return (
+    companies.find((company) => normal(company.name) === normal(name)) ??
+    (await tx.company.create({ data: { name, ownerId }, select: { id: true, name: true } }))
+  );
+}
 
 export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typeof quickInput>) {
   const {
@@ -66,31 +89,16 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
   return db.$transaction(async (tx) => {
     // Serialize matching and creation even if two tabs submit the same new company.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${ownerId}))`;
-    const companies = await tx.company.findMany({
-      where: { ownerId },
-      orderBy: [{ archived: 'asc' }, { createdAt: 'asc' }],
-      select: { id: true, name: true, archived: true },
-    });
-    const same = companies.filter((c) => normal(c.name) === normal(company));
     if (!allowRepeat) {
-      const url = fields.url && vacancyKey(fields.url);
       const saved = await tx.vacancy.findMany({
         where: { ownerId },
-        select: { companyId: true, title: true, url: true },
+        select: { title: true, url: true, company: { select: { name: true } } },
       });
-      if (
-        saved.some((v) => {
-          if (same.some((c) => c.id === v.companyId) && normal(v.title) === normal(fields.title))
-            return true;
-          if (!url || !v.url || !URL.canParse(v.url)) return false;
-          return vacancyKey(v.url) === url;
-        })
-      )
+      const known = { title: fields.title, url: fields.url, company };
+      if (saved.some((v) => sameVacancy({ ...v, company: v.company.name }, known)))
         return { duplicate: true as const };
     }
-    const existing = same.find((c) => !c.archived);
-    const companyId =
-      existing?.id ?? (await tx.company.create({ data: { name: company, ownerId } })).id;
+    const { id: companyId, name: companyName } = await companyOf(tx, ownerId, company);
     const vacancy = await tx.vacancy.create({ data: { ...fields, ownerId, companyId } });
     const resumeId = submission?.resumeId ?? null;
     if (
@@ -134,7 +142,7 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
           stack,
           level,
           stopConditions,
-          company: existing?.name ?? company,
+          company: companyName,
         },
         url: fields.url,
         location: fields.location,
@@ -150,3 +158,39 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
     return { duplicate: false as const, id: row.id };
   });
 }
+
+/** Changes the advertisement together with its copy in the application. */
+export async function editVacancy(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+  applicationId: string,
+  { company, source, ...changes }: Partial<z.infer<typeof vacancyInput>> & { source?: string },
+) {
+  const row = await tx.application.findUniqueOrThrow({
+    where: { id: applicationId },
+    include: { vacancy: true },
+  });
+  if (company && row.submittedAt)
+    throw new BadRequestException('The text of a sent application stays as it was sent.');
+  const snapshot = row.vacancySnapshot as Prisma.JsonObject;
+  const target = company ? await companyOf(tx, ownerId, company) : null;
+  await tx.application.update({
+    where: { id: applicationId },
+    data: {
+      vacancySnapshot: {
+        ...snapshot,
+        ...changes,
+        ...(source && { source }),
+        ...(target && { company: target.name }),
+      },
+    },
+  });
+  await tx.vacancy.update({
+    where: { id: row.vacancyId },
+    data: { ...changes, source, companyId: target?.id },
+  });
+  await forgetCompany(tx, row.vacancy.companyId);
+}
+/** A company exists only as long as a vacancy names it. */
+export const forgetCompany = (tx: Prisma.TransactionClient, id: string) =>
+  tx.company.deleteMany({ where: { id, vacancies: { none: {} } } });

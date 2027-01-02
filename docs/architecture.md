@@ -40,9 +40,13 @@
 
 ## Record changes
 
-Companies and vacancies have independent revisions. Notes, actions, interviews and contacts share their application revision. Adding a related record increments the revision. Updating or removing one requires a matching revision. The related change and its event commit together.
+A vacancy is the advertisement of one application: both are created by `quick-entry.ts`, edited through the application and deleted together. Until the submission `editVacancy` changes the advertisement and its copy in `vacancySnapshot` at once; afterwards both stay. A company is only a shared name, and it disappears with its last vacancy. Notes, actions, interviews and contacts share their application revision. Adding a related record increments the revision. Updating or removing one requires a matching revision. The related change and its event commit together.
 
-Deleting an application removes its dependent history, notes, actions, contacts and interviews by foreign key cascade. The runtime role cannot remove individual events. Deleting individual activities preserves their historical events. A referenced company or vacancy cannot be deleted. Resume artifacts and versions live independently and are never removed by application deletion. Editable application fields are separate from the original vacancy snapshot.
+Deleting an application removes its dependent history, notes, actions, contacts and interviews by foreign key cascade. The runtime role cannot remove individual events. Deleting individual activities preserves their historical events. Resume artifacts and versions live independently and are never removed by application deletion. Editable application fields are separate from the original vacancy snapshot.
+
+## Saving from the browser
+
+`apps/web/lib/capture.ts` holds the script of a bookmark. It runs only on a click of the owner, reads only the open page and opens the app with the data after `#` in the address, which never reaches a server. On sites that forbid copying by programs it takes only the selected text. Any page can open such an address, so the data only fills the form of a new application, is bounded and never saves anything.
 
 ## Application statistics
 
@@ -58,7 +62,7 @@ Profile JSON format 2 keeps ordered facts with stable identifiers and approval. 
 
 The API reads older employment facts as one bullet with the original identifier and preserves the entire free-form context. Reading does not write a revision. The next explicit save stores the structured fields. Profile edits leave draft snapshots untouched until the owner applies updates. Each update checks both revisions. A partial update keeps the old profile revision until all approved sources and contacts are reconciled. Removed evidence is dropped, changed mappings need confirmation and retained wording is checked against the new source. Published versions always keep their captured profile and PDF.
 
-Generated resumes use one column of real text and embedded Noto Sans fonts. A bounded local reader compares the complete text in order before storage. It normalizes spacing, Unicode compatibility forms and nonbreaking hyphens. Opening the report and attaching a generated PDF recheck the checksum and text. An application draft may reference a prepared PDF. Only an explicit submission records the sent document. Submitted applications cannot replace it. Vacancy conditions are prompts for review and term matching is lexical, with no prediction of hiring outcomes.
+Generated resumes use one column of real text and embedded Noto Sans fonts. A bounded local reader compares the complete text in order before storage. It normalizes spacing, Unicode compatibility forms and nonbreaking hyphens. Opening the report and attaching a generated PDF recheck the checksum and text. An application draft may reference a prepared PDF. `application-packet.service.ts` prepares the resume and the letter of an application together and takes one approval for both; the worker attaches the finished PDF in the transaction that publishes it, unless the application was sent meanwhile. Only an explicit submission records the sent document. Submitted applications cannot replace it. Vacancy conditions are prompts for review and term matching is lexical, with no prediction of hiring outcomes.
 
 ## Studying
 

@@ -1,27 +1,27 @@
-import { activity, changeActivity, deleteRecord, deletion } from '../apps/api/src/record-changes';
+import {
+  activity,
+  changeActivity,
+  deleteApplication,
+  deletion,
+} from '../apps/api/src/record-changes';
 import { quickInput, saveQuickEntry } from '../apps/api/src/quick-entry';
 import { sourceOfLink } from '../apps/api/src/vacancy-source';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { Database } from '../apps/api/src/database';
 import { CrmService } from '../apps/api/src/crm.service';
+import { addApplication } from './synthetic';
 const db = new Database();
 const crm = new CrmService(db);
 const owner = `integration-${randomUUID()}`;
-let companyId: string;
-let vacancyId: string;
 let applicationId: string;
 beforeAll(async () => {
   await db.$connect();
-  const company = await crm.saveCompany(owner, { name: 'Synthetic Integration Company' });
-  companyId = company.id;
-  const vacancy = await crm.saveVacancy(owner, {
-    companyId,
+  const application = await addApplication(db, owner, {
+    company: 'Synthetic Integration Company',
     title: 'Senior React',
     description: 'Original description',
   });
-  vacancyId = vacancy.id;
-  const application = await crm.createApplication(owner, { vacancyId });
   applicationId = application.id;
 });
 afterAll(async () => {
@@ -43,38 +43,42 @@ describe('PostgreSQL integrity', () => {
     await expect(crm.application('another-owner', applicationId)).rejects.toThrow(
       'Application not found',
     );
-    await expect(
-      crm.saveVacancy('another-owner', { companyId, title: 'Role', description: 'Description' }),
-    ).rejects.toThrow('Company not found');
+    await expect(crm.vacancy('another-owner', applicationId)).rejects.toThrow('Vacancy not found');
   });
-  it('preserves captured evidence when vacancy content changes', async () => {
-    await crm.saveVacancy(
-      owner,
-      { revision: 0, companyId, title: 'Changed role', description: 'Edited description' },
-      vacancyId,
-    );
-    const row = await crm.application(owner, applicationId);
-    expect(row.vacancySnapshot).toMatchObject({
-      title: 'Senior React',
-      description: 'Original description',
+  it('edits the advertisement with its copy until the application is sent', async () => {
+    const details = {
+      location: 'Unknown',
+      workMode: 'remote',
+      url: null,
+      salary: null,
+      contacts: [],
+    };
+    const vacancy = {
+      company: 'Renamed Integration Company',
+      title: 'Changed role',
+      description: 'Edited description',
+    };
+    const added = await addApplication(db, owner, { company: 'Typo', title: 'Typo' });
+    await crm.updateDetails(owner, added.id, { ...details, revision: 0, vacancy });
+    const row = await crm.application(owner, added.id);
+    expect(row.vacancySnapshot).toMatchObject(vacancy);
+    expect(row.vacancy).toMatchObject({
+      title: 'Changed role',
+      description: 'Edited description',
+      company: { name: 'Renamed Integration Company' },
     });
-    expect(row.vacancy.description).toBe('Edited description');
-  });
-  it('edits a vacancy of an archived company without moving other vacancies there', async () => {
-    const archived = await crm.saveCompany(owner, { name: 'Synthetic Archived Company' });
-    const input = { companyId: archived.id, title: 'Role', description: 'Description' };
-    const { id } = await crm.saveVacancy(owner, input);
-    await db.company.update({ where: { id: archived.id }, data: { archived: true } });
-    const saved = await crm.saveVacancy(owner, { ...input, title: 'Edited role', revision: 0 }, id);
-    expect(saved).toMatchObject({ companyId: archived.id, title: 'Edited role' });
-    const refusal = 'Cannot add a vacancy to an archived company.';
-    await expect(crm.saveVacancy(owner, input)).rejects.toThrow(refusal);
-    await expect(crm.saveVacancy(owner, { ...input, revision: 0 }, vacancyId)).rejects.toThrow(
-      refusal,
-    );
-  });
-  it('rejects duplicate drafts unless explicitly confirmed', async () => {
-    await expect(crm.createApplication(owner, { vacancyId })).rejects.toThrow('already exists');
+    // The company with the typing mistake is not named by any vacancy any more.
+    expect(await db.company.count({ where: { ownerId: owner, name: 'Typo' } })).toBe(0);
+    await crm.transition(owner, added.id, {
+      status: 'applied',
+      revision: 1,
+      submittedAt: new Date().toISOString(),
+      noResume: true,
+    });
+    await expect(
+      crm.updateDetails(owner, added.id, { ...details, revision: 2, vacancy }),
+    ).rejects.toThrow('stays as it was sent');
+    await deleteApplication(db, owner, added.id, 2);
   });
   it('atomically writes status and event; stale revisions cannot add events', async () => {
     await crm.transition(owner, applicationId, {
@@ -92,7 +96,7 @@ describe('PostgreSQL integrity', () => {
     expect(row.events.filter((e) => e.type === 'status_changed')).toHaveLength(1);
   });
   it('supports bounded filtered pages and does not leak other owners', async () => {
-    const result = await crm.list(owner, { status: 'applied', q: 'Changed' });
+    const result = await crm.list(owner, { status: 'applied', q: 'Senior React' });
     expect(result.total).toBe(1);
     expect(result.pageSize).toBe(20);
     expect((await crm.list('another-owner', {})).total).toBe(0);
@@ -173,7 +177,7 @@ describe('PostgreSQL integrity', () => {
 });
 
 it('serializes details and contacts, rejects other owners and preserves the submitted snapshot', async () => {
-  const a = await crm.createApplication(owner, { vacancyId, allowRepeat: true });
+  const a = await addApplication(db, owner, { company: 'Details Company', title: 'Role' });
   const input = {
     revision: 0,
     salary: { amount: '2000.50', currency: 'usd', period: 'month' },
@@ -216,7 +220,7 @@ it('serializes details and contacts, rejects other owners and preserves the subm
   expect(cleared.vacancySnapshot).toEqual(a.vacancySnapshot);
 });
 it('keeps dated status changes and a correction without erasing the first event', async () => {
-  const a = await crm.createApplication(owner, { vacancyId, allowRepeat: true });
+  const a = await addApplication(db, owner, { company: 'Details Company', title: 'Role' });
   const at = (minutes: number) => new Date(Date.now() + minutes * 60000).toISOString();
   await crm.transition(owner, a.id, {
     status: 'applied',
@@ -356,15 +360,10 @@ it('matches duplicate links and companies atomically, and rolls back invalid res
   ).toBe(1);
 });
 
-it('prevents stale edits, cross-owner deletion and loss of shared submission evidence', async () => {
-  const c = await crm.saveCompany(owner, { name: 'Example revisions' });
-  const v = await crm.saveVacancy(owner, {
-    companyId: c.id,
-    title: 'Example revisions',
-    description: 'Keep me',
-  });
-  const a = await crm.createApplication(owner, { vacancyId: v.id });
-  const b = await crm.createApplication(owner, { vacancyId: v.id, allowRepeat: true });
+it('prevents stale edits and deletes an application with its vacancy and company', async () => {
+  const fields = { company: 'Example revisions', title: 'Example revisions' };
+  const a = await addApplication(db, owner, fields);
+  const b = await addApplication(db, owner, fields);
   const artifact = await db.resumeArtifact.create({
     data: {
       ownerId: owner,
@@ -382,21 +381,8 @@ it('prevents stale edits, cross-owner deletion and loss of shared submission evi
         resumeId: artifact.id,
         revision: 0,
       });
-    await crm.saveCompany(owner, { name: 'Renamed', revision: 0 }, c.id);
-    await expect(crm.saveCompany(owner, { name: 'Stale', revision: 0 }, c.id)).rejects.toThrow(
-      'changed',
-    );
-    await expect(
-      crm.saveVacancy(
-        owner,
-        { companyId: c.id, title: 'Stale', description: 'Stale', revision: 3 },
-        v.id,
-      ),
-    ).rejects.toThrow('changed');
     expect(deletion.safeParse({ revision: 1 }).success).toBe(false);
     expect(activity.safeParse({ kind: 'delete_note', revision: 1 }).success).toBe(false);
-    await expect(deleteRecord(db, owner, 'companies', c.id, 1)).rejects.toThrow('vacancies');
-    await expect(deleteRecord(db, owner, 'vacancies', v.id, 0)).rejects.toThrow('applications');
     const n = await crm.addNote(owner, a.id, { content: 'First' });
     const action = await crm.addAction(owner, a.id, {
       title: 'Call',
@@ -438,16 +424,16 @@ it('prevents stale edits, cross-owner deletion and loss of shared submission evi
     expect(current.actions[0].title).toBe('New call');
     expect(current.interviews[0].type).toBe('technical');
     expect(current.events.some((e) => e.type === 'note_deleted')).toBe(true);
-    await expect(deleteRecord(db, 'another-owner', 'applications', a.id, 8)).rejects.toThrow(
-      'changed',
-    );
-    await expect(deleteRecord(db, owner, 'applications', a.id, 7)).rejects.toThrow('changed');
-    await deleteRecord(db, owner, 'applications', a.id, 8);
+    await expect(deleteApplication(db, 'another-owner', a.id, 8)).rejects.toThrow('changed');
+    await expect(deleteApplication(db, owner, a.id, 7)).rejects.toThrow('changed');
+    await deleteApplication(db, owner, a.id, 8);
     expect((await crm.application(owner, b.id)).resume?.id).toBe(artifact.id);
     expect(await db.applicationEvent.count({ where: { applicationId: a.id } })).toBe(0);
-    await deleteRecord(db, owner, 'applications', b.id, 1);
-    await deleteRecord(db, owner, 'vacancies', v.id, 0);
-    await deleteRecord(db, owner, 'companies', c.id, 1);
+    expect(await db.vacancy.count({ where: { id: a.vacancyId } })).toBe(0);
+    const { companyId } = b.vacancy;
+    expect(await db.company.count({ where: { id: companyId } })).toBe(1);
+    await deleteApplication(db, owner, b.id, 1);
+    expect(await db.company.count({ where: { id: companyId } })).toBe(0);
   } finally {
     await db.application.deleteMany({ where: { ownerId: owner, id: { in: [a.id, b.id] } } });
     await db.resumeArtifact.deleteMany({ where: { ownerId: owner, id: artifact.id } });
@@ -456,19 +442,19 @@ it('prevents stale edits, cross-owner deletion and loss of shared submission evi
 
 it('filters, sorts and bounds 500 lightweight cards without returning descriptions', async () => {
   const team = 'board-' + randomUUID();
-  const company = await crm.saveCompany(team, { name: 'Synthetic Board' });
+  const first = await addApplication(db, team, {
+    company: 'Synthetic Board',
+    title: 'Board Engineer',
+    source: 'Example',
+    description: 'x'.repeat(60000),
+  });
   try {
-    const v = await crm.saveVacancy(team, {
-      companyId: company.id,
-      title: 'Board Engineer',
-      source: 'Example',
-      description: 'x'.repeat(60000),
-    });
+    await db.application.delete({ where: { id: first.id } });
     const day = Date.UTC(2026, 0, 1);
     await db.application.createMany({
       data: Array.from({ length: 500 }, (_, i) => ({
         ownerId: team,
-        vacancyId: v.id,
+        vacancyId: first.vacancyId,
         vacancySnapshot: { title: 'Board Engineer' },
         status: 'applied' as const,
         submittedAt: new Date(day + i * 86400000),

@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { api, ApiError, label, date, iso } from '../apps/web/lib/api';
+import { api, ApiError, label, date, iso, stage } from '../apps/web/lib/api';
 afterEach(() => vi.unstubAllGlobals());
 describe('browser API transport', () => {
   it('announces expired protected sessions but avoids login/me loops', async () => {
@@ -99,6 +99,7 @@ describe('browser API transport', () => {
   it('formats empty dates, labels and submission timestamps', () => {
     expect(date()).toBe('—');
     expect(label('offer_received')).toBe('Offer received');
+    expect([stage('draft'), stage('applied')]).toEqual(['saved', 'applied']);
     expect(iso('2026-11-01T10:00:00Z')).toBe('2026-11-01T10:00:00.000Z');
   });
 });

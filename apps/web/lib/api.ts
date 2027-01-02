@@ -44,28 +44,14 @@ export async function api<T>(path: string, body?: unknown, method = 'POST'): Pro
   return response.json() as Promise<T>;
 }
 
-export interface Company {
-  revision: number;
-  id: string;
-  name: string;
-  website?: string;
-  archived: boolean;
-}
+/** An advertisement as other sections offer it in their lists. */
 export interface Vacancy {
-  applications?: { stopConditions: string | null }[];
-  revision: number;
   id: string;
   title: string;
   description: string;
-  source: string;
-  url?: string;
-  location: string;
-  workMode: string;
   eligibility: string;
-  disposition: string;
-  companyId: string;
-  company: Company;
-  _count?: { applications: number };
+  company: { name: string };
+  applications: { id: string; status: string; stopConditions: string | null }[];
 }
 export interface Resume {
   id: string;
@@ -113,7 +99,7 @@ export interface Application {
   revision: number;
   createdAt: string;
   submittedAt?: string;
-  vacancy: Vacancy;
+  vacancy: { id: string; title: string; eligibility: string; company: { name: string } };
   vacancySnapshot: {
     stack?: string;
     level?: string;
@@ -125,6 +111,8 @@ export interface Application {
     source?: string;
   };
   resume?: Resume;
+  /** The newest resume draft for this vacancy. */
+  draftId: string | null;
   noResume: boolean;
   /** Statuses that are possible now. */
   nextStatuses: string[];
@@ -158,7 +146,6 @@ export interface List {
 }
 export interface Overview {
   groups: { status: string; _count: { _all: number } }[];
-  vacancies: number;
   actions: Action[];
   submitted: number;
 }
@@ -185,6 +172,8 @@ export const statuses = [
 ];
 /** How the owner reached the company. The API accepts the same list. */
 export const channels = ['job_site', 'company_site', 'recruiter', 'referral', 'direct', 'other'];
+/** An application that was not sent yet is called saved: a draft is something the owner writes. */
+export const stage = (status: string) => (status === 'draft' ? 'saved' : status);
 export const label = (value: string) =>
   value.replaceAll('_', ' ').replace(/^./, (s) => s.toUpperCase());
 export const date = (value?: string) =>

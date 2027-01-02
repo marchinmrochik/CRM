@@ -1,9 +1,5 @@
-import { test, expect } from './fixtures';
+import { addVacancy, test, expect } from './fixtures';
 import { mkdirSync } from 'node:fs';
-const headers = {
-  Origin: process.env.E2E_BASE_URL ?? 'http://127.0.0.1:43170',
-  'X-Jobhunt-Client': 'web',
-};
 test('manual tailoring publishes immutable PDF evidence in three interface languages', async ({
   page,
 }) => {
@@ -14,23 +10,12 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
     !!existing && existing.content.name !== 'Alex Morgan',
     'Do not replace a personal profile with a synthetic browser fixture.',
   );
-  const company = await (
-    await page.request.post('/api/v1/companies', {
-      headers,
-      data: { name: `Northstar Review ${Date.now()}` },
-    })
-  ).json();
-  const vacancy = await (
-    await page.request.post('/api/v1/vacancies', {
-      headers,
-      data: {
-        companyId: company.id,
-        title: 'Senior React Engineer',
-        description:
-          'React and TypeScript experience required. Kubernetes preferred. Remote work from Europe.',
-      },
-    })
-  ).json();
+  const app = await addVacancy(page, {
+    company: `Northstar Review ${Date.now()}`,
+    title: 'Senior React Engineer',
+    description:
+      'React and TypeScript experience required. Kubernetes preferred. Remote work from Europe.',
+  });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Resume', exact: true }).click();
@@ -98,7 +83,7 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await page.getByRole('button', { name: 'Create tailored resume', exact: true }).click();
   const name = `React tailoring ${Date.now()}`;
   await page.getByLabel('Resume name').fill(name);
-  await page.getByLabel('Target vacancy').selectOption(vacancy.id);
+  await page.getByLabel('Target vacancy').selectOption(app.vacancyId);
   await expect(page.locator('.vacancy-checks')).toContainText('Remote work from Europe.');
   await page.getByRole('button', { name: 'Create draft', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Resume content', exact: true })).toBeVisible();
@@ -153,9 +138,6 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   await expect(
     page.getByRole('heading', { name: version.artifact.name, exact: true }),
   ).toBeVisible();
-  const app = await (
-    await page.request.post('/api/v1/applications', { headers, data: { vacancyId: vacancy.id } })
-  ).json();
   await page.goto(versionUrl);
   const report = page.locator('.pdf-report');
   await expect(report.getByText('Vacancy terms found')).toBeVisible({ timeout: 15000 });
@@ -167,11 +149,12 @@ test('manual tailoring publishes immutable PDF evidence in three interface langu
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: 'test-results/pdf-phone.png' });
   await report.getByRole('button', { name: 'Attach this PDF' }).click();
-  await expect(page).toHaveURL(new RegExp('/applications/' + app.id + '$'), { timeout: 15000 });
+  await expect(page).toHaveURL(new RegExp('/applications/' + app.id + '.tab=documents$'), {
+    timeout: 15000,
+  });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByLabel('New status').selectOption('applied');
   await expect(page.getByLabel('Resume actually sent')).toHaveValue(version.artifactId);
-  await page.getByRole('button', { name: 'Update status' }).click();
+  await page.getByRole('button', { name: 'Mark as sent' }).click();
   await expect(page.getByRole('link', { name: 'Published version 1' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Submitted document' })).toBeVisible();
   await page.goto(draftUrl);

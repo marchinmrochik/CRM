@@ -70,14 +70,6 @@ export const demo: Message[] = [
     'ИИ читает текст и заполняет поля, а вы проверяете. В демо его ответы заготовлены заранее: с компьютера ничего не уходит.',
   ],
   [
-    'This is the page of an application. Status, resume, letter, interviews, notes and history are all here.',
-    'Это страница отклика. Здесь статус, резюме, письмо, собеседования, заметки и история.',
-  ],
-  [
-    'Now the resume for this vacancy. AI takes the profile and suggests what to put first and how to say it.',
-    'Теперь резюме под эту вакансию. ИИ берёт профиль и предлагает, что поставить первым и как это сказать.',
-  ],
-  [
     'Look at the changes. TypeScript, React and Node.js moved to the front, because the vacancy asks for them. Work at the hosting company is left out. Employers, dates and numbers stay as they were.',
     'Посмотрите на изменения. TypeScript, React и Node.js вышли вперёд, потому что их просит вакансия. Работа в хостинге убрана. Компании, даты и цифры остались прежними.',
   ],
@@ -90,16 +82,8 @@ export const demo: Message[] = [
     'Ещё вакансия просит опыт с платёжными системами. В профиле его нет, поэтому он показан как пробел, а не придуман.',
   ],
   [
-    'The suggestion is accepted, checked once more and published as a PDF. A published version never changes, so you always know what you sent.',
-    'Предложение принимаем, ещё раз проверяем и публикуем в PDF. Опубликованная версия не меняется, поэтому всегда видно, что именно вы отправили.',
-  ],
-  [
     'The app reads its own PDF the way a recruiting system does and shows which words of the vacancy it found.',
     'Приложение само читает готовый PDF, как это делает система отбора, и показывает, какие слова из вакансии нашло.',
-  ],
-  [
-    'The PDF is attached, and the application is marked as sent.',
-    'PDF прикреплён, отклик отмечен как отправленный.',
   ],
   [
     'The same person applies as a tester. The second vacancy is added in the same way.',
@@ -176,5 +160,21 @@ export const demo: Message[] = [
   [
     'The day starts here: the nearest interviews, applications that wait for a reply, and questions for today. That is the whole path. You can look around by yourself or leave the demo.',
     'День начинается здесь: ближайшие собеседования, отклики без ответа и вопросы на сегодня. Это весь путь. Можно осмотреться самому или выйти из демо.',
+  ],
+  [
+    'This is the page of an application. Saving has started the preparation: AI takes the confirmed facts and suggests what to put first and how to say it.',
+    'Это страница отклика. Сохранение сразу запустило подготовку: ИИ берёт подтверждённые факты и предлагает, что поставить вперёд и как это сказать.',
+  ],
+  [
+    'The letter was written at the same time. It is addressed to this company and uses only confirmed facts. It is a field too.',
+    'Письмо написано одновременно с резюме: для этой компании и только по подтверждённым фактам. Его тоже можно править.',
+  ],
+  [
+    'One approval for everything. The resume becomes a PDF that never changes, so you always know what you sent, and it is attached by itself.',
+    'Одно утверждение на всё. Резюме становится PDF, который больше не меняется, поэтому всегда видно, что вы отправили. Он прикрепляется сам.',
+  ],
+  [
+    'You send the PDF yourself on the site of the vacancy and mark it here. From this day the app counts the time to a follow-up.',
+    'PDF вы отправляете сами на сайте вакансии и отмечаете это здесь. С этого дня приложение считает время до напоминания.',
   ],
 ];

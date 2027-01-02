@@ -14,7 +14,8 @@ import { ApiTags } from '@nestjs/swagger';
 import { ResumeService } from './resume.service';
 import { Owner } from './owner';
 import { OperationsService } from './operations.service';
-import { ResumeAnalysisService } from './resume-analysis.service';
+import { ApplicationPacketService } from './application-packet.service';
+import { ResumeProposalService } from './resume-proposal.service';
 @ApiTags('Structured resumes')
 @Controller('api/v1')
 export class ResumeController {
@@ -22,8 +23,23 @@ export class ResumeController {
     @Inject(AiService) private readonly ai: AiService,
     @Inject(ResumeService) private readonly resumes: ResumeService,
     @Inject(OperationsService) private readonly operations: OperationsService,
-    @Inject(ResumeAnalysisService) private readonly analysis: ResumeAnalysisService,
+    @Inject(ResumeProposalService) private readonly proposals: ResumeProposalService,
+    @Inject(ApplicationPacketService) private readonly packets: ApplicationPacketService,
   ) {}
+  @Post('applications/:id/packet') prepare(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.packets.prepare(ownerId, id, body);
+  }
+  @Post('applications/:id/packet/approve') approve(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.packets.approve(ownerId, id, body);
+  }
   @Post('applications/:id/letter/draft') letter(
     @Owner() ownerId: string,
     @Param('id') id: string,
@@ -97,7 +113,7 @@ export class ResumeController {
     @Param('id') id: string,
     @Body() body: unknown,
   ) {
-    return this.analysis.choose(ownerId, id, body);
+    return this.proposals.choose(ownerId, id, body);
   }
   @Post('resume-drafts/:id/publish') publish(
     @Owner() ownerId: string,
@@ -111,28 +127,7 @@ export class ResumeController {
     @Param('id') id: string,
     @Body() body: unknown,
   ) {
-    return this.analysis.tailor(ownerId, id, body);
-  }
-  @Post('resume-drafts/:id/analyze') analyze(
-    @Owner() ownerId: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    return this.analysis.analyze(ownerId, id, body);
-  }
-  @Post('operations/:id/suggestions') decide(
-    @Owner() ownerId: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    return this.analysis.decide(ownerId, id, body);
-  }
-  @Post('operations/:id/requirements') requirements(
-    @Owner() ownerId: string,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
-    return this.analysis.adoptRequirements(ownerId, id, body);
+    return this.proposals.tailor(ownerId, id, body);
   }
   @Get('resume-versions/:id') version(@Owner() ownerId: string, @Param('id') id: string) {
     return this.resumes.version(ownerId, id);

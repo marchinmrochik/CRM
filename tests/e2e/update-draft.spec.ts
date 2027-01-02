@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { addVacancy, test, expect } from './fixtures';
 test('an older draft can adopt profile changes in stages and recheck retained wording', async ({
   page,
 }) => {
@@ -41,9 +41,8 @@ test('an older draft can adopt profile changes in stages and recheck retained wo
   };
   try {
     await save(content);
-    const { id: companyId } = await create('companies', { name: 'Synthetic update ' + Date.now() });
-    const { id: vacancyId } = await create('vacancies', {
-      companyId,
+    const { vacancyId } = await addVacancy(page, {
+      company: 'Synthetic update ' + Date.now(),
       title: 'Engineer',
       description: 'React required.',
     });

@@ -7,13 +7,13 @@ test('The Russian interface preserves language and candidate data', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.getByTestId('language-switch')).toHaveValue('ru');
   await page.getByRole('link', { name: 'Отклики', exact: true }).click();
-  await page.getByRole('link', { name: 'Компании', exact: true }).click();
-  await page.getByRole('button', { name: 'Добавить компанию', exact: true }).click();
+  await page.getByRole('button', { name: 'Быстрое добавление', exact: true }).click();
   await expect(page.getByLabel('Название компании')).toBeVisible();
   await page.getByRole('button', { name: 'Закрыть окно' }).click();
   await page.getByRole('link', { name: 'Отклики', exact: true }).click();
   const company = await page.locator('.table-link strong').first().textContent();
   await page.locator('.table-link').first().click();
+  await page.getByRole('link', { name: 'Заметки и история', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'История событий' })).toBeVisible();
   await expect(page.locator('.timeline')).not.toContainText('Application draft created');
   await expect(page.locator('.detail-heading')).toContainText(company!);

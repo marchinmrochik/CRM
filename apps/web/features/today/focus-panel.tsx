@@ -186,7 +186,7 @@ export function FocusPanel({
         <h2>{t('Your focus today')}</h2>
         {!!query.data?.drafts && !!cards.length && (
           <Link href="/applications?status=draft">
-            {t('Draft applications: {count}', { count: query.data.drafts })}
+            {t('Saved and not sent yet: {count}', { count: query.data.drafts })}
           </Link>
         )}
       </div>
@@ -197,7 +197,7 @@ export function FocusPanel({
         <Empty title={t('Nothing needs attention here')}>
           {t('Actions with a date, interviews and applications without a reply appear here.')}{' '}
           <Link href={query.data?.drafts ? '/applications?status=draft' : '/applications'}>
-            {t(query.data?.drafts ? 'Continue a draft' : 'Open applications')}
+            {t(query.data?.drafts ? 'Open saved vacancies' : 'Open applications')}
           </Link>
         </Empty>
       )}

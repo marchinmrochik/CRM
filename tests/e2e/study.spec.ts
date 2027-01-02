@@ -40,9 +40,8 @@ test('a vacancy becomes a plan and the questions of today are studied once', asy
       wordings: texts,
       keyPoints: ['The main idea', 'An example'],
     });
-  const company = await send('companies', { name: `Study company ${run}` });
-  await send('vacancies', {
-    companyId: company.id,
+  await send('applications/quick', {
+    company: `Study company ${run}`,
     title: role,
     description: 'Flutter applications.',
   });

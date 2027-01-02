@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { CrmService } from '../apps/api/src/crm.service';
 import { Database } from '../apps/api/src/database';
 import { CatalogService } from '../apps/api/src/preparation/catalog.service';
 import { PlanService } from '../apps/api/src/preparation/plan.service';
 import { QuestionsService } from '../apps/api/src/preparation/questions.service';
 import { StudyService } from '../apps/api/src/preparation/study.service';
+import { addApplication } from './synthetic';
 
 const db = new Database();
 const catalogs = new CatalogService(db);
@@ -76,6 +76,7 @@ afterAll(async () => {
   await db.studyPlan.deleteMany({ where });
   await db.question.deleteMany({ where });
   await db.studySelection.deleteMany({ where });
+  await db.application.deleteMany({ where });
   await db.vacancy.deleteMany({ where });
   await db.company.deleteMany({ where });
   await db.technology.deleteMany({ where });
@@ -287,15 +288,10 @@ describe('study plan', () => {
   });
 });
 it('suggests topics from a saved vacancy of the owner', async () => {
-  const crm = new CrmService(db);
-  const company = await crm.saveCompany(owner, { name: 'Synthetic company' });
-  const vacancy = await db.vacancy.create({
-    data: {
-      ownerId: owner,
-      companyId: company.id,
-      title: 'Senior Frontend Engineer',
-      description: 'React, Vue and Git.',
-    },
+  const { vacancy } = await addApplication(db, owner, {
+    company: 'Synthetic company',
+    title: 'Senior Frontend Engineer',
+    description: 'React, Vue and Git.',
   });
   const { technologies, directions } = await catalogs.catalog(owner);
   const vue = technologies.find((item) => item.key === 'vue');

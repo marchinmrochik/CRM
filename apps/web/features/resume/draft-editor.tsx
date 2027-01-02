@@ -104,12 +104,7 @@ export function DraftEditor({ draft }: { draft: Draft }) {
           {t('Review and publish')}
         </button>
       </div>
-      <DraftOperations
-        draft={draft}
-        disabled={dirty || !!publishId || !!draft.updates}
-        publishId={publishId}
-        onFailure={() => setPublishId(null)}
-      />
+      <DraftOperations draft={draft} publishId={publishId} onFailure={() => setPublishId(null)} />
       {draft.versions.length > 0 && (
         <section className="panel">
           <h2>{t('Published versions')}</h2>

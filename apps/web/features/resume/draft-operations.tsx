@@ -4,38 +4,33 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { operationTitles, type Run } from '../../lib/operations';
-import type { Draft, ResumeAnalysis } from '../../lib/resume';
-import { AiTaskStatus, useAiTask } from '../../components/ai-task';
+import type { Draft } from '../../lib/resume';
 import { useLocale } from '../../components/locale';
 import { RunDetail } from '../../components/operations/run-detail';
-import { Form } from '../../components/ui';
-import { DraftSuggestions } from './draft-suggestions';
-import { useResumeHref } from './links';
+import { applicationHref } from '../applications/links';
+import { useResumeHref, useSourceApplication } from './links';
 
+/** Work in the background for this draft. A finished PDF opens by itself. */
 export function DraftOperations({
   draft,
-  disabled,
   publishId,
   onFailure,
 }: {
   draft: Draft;
-  disabled: boolean;
   publishId: string | null;
   onFailure: () => void;
 }) {
   const { t } = useLocale();
   const router = useRouter();
   const resumeHref = useResumeHref();
+  const application = useSourceApplication();
   const client = useQueryClient();
-  const [consent, setConsent] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const runs = useQuery({
     queryKey: ['operations', draft.id],
     queryFn: () => api<Run[]>(`operations?targetId=${draft.id}`),
     refetchInterval: 2000,
   });
-  const relevant = runs.data ?? [];
-  const ai = useAiTask<ResumeAnalysis>('resume.analyze', draft.id);
   const id = publishId ?? selected;
   const run = useQuery({
     queryKey: ['operation', id],
@@ -44,81 +39,38 @@ export function DraftOperations({
     refetchInterval: 2000,
   });
   useEffect(() => {
-    if (
-      publishId &&
-      run.data?.id === publishId &&
-      run.data.status === 'succeeded' &&
-      run.data.output?.versionId
-    ) {
-      router.push(resumeHref(`versions/${run.data.output.versionId}`));
-      void client.invalidateQueries({ queryKey: ['resumes'] });
-      void client.invalidateQueries({ queryKey: ['resume-drafts'] });
+    if (!publishId || run.data?.id !== publishId) return;
+    if (run.data.status === 'succeeded' && run.data.output?.versionId) {
+      // The PDF made for an application is attached to it already.
+      router.push(
+        application
+          ? applicationHref(application, 'documents')
+          : resumeHref(`versions/${run.data.output.versionId}`),
+      );
+      for (const key of ['resumes', 'resume-drafts', 'application', 'applications'])
+        void client.invalidateQueries({ queryKey: [key] });
       void client.invalidateQueries({ queryKey: ['resume-draft', draft.id] });
-    } else if (publishId && run.data?.id === publishId && run.data.status === 'failed') {
+    } else if (run.data.status === 'failed') {
       setSelected(publishId);
       onFailure();
     }
-  }, [publishId, run.data, router, resumeHref, onFailure, client, draft.id]);
+  }, [publishId, run.data, router, resumeHref, application, onFailure, client, draft.id]);
+  if (!runs.data?.length && !id) return null;
   return (
-    <section className="panel stack">
-      <h2>{t('Background tasks and AI suggestions')}</h2>
-      {ai.state === 'ready' && (
-        <>
-          <p className="muted">{t('AI suggests changes. You decide what enters the draft.')}</p>
-          <Form
-            submit={t('Analyze saved draft')}
-            disabled={disabled}
-            onSubmit={async () => {
-              await ai.start(`resume-drafts/${draft.id}/analyze`, {
-                revision: draft.revision,
-                consent: true,
-              });
-              setSelected(null);
-              await client.invalidateQueries({ queryKey: ['operations'] });
-            }}
-          >
-            <label className="check">
-              <input
-                type="checkbox"
-                required
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              {t(
-                'Send this vacancy and approved resume facts to the configured AI provider. Contact details are omitted.',
-              )}
-            </label>
-          </Form>
-        </>
-      )}
-      <AiTaskStatus
-        ai={ai}
-        manual={t(
-          'You can add requirements and edit the wording above yourself, then review and publish the PDF.',
-        )}
-      />
-      {disabled && (
-        <p className="muted">{t('Save changes before running or accepting analysis.')}</p>
-      )}
-      {relevant.map((r) => (
+    <details className="panel" open={!!id}>
+      <summary>{t('Work in the background')}</summary>
+      {runs.data?.map((item) => (
         <button
           type="button"
           className="operation-row"
-          key={r.id}
-          onClick={() => {
-            const analysis = r.kind === 'resume.analyze';
-            setSelected(analysis ? null : r.id);
-            if (analysis) ai.open(r.id);
-          }}
+          key={item.id}
+          onClick={() => setSelected(item.id)}
         >
-          <span>{t(operationTitles[r.kind])}</span>
-          <span className={`badge operation-${r.status}`}>{t(r.status)}</span>
+          <span>{t(operationTitles[item.kind])}</span>
+          <span className={`badge operation-${item.status}`}>{t(item.status)}</span>
         </button>
       ))}
       {id && <RunDetail id={id} versionHref={(version) => resumeHref(`versions/${version}`)} />}
-      {!id && ai.run?.status === 'succeeded' && (
-        <DraftSuggestions draft={draft} run={ai.run} disabled={disabled} />
-      )}
-    </section>
+    </details>
   );
 }

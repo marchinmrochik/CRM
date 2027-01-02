@@ -1,14 +1,14 @@
 'use client';
 import { useState } from 'react';
-import Link from 'next/link';
 import { VacancyChecks } from '../../components/vacancy-checks';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Vacancy } from '../../lib/api';
 import type { Draft, Profile } from '../../lib/resume';
 import { useLocale } from '../../components/locale';
-import { Dialog, ErrorNotice, Field, Form, FormActions } from '../../components/ui';
+import { Dialog, ErrorNotice, Field, Form } from '../../components/ui';
 import { useResumeHref } from './links';
+import { ProfileNeeded } from './profile-needed';
 
 export function CreateDraftDialog({
   vacancyId,
@@ -36,31 +36,7 @@ export function CreateDraftDialog({
     <Dialog title={t('Create tailored resume')} onClose={onClose}>
       <ErrorNotice error={vacancies.error ?? profile.error} />
       {(vacancies.isPending || profile.isPending) && <p role="status">{t('Loading vacancies…')}</p>}
-      {profile.data !== undefined && !ready && (
-        <>
-          <p>
-            <strong>
-              {t(
-                profile.data
-                  ? 'No fact of your profile is confirmed yet.'
-                  : 'A resume is made from your profile, and it is still empty.',
-              )}
-            </strong>
-          </p>
-          <p className="muted">
-            {t(
-              profile.data
-                ? 'Open the profile and tick the facts that are true. Only they can enter a resume.'
-                : 'Load a PDF resume into it or write the facts yourself. A file in the resume library does not fill the profile.',
-            )}
-          </p>
-          <FormActions>
-            <Link className="button primary" href={resumeHref('profile')}>
-              {t(profile.data ? 'Confirm the facts' : 'Fill in the profile')}
-            </Link>
-          </FormActions>
-        </>
-      )}
+      {profile.data !== undefined && !ready && <ProfileNeeded empty={!profile.data} />}
       {ready && vacancies.data && !vacancies.data.length && (
         <p>{t('There is no vacancy yet. Add one with the button at the top of the page.')}</p>
       )}
@@ -71,7 +47,6 @@ export function CreateDraftDialog({
             const draft = await api<Draft>('resume-drafts', {
               name: data.get('name'),
               vacancyId: data.get('vacancyId'),
-              vacancyRevision: target?.revision,
             });
             await client.invalidateQueries({ queryKey: ['resume-drafts'] });
             // Back returns to the list and must not open this window again.

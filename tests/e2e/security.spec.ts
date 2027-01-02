@@ -14,7 +14,7 @@ test('private API rejects anonymous access, unsafe origins and invalid uploads',
   expect(pageResponse.headers()['x-frame-options']).toBe('DENY');
   expect(pageResponse.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(pageResponse.headers()['referrer-policy']).toBe('no-referrer');
-  expect((await request.get('/api/v1/companies')).status()).toBe(401);
+  expect((await request.get('/api/v1/applications')).status()).toBe(401);
   expect((await request.get('/api/v1/resumes/nonexistent/download')).status()).toBe(401);
   expect(
     (
@@ -37,7 +37,7 @@ test('private API rejects anonymous access, unsafe origins and invalid uploads',
   ).toBe(200);
   expect(
     (
-      await request.post('/api/v1/companies', {
+      await request.post('/api/v1/applications', {
         headers: { ...headers, Origin: 'https://untrusted.invalid' },
         data: { name: 'Never created' },
       })
@@ -107,7 +107,7 @@ test('private API rejects anonymous access, unsafe origins and invalid uploads',
         },
       },
     });
-    expect((await request.get('/api/v1/companies')).status()).toBe(401);
+    expect((await request.get('/api/v1/applications')).status()).toBe(401);
     expect(await (await request.get('/api/v1/auth/me')).json()).toEqual({
       authenticated: false,
       demo: false,
@@ -116,5 +116,5 @@ test('private API rejects anonymous access, unsafe origins and invalid uploads',
     await db.$disconnect();
   }
   await request.post('/api/v1/auth/logout', { headers, data: {} });
-  expect((await request.get('/api/v1/companies')).status()).toBe(401);
+  expect((await request.get('/api/v1/applications')).status()).toBe(401);
 });

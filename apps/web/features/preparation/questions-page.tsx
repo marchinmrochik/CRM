@@ -61,6 +61,9 @@ export function QuestionsPage() {
               {t('Prepare with AI')}
             </Link>
           )}
+          <Link className="button" href="/preparation/import">
+            {t('Import and export')}
+          </Link>
           <Link className="button primary" href="/preparation/questions/new">
             <Plus size={17} aria-hidden="true" />
             {t('Add question')}

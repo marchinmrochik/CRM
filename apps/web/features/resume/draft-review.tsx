@@ -7,6 +7,7 @@ import { useLocale } from '../../components/locale';
 import { Dialog, Form } from '../../components/ui';
 import { ChangeList } from './change-list';
 import { focusResumeField } from './focus-field';
+import { useSourceApplication } from './links';
 import { ResumePreview } from './resume-preview';
 
 export function DraftReview({
@@ -20,6 +21,7 @@ export function DraftReview({
 }) {
   const { t, label } = useLocale();
   const client = useQueryClient();
+  const application = useSourceApplication();
   const edit = (field: string) => {
     onClose();
     // The field cannot take the focus while the window covers it.
@@ -36,6 +38,7 @@ export function DraftReview({
           const operation = await api<Run>(`resume-drafts/${draft.id}/publish`, {
             revision: draft.revision,
             approved: true,
+            ...(application && { applicationId: application }),
           });
           onClose();
           onPublish(operation.id);
@@ -84,7 +87,11 @@ export function DraftReview({
           {t('I reviewed every change and confirm the resume accurately reflects my experience.')}
         </label>
         <p className="muted">
-          {t('This creates an immutable version and PDF. Existing applications are not changed.')}
+          {t(
+            application
+              ? 'The PDF gets its own number, never changes and is attached to the application.'
+              : 'This creates an immutable version and PDF. Existing applications are not changed.',
+          )}
         </p>
       </Form>
     </Dialog>

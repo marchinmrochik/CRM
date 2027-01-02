@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { statuses, type ApplicationRow, type Resume } from '../../lib/api';
+import { stage, statuses, type ApplicationRow, type Resume } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Badge, Dialog } from '../../components/ui';
 import { useRefresh } from '../../components/actions';
@@ -38,7 +38,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
           return (
             <section
               className={'board-column' + (over === status ? ' board-target' : '')}
-              aria-label={label(status)}
+              aria-label={label(stage(status))}
               key={status}
               onDragOver={(event) => {
                 if (event.dataTransfer.types.includes(dragType)) {
@@ -57,7 +57,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
             >
               <div className="section-title">
                 <h2>
-                  <Badge value={status} />
+                  <Badge value={stage(status)} />
                 </h2>
                 <strong>{group.length}</strong>
               </div>
@@ -89,7 +89,7 @@ export function ApplicationBoard({ rows, resumes }: { rows: ApplicationRow[]; re
                     <option value="">{t('Move to…')}</option>
                     {row.nextStatuses.map((next) => (
                       <option key={next} value={next}>
-                        {label(next)}
+                        {label(stage(next))}
                       </option>
                     ))}
                   </select>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { channels } from './domain';
+import { channels, vacancyInput } from './domain';
 
 const link = z
   .url({ protocol: /^https?$/ })
@@ -22,6 +22,8 @@ export const salaryInput = z
 export const applicationDetails = z
   .object({
     revision: z.number().int().nonnegative(),
+    /** The advertisement itself. Only an application that was not sent can change it. */
+    vacancy: vacancyInput.strict().optional(),
     level: z.string().trim().max(200).optional(),
     stack: z.string().trim().max(10000).optional(),
     stopConditions: z.string().trim().max(10000).optional(),
