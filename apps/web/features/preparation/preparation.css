@@ -59,27 +59,6 @@ fieldset.panel legend {
 fieldset.panel legend + * {
   clear: both;
 }
-.choice-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.choice-chips label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 42px;
-  padding: 8px 14px;
-  border: 1px solid var(--control-line);
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.choice-chips label:has(:checked) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
 .technology-choice {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));

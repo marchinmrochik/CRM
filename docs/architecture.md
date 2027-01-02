@@ -48,6 +48,13 @@ Deleting an application removes its dependent history, notes, actions, contacts 
 
 `apps/web/lib/capture.ts` holds the script of a bookmark. It runs only on a click of the owner, reads only the open page and opens the app with the data after `#` in the address, which never reaches a server. On sites that forbid copying by programs it takes only the selected text. Any page can open such an address, so the data only fills the form of a new application, is bounded and never saves anything.
 
+## Vacancy feed
+
+- There is one feed: the public RSS of `jobs.dou.ua`, by category. It is off until the owner turns it on, and the worker then reads it every six hours from that fixed address, without redirects and without anything about the owner. Do not add scraping or sites that forbid it.
+- `feed/feed.domain.ts` reads the titles and applies the rules of the owner. It uses no AI and never guesses work permission.
+- `FeedItem` holds an advertisement until the owner takes it or passes it by with a reason. Taking it saves an ordinary application in preparation. A known vacancy is not offered again, at most 20 appear in a day, and items that the site has not shown for 60 days are deleted.
+- The demo and test runs read `feed/feed.sample.ts` and never ask the site.
+
 ## Application statistics
 
 The submission cohort includes submitted applications through the report time. Filters use inclusive UTC days, captured vacancy sources, channels and the actual submitted resume artifact. Weeks start on Monday UTC. Only weeks with submissions appear.

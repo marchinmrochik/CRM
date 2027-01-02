@@ -118,6 +118,13 @@ export class StudyService {
   async vacancyTopics(ownerId: string, id: string) {
     const vacancy = await this.db.vacancy.findFirst({ where: { id, ownerId } });
     if (!vacancy) throw new NotFoundException('Vacancy not found.');
+    const level = levelInTitle(vacancy.title);
+    const [found] = await this.topicsIn(ownerId, [`${vacancy.title}\n${vacancy.description}`]);
+    return found.map((technologyId) => ({ technologyId, level }));
+  }
+  /** Ids of the visible topics that each text names. */
+  async topicsIn(ownerId: string, texts: readonly string[]) {
+    if (!texts.length) return [];
     const technologies = await this.db.technology.findMany({
       where: {
         ownerId,
@@ -126,14 +133,11 @@ export class StudyService {
       },
       orderBy: [{ position: 'asc' }, { id: 'asc' }],
     });
-    const level = levelInTitle(vacancy.title);
-    return topicsInText(
-      `${vacancy.title}\n${vacancy.description}`,
-      technologies.map(({ id, key, nameEn, nameRu }) => ({
-        id,
-        key,
-        names: [nameEn, nameRu],
-      })),
-    ).map((technologyId) => ({ technologyId, level }));
+    const named = technologies.map(({ id, key, nameEn, nameRu }) => ({
+      id,
+      key,
+      names: [nameEn, nameRu],
+    }));
+    return texts.map((text) => topicsInText(text, named));
   }
 }

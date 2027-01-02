@@ -4,6 +4,7 @@ import { api, type Overview } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
 import { useReminders } from '../applications/reminders';
+import { FeedNotice } from './feed-notice';
 import { FirstSteps } from './first-steps';
 import { FocusPanel } from './focus-panel';
 import { StudyBlock } from '../preparation/study-today';
@@ -27,6 +28,7 @@ export function TodayPage() {
       ) : (
         <FocusPanel pending={pending.data} loading={pending.isPending} failure={pending.error} />
       )}
+      <FeedNotice />
       <StudyBlock />
       {!!overview.data?.groups.length && <FirstSteps />}
     </>

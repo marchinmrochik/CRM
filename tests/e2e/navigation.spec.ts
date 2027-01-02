@@ -9,6 +9,7 @@ const sections = [
   { path: '/settings', name: 'Settings' },
 ];
 const pages = [
+  { path: '/applications/feed', section: 'Applications', name: 'New vacancies' },
   { path: '/applications/statistics', section: 'Applications', name: 'Statistics' },
   { path: '/resume/profile', section: 'Resume', name: 'Profile' },
   { path: '/preparation/topics', section: 'Preparation', name: 'What to study', tab: 'Overview' },

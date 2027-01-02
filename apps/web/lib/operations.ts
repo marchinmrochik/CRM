@@ -34,6 +34,7 @@ export interface OperationsSummary {
 }
 export const operationTitles: Record<string, string> = {
   'backup.daily': 'Daily backup',
+  'feed.check': 'Check of new vacancies',
   pdf_publish: 'PDF publication',
   'vacancy.parse': 'Vacancy extraction',
   'ai.check': 'Check of an AI connection',

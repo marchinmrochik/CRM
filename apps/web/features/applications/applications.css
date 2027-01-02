@@ -349,3 +349,33 @@
   margin-bottom: 0;
   padding-left: 20px;
 }
+.feed-rules > summary {
+  font-size: 15px;
+}
+.feed-rules[open] > summary {
+  margin-bottom: 16px;
+}
+.feed-categories {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.feed-card > :is(p, details) {
+  margin-bottom: 10px;
+}
+.feed-card .description {
+  margin-top: 10px;
+}
+.feed-pass[open] {
+  flex-basis: 100%;
+}
+.feed-pass[open] > .button-row {
+  margin-top: 10px;
+}
+.feed-passed {
+  margin-top: 10px;
+}
+.feed-passed li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}

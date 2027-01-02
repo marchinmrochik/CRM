@@ -35,6 +35,7 @@ import { runAiTask } from './ai/runner';
 import { aiTasks, isAiTask, type AiTaskId } from './ai/tasks';
 import type { InterviewTurn } from './ai/tasks/interview-turn';
 import type { GeneratedQuestion } from './ai/tasks/questions-generate';
+import { FeedService, feedCheck } from './feed/feed.service';
 import { MockService } from './preparation/mock.service';
 import { NotificationService } from './notifications/notification.service';
 import { systemSender } from './notifications/sender';
@@ -53,6 +54,7 @@ const workerId = randomUUID(),
   study = new StudyService(db),
   generation = new GenerationService(db, operations, ai),
   mocks = new MockService(db, operations, ai, study, appSettings),
+  feed = new FeedService(db, appSettings, operations, study),
   notifications = new NotificationService(
     db,
     appSettings,
@@ -190,6 +192,8 @@ const worker = new Worker(
       } else if (run.kind === 'notification.test') {
         await notifications.test(run.ownerId);
         await operations.finish(run.id, attempt.id, { shown: true });
+      } else if (run.kind === feedCheck) {
+        await feed.run(run, attempt.id, controller.signal);
       } else if (run.kind === connectionCheck) {
         const { model } = run.input as { model: string };
         await checkConnection(run.targetId as ProviderId, model, controller.signal);
@@ -281,18 +285,19 @@ const worker = new Worker(
 );
 worker.on('error', () => log('queue_connection_failed'));
 let checkProvidersAt = 0,
-  checkBackupsAt = 0,
+  checkScheduleAt = 0,
   checkNotificationsAt = 0;
 async function tick() {
   if (ticking || stopping) return;
   ticking = true;
   try {
     await operations.recover();
-    if (!testRun && Date.now() >= checkBackupsAt) {
-      checkBackupsAt = Date.now() + 60000;
+    if (!testRun && Date.now() >= checkScheduleAt) {
+      checkScheduleAt = Date.now() + 60000;
       await scheduleBackup(localOwner, appSettings, operations).catch(() =>
         log('backup_schedule_failed'),
       );
+      await feed.schedule(localOwner).catch(() => log('feed_schedule_failed'));
     }
     if (Date.now() >= checkProvidersAt) {
       checkProvidersAt = Date.now() + 600000;

@@ -273,6 +273,35 @@ model SentNotification {
   @@id([ownerId, key])
 }
 
+enum FeedState {
+  new
+  taken
+  passed
+}
+/// An advertisement from the feed that waits for a decision of the owner.
+model FeedItem {
+  id String @id @default(uuid())
+  ownerId String
+  /// The link without marks of the sender.
+  key String
+  url String
+  title String
+  company String
+  location String
+  salary String
+  text String
+  publishedAt DateTime?
+  state FeedState @default(new)
+  /// Why the owner passed it by; one of `passReasons` in feed.domain.ts.
+  reason String?
+  decidedAt DateTime?
+  /// When the site last showed it.
+  seenAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  @@unique([ownerId, key])
+  @@index([ownerId, state, createdAt])
+}
+
 model Setting {
   ownerId String
   key String

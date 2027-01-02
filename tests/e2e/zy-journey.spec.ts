@@ -217,6 +217,7 @@ test('the same path works by hand in Russian on a narrow screen', async ({ page 
       '/today',
       '/demo',
       '/applications',
+      '/applications/feed',
       '/applications/statistics',
       '/resume',
       '/resume/profile',

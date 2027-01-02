@@ -14,6 +14,7 @@ const integration = [
   'tests/english-database.test.ts',
   'tests/interview-help-database.test.ts',
   'tests/application-packet-database.test.ts',
+  'tests/feed-database.test.ts',
 ];
 export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },

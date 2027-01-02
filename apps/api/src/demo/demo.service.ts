@@ -6,6 +6,7 @@ import type { AiRouting } from '../ai/routing';
 import { storagePath } from '../config';
 import { CrmService } from '../crm.service';
 import { Database } from '../database';
+import { feedSettings } from '../feed/feed.domain';
 import { demoOwner } from '../owner';
 import { CatalogService } from '../preparation/catalog.service';
 import { StarterService } from '../preparation/starter.service';
@@ -40,6 +41,13 @@ export class DemoService {
     };
     await this.db.setting.create({
       data: { ownerId: demoOwner, key: 'ai.routing', value: routing },
+    });
+    await this.db.setting.create({
+      data: {
+        ownerId: demoOwner,
+        key: 'application.feed',
+        value: feedSettings.parse({ enabled: true, remoteOnly: true, stopText: 'casino' }),
+      },
     });
     for (const [index, { title, company, daysAgo, steps }] of demoPast.entries()) {
       const saved = await saveQuickEntry(

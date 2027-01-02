@@ -384,6 +384,27 @@ form:not(:last-child) {
   grid-template-columns: 1fr 1fr;
   gap: 0 15px;
 }
+.choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.choice-chips label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.choice-chips label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 details > summary {
   width: fit-content;
   color: var(--accent);

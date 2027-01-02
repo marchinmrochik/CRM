@@ -5,6 +5,7 @@ const pages = [
   '/today',
   '/demo',
   '/applications',
+  '/applications/feed',
   '/applications/statistics',
   '/resume',
   '/resume/profile',

@@ -474,6 +474,7 @@ export class CrmService {
             asked: true,
           },
         }),
+        feed: await tx.feedItem.findMany({ where: { ownerId } }),
         directions: await tx.direction.findMany({
           where: { ownerId },
           include: { technologies: true },

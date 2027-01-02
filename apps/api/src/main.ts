@@ -41,6 +41,8 @@ import { DemoController, isClosedInDemo } from './demo/demo.controller';
 import { DemoService } from './demo/demo.service';
 import { EnglishController } from './english/english.controller';
 import { EnglishService } from './english/english.service';
+import { FeedController } from './feed/feed.controller';
+import { FeedService } from './feed/feed.service';
 import { InterviewHelpController } from './interview-help/interview-help.controller';
 import { BriefService } from './interview-help/brief.service';
 import { DebriefService } from './interview-help/debrief.service';
@@ -95,6 +97,7 @@ class SafeErrors implements ExceptionFilter {
     EnglishController,
     InterviewHelpController,
     DemoController,
+    FeedController,
   ],
   providers: [
     Database,
@@ -118,6 +121,7 @@ class SafeErrors implements ExceptionFilter {
     BriefService,
     DebriefService,
     DemoService,
+    FeedService,
     {
       provide: SpeechService,
       useFactory: () =>

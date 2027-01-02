@@ -1,5 +1,6 @@
 import { notificationSettings } from './notifications/notification.domain';
 import { englishSettings } from './english/english.domain';
+import { feedSettings } from './feed/feed.domain';
 import { periods } from './reminders';
 import {
   BadRequestException,
@@ -40,6 +41,7 @@ const definitions = {
   },
   'application.english': { schema: englishSettings, repair: () => englishSettings.parse({}) },
   'application.reminders': { schema: periods, repair: () => periods.parse({}) },
+  'application.feed': { schema: feedSettings, repair: () => feedSettings.parse({}) },
   'ai.routing': { schema: aiRoutingSchema, repair: repairAiRouting },
 };
 export type SettingKey = keyof typeof definitions;

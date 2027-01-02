@@ -47,6 +47,7 @@ describe('localization preserves evidence and user text', () => {
     'operations',
     'resume-proposal',
     'application-packet',
+    'feed/feed',
     'resume',
     'settings',
     'ai/ai',
