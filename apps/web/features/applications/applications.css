@@ -372,10 +372,26 @@
 }
 .feed-passed {
   margin-top: 10px;
+  padding: 0;
+  list-style: none;
 }
 .feed-passed li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
+}
+.company-message .field {
+  margin-bottom: 10px;
+}
+.letter-change {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.letter-change blockquote {
+  margin: 8px 0 12px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+  overflow-wrap: anywhere;
 }

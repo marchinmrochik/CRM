@@ -541,4 +541,28 @@ export const applications: Message[] = [
     'Сайт отклонил запрос. Выключите ленту или попробуйте завтра.',
   ],
   ['The answer of the site is too large.', 'Ответ сайта слишком большой.'],
+  ['Add to a calendar (.ics)', 'В календарь (.ics)'],
+  ['Study its topics until this day', 'Учить темы вакансии к этому дню'],
+  ['The company has written', 'Компания написала'],
+  ['Text of the letter', 'Текст письма от компании'],
+  [
+    'Paste the letter to change the status, the date and the next step.',
+    'Вставьте письмо, чтобы поменять статус, дату и следующий шаг.',
+  ],
+  ['Read with AI', 'Разобрать с ИИ'],
+  ['Keep as a note', 'Сохранить в заметки'],
+  ['The letter is saved in the notes.', 'Письмо сохранено в заметках.'],
+  [
+    'The text goes to the chosen AI without addresses, phones and links. Nothing changes until you confirm it.',
+    'Текст уходит выбранному ИИ без адресов, телефонов и ссылок. Ничего не изменится, пока вы не подтвердите.',
+  ],
+  ['Change the status by hand.', 'Поменяйте статус вручную.'],
+  [
+    'The letter changes nothing here. Keep it as a note.',
+    'Письмо здесь ничего не меняет. Сохраните его в заметки.',
+  ],
+  ['Suggested by the letter', 'Предложено по письму'],
+  ['New status: {status}', 'Новый статус: {status}'],
+  ['Change the status', 'Поменять статус'],
+  ['Interview not found.', 'Собеседование не найдено.'],
 ];

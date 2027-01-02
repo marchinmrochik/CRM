@@ -330,4 +330,5 @@ export const settings: Message[] = [
   ],
   ['Recommended for {name}', 'Рекомендуемые для {name}'],
   ['Check of new vacancies', 'Проверка новых вакансий'],
+  ['Letter of a company', 'Письмо от компании'],
 ];

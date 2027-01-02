@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { api, type Application } from '../../lib/api';
+import { dayAfter } from '../../lib/preparation';
 import { fromZone } from '../../lib/zoned-time';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
@@ -8,6 +9,9 @@ import { Badge, Field, Form } from '../../components/ui';
 import { AddForm } from './add-form';
 import { InterviewFields, InterviewTime } from './interview-time';
 import { ActivityControls } from './record-controls';
+
+/** The day of a moment on the clock of this computer. */
+const dayOf = (moment: string) => dayAfter(0, new Date(moment));
 
 export function ApplicationInterviews({ application: a }: { application: Application }) {
   const { t, label } = useLocale();
@@ -34,6 +38,25 @@ export function ApplicationInterviews({ application: a }: { application: Applica
             <InterviewTime at={interview.scheduledAt} timezone={interview.timezone} />
           </p>
           {interview.outcome && <p>{interview.outcome}</p>}
+          {interview.status === 'scheduled' && (
+            <div className="button-row">
+              <a
+                className="button"
+                href={`/api/v1/applications/${id}/interviews/${interview.id}/calendar`}
+                download="interview.ics"
+              >
+                {t('Add to a calendar (.ics)')}
+              </a>
+              {dayOf(interview.scheduledAt) >= dayAfter(1) && (
+                <Link
+                  className="button"
+                  href={`/preparation/topics?vacancy=${a.vacancy.id}&until=${dayOf(interview.scheduledAt)}`}
+                >
+                  {t('Study its topics until this day')}
+                </Link>
+              )}
+            </div>
+          )}
           <ActivityControls application={a} entry={{ kind: 'interview', item: interview }} />
           {interview.status === 'scheduled' && (
             <AddForm title={t('Record the result')}>

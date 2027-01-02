@@ -8,6 +8,7 @@ import { englishReview } from './english-review';
 import { interviewDebrief } from './interview-debrief';
 import { interviewReport } from './interview-report';
 import { interviewTurn } from './interview-turn';
+import { messageRead } from './message-read';
 import { questionsGenerate } from './questions-generate';
 
 export const aiTasks = {
@@ -21,6 +22,7 @@ export const aiTasks = {
   'interview.report': interviewReport,
   'english.review': englishReview,
   'interview.debrief': interviewDebrief,
+  'message.read': messageRead,
 } satisfies Record<string, AiTask>;
 export type AiTaskId = keyof typeof aiTasks;
 export const isAiTask = (kind: string): kind is AiTaskId => Object.hasOwn(aiTasks, kind);

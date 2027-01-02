@@ -550,4 +550,17 @@ export const preparation: Message[] = [
   ['Interview not found', 'Собеседование не найдено'],
   ['Back to mock interviews', 'К пробным собеседованиям'],
   ['Next question', 'Следующий вопрос'],
+  [
+    'This is the day of the interview. Save the plan to study until it.',
+    'Это день собеседования. Сохраните план, чтобы учиться к нему.',
+  ],
+  ['What your vacancies ask for', 'Что просят ваши вакансии'],
+  [
+    'Counted in the texts of your own vacancies: {count}. Topics without a fact in the profile are marked.',
+    'Посчитано по текстам ваших вакансий: {count}. Отмечены темы, о которых в профиле нет факта.',
+  ],
+  ['not in the profile', 'нет в профиле'],
+  ['Chosen', 'Выбрано'],
+  ['Add the topic {name}', 'Добавить тему {name}'],
+  ['Add', 'Добавить'],
 ];

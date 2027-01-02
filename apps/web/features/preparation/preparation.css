@@ -368,3 +368,14 @@ fieldset.panel legend + * {
 .word-group[open] > summary {
   margin: 0;
 }
+.topic-demand {
+  padding: 0;
+  list-style: none;
+}
+.topic-demand li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+}

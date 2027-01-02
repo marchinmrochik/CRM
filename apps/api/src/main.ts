@@ -45,6 +45,7 @@ import { FeedController } from './feed/feed.controller';
 import { FeedService } from './feed/feed.service';
 import { InterviewHelpController } from './interview-help/interview-help.controller';
 import { BriefService } from './interview-help/brief.service';
+import { CompanyMessageService } from './interview-help/company-message.service';
 import { DebriefService } from './interview-help/debrief.service';
 import { SpeechController } from './speech/speech.controller';
 import { preparedFetch, preparedModels } from './speech/speech.fake';
@@ -120,6 +121,7 @@ class SafeErrors implements ExceptionFilter {
     EnglishService,
     BriefService,
     DebriefService,
+    CompanyMessageService,
     DemoService,
     FeedService,
     {

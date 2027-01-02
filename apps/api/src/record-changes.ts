@@ -153,6 +153,8 @@ export function deleteApplication(db: Database, ownerId: string, id: string, rev
       select: { vacancyId: true, vacancy: { select: { companyId: true } } },
     });
     ensureChange((await tx.application.deleteMany({ where: { id, ownerId, revision } })).count);
+    // Letters of the company and other texts of this application go together with it.
+    await tx.operationRun.deleteMany({ where: { ownerId, targetId: id } });
     await tx.vacancy.deleteMany({ where: { id: row!.vacancyId, applications: { none: {} } } });
     await tx.company.deleteMany({ where: { id: row!.vacancy.companyId, vacancies: { none: {} } } });
     return { ok: true };

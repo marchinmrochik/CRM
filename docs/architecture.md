@@ -36,6 +36,7 @@
 - Lists offer only what the API accepts. The API sends the possible choices, for example `nextStatuses` of an application.
 - Built-in study topics live in `preparation/catalog.data.ts`. Every start of the API adds the missing ones by key and changes nothing else, so a key is permanent and the owner's names, order and hidden entries stay.
 - `preparation/starter.service.ts` fills the question bank from `apps/api/questions` and from `storage/questions`, which Git ignores. It remembers what it offered, so a changed or deleted question never comes back.
+- Topics of a vacancy are found by `topicsInText` without AI. `GET preparation/demand` counts them in the owner's own vacancies.
 - Only approved questions are used for studying. Select them with `planQuestions` from `preparation/study.service.ts`.
 
 ## Record changes
@@ -88,6 +89,8 @@ Generated resumes use one column of real text and embedded Noto Sans fonts. A bo
 - A review by AI belongs to the exact words that were sent. An edited question or answer has no review until the next one.
 - Questions of a real interview enter the bank only by a button: as a draft with `applicationId`, or as another wording of a known question that has room.
 - The status and the next action are offered and never changed by themselves.
+- The task `message.read` reads a letter that the owner pasted. Every proposal needs an exact quote of the letter and is applied by the owner through the ordinary forms. There is no access to a mailbox.
+- `interview-help/calendar.ts` writes one interview as an `.ics` file. There is no connection to a calendar.
 
 ## English
 

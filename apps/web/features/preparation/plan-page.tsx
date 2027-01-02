@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '../../lib/api';
-import { levelNames, type StudyPlan } from '../../lib/preparation';
+import { dayAfter, levelNames, type StudyPlan } from '../../lib/preparation';
 import { useAction, useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { PageHeader } from '../../components/page-header';
@@ -15,6 +15,7 @@ import './preparation.css';
 export function PlanPage() {
   const { t, locale } = useLocale();
   const router = useRouter();
+  const until = useSearchParams().get('until') ?? '';
   const refresh = useRefresh();
   const catalog = useCatalog();
   const choice = useStudyChoice();
@@ -51,6 +52,7 @@ export function PlanPage() {
               key={plan?.version ?? 0}
               study={study.data}
               topics={topics}
+              until={/^\d{4}-\d{2}-\d{2}$/.test(until) && until >= dayAfter(1) ? until : null}
               onSaved={() => {
                 void refresh();
                 router.push('/preparation');

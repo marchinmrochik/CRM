@@ -4,7 +4,7 @@ import { api, iso, type Resume } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Field, Form } from '../../components/ui';
 import { fromZone } from '../../lib/zoned-time';
-import { InterviewFields } from './interview-time';
+import { InterviewFields, type InterviewDraft } from './interview-time';
 
 export interface StatusTarget {
   id: string;
@@ -24,12 +24,14 @@ export function StatusForm({
   status: chosen,
   resumes,
   submit,
+  interview,
   onDone,
 }: {
   application: StatusTarget;
   status?: string;
   resumes?: Resume[];
   submit: string;
+  interview?: InterviewDraft;
   onDone: () => void;
 }) {
   const { t, label } = useLocale();
@@ -113,7 +115,7 @@ export function StatusForm({
           <p className="muted">
             {t('Add the date now if you know it. Reminders and preparation start from it.')}
           </p>
-          <InterviewFields />
+          <InterviewFields initial={interview} />
         </>
       )}
       {a.closed && (

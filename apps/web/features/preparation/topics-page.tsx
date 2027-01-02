@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { api, type Vacancy } from '../../lib/api';
 import {
@@ -23,6 +23,7 @@ import { PageHeader } from '../../components/page-header';
 import { ErrorNotice, Field, Form } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
 import { useCatalog, useStudyChoice } from './queries';
+import { TopicDemand } from './topic-demand';
 import { VacancyTopics } from './vacancy-topics';
 import './preparation.css';
 
@@ -67,6 +68,9 @@ function ChoiceEditor({
 }) {
   const { t, locale } = useLocale();
   const router = useRouter();
+  /** Both come from an interview: its vacancy and its day. */
+  const params = useSearchParams();
+  const until = params.get('until');
   const refresh = useRefresh();
   const [chosen, setChosen] = useState<ReadonlyMap<string, Level>>(
     () => new Map(saved.topics.map((topic) => [topic.technologyId, topic.level])),
@@ -98,6 +102,8 @@ function ChoiceEditor({
     else next.delete(id);
     setChosen(next);
   };
+  const name = (id: string) =>
+    catalog.technologies.find((item) => item.id === id)?.names[locale] ?? '';
   const suggest = (topics: StudyTopic[]) => {
     const added = topics.filter(
       ({ technologyId }) => !shared.some((technology) => technology.id === technologyId),
@@ -149,16 +155,20 @@ function ChoiceEditor({
       }
       onDone={() => {
         void refresh();
-        router.push('/preparation');
+        router.push(
+          until ? `/preparation/plan?until=${encodeURIComponent(until)}` : '/preparation',
+        );
       }}
     >
       {!!vacancies.length && (
         <VacancyTopics
           vacancies={vacancies}
-          name={(id) => catalog.technologies.find((item) => item.id === id)?.names[locale] ?? ''}
+          initial={params.get('vacancy') ?? ''}
+          name={name}
           onSuggest={suggest}
         />
       )}
+      <TopicDemand name={name} isChosen={(id) => chosen.has(id)} onAdd={suggest} />
       <fieldset className="panel">
         <legend>{t('Directions')}</legend>
         <div className="choice-chips">

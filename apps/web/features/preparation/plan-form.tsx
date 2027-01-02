@@ -26,15 +26,18 @@ const settings = (values: Values): PlanSettings => ({
 export function PlanForm({
   study: { plan, available, drafts },
   topics,
+  until,
   onSaved,
 }: {
   study: StudyState;
   topics: string[];
+  /** The day of the interview that the owner came from. */
+  until: string | null;
   onSaved: () => void;
 }) {
   const { t } = useLocale();
   const [initial] = useState<Values>(() => ({
-    targetDate: plan && plan.status !== 'finished' ? plan.targetDate : dayAfter(30),
+    targetDate: until ?? (plan && plan.status !== 'finished' ? plan.targetDate : dayAfter(30)),
     minutesPerDay: String(plan?.minutesPerDay ?? 30),
     minutesPerQuestion: String(plan?.minutesPerQuestion ?? 3),
     questions: String(plan?.questions ?? (available + drafts || topics.length * questionsPerTopic)),
@@ -78,7 +81,13 @@ export function PlanForm({
             <Field label={t('Be ready by')}>
               <input type="date" min={dayAfter(1)} {...input('targetDate')} />
             </Field>
-            <p className="hint">{t('For example, the date of the interview.')}</p>
+            <p className="hint">
+              {t(
+                until
+                  ? 'This is the day of the interview. Save the plan to study until it.'
+                  : 'For example, the date of the interview.',
+              )}
+            </p>
           </div>
           <div>
             <Field label={t('Minutes a day')}>

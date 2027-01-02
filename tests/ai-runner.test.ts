@@ -506,6 +506,11 @@ describe('test provider', () => {
       facts: [{ factId, kind: 'skill', title: 'Skills', text: 'React', context: '' }],
     },
     'resume.import': { text: 'Skills: TypeScript' },
+    'message.read': {
+      text: 'Status: interview\nInterview: 2027-01-07 15:30\nAction: Send a portfolio',
+      today: '2027-01-02',
+      language: 'en',
+    },
     'vacancy.parse': {
       description:
         'Title: Senior Role\nCompany: Example\nRequired: Permit\nLevel: Senior\nLocation: Remote\nReact 4500 EUR/month',

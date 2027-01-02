@@ -8,6 +8,7 @@ import { englishReviewFixture } from './english-review';
 import { interviewDebriefFixture } from './interview-debrief';
 import { interviewReportFixture } from './interview-report';
 import { interviewTurnFixture } from './interview-turn';
+import { messageReadFixture } from './message-read';
 import { questionsGenerateFixture } from './questions-generate';
 
 /** One valid prepared answer per task, built from the data that the provider receives. */
@@ -22,4 +23,5 @@ export const fixtures: Record<AiTaskId, (data: Record<string, unknown>) => unkno
   'interview.report': interviewReportFixture,
   'english.review': englishReviewFixture,
   'interview.debrief': interviewDebriefFixture,
+  'message.read': messageReadFixture,
 };

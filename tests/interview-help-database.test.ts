@@ -8,6 +8,7 @@ import { CrmService } from '../apps/api/src/crm.service';
 import { Database } from '../apps/api/src/database';
 import type { Prisma } from '../apps/api/src/generated/prisma/client';
 import { BriefService } from '../apps/api/src/interview-help/brief.service';
+import { CompanyMessageService } from '../apps/api/src/interview-help/company-message.service';
 import { DebriefService } from '../apps/api/src/interview-help/debrief.service';
 import { OperationsService } from '../apps/api/src/operations.service';
 import { CatalogService } from '../apps/api/src/preparation/catalog.service';
@@ -15,6 +16,7 @@ import { QuestionsService } from '../apps/api/src/preparation/questions.service'
 import { StudyService } from '../apps/api/src/preparation/study.service';
 import { ResumeService } from '../apps/api/src/resume.service';
 import { SettingsService } from '../apps/api/src/settings.service';
+import { deleteApplication } from '../apps/api/src/record-changes';
 import { addApplication } from './synthetic';
 
 const db = new Database();
@@ -23,7 +25,9 @@ const resumes = new ResumeService(db, crm);
 const operations = new OperationsService(db, resumes);
 const settings = new SettingsService(db);
 const briefs = new BriefService(db, new StudyService(db));
-const debriefs = new DebriefService(db, new AiService(operations, settings));
+const ai = new AiService(operations, settings);
+const debriefs = new DebriefService(db, ai);
+const messages = new CompanyMessageService(db, ai);
 const questions = new QuestionsService(db);
 const catalogs = new CatalogService(db);
 const owner = `help-test-${randomUUID()}`;
@@ -231,5 +235,44 @@ describe('after an interview', () => {
     await expect(
       debriefs.toBank(owner, id, asked.id, { as: 'wording', questionId: asked.known!.questionId }),
     ).rejects.toThrow('three wordings');
+  });
+});
+
+describe('letters of a company', () => {
+  const letter = { text: 'Status: Rejected', today: '2027-01-02', language: 'ru', consent: true };
+  it('reads a letter only of an own application and after a consent', async () => {
+    await expect(messages.read(stranger, id, letter)).rejects.toThrow('Application not found.');
+    await expect(messages.read(owner, id, { ...letter, consent: false })).rejects.toThrow();
+    const run = await messages.read(owner, id, letter);
+    expect(run).toMatchObject({ task: 'message.read', targetId: id, status: 'queued' });
+    expect((await operations.get(owner, run.id)).input).toEqual({
+      text: letter.text,
+      today: letter.today,
+      language: letter.language,
+    });
+  });
+  it('gives the file of an own interview and forgets the letters with the application', async () => {
+    const other = await addApplication(db, owner, { company: 'Calendar Company', title: 'QA' });
+    const interview = await db.interview.create({
+      data: {
+        applicationId: other.id,
+        type: 'technical',
+        scheduledAt: new Date('2027-01-07T13:30:00Z'),
+        timezone: 'Europe/Kyiv',
+      },
+    });
+    expect(await messages.calendar(owner, other.id, interview.id)).toContain(
+      'SUMMARY:QA · Calendar Company',
+    );
+    for (const [person, application] of [
+      [stranger, other.id],
+      [owner, id],
+    ])
+      await expect(messages.calendar(person, application, interview.id)).rejects.toThrow(
+        'Interview not found.',
+      );
+    const run = await messages.read(owner, other.id, letter);
+    await deleteApplication(db, owner, other.id, 0);
+    await expect(operations.get(owner, run.id)).rejects.toThrow('Operation not found.');
   });
 });

@@ -19,14 +19,26 @@ export function InterviewTime({ at, timezone }: { at: string; timezone: string }
     </>
   );
 }
+/** What is already known about an interview. The date is on the clock of its time zone. */
+export interface InterviewDraft {
+  type?: string;
+  timezone?: string;
+  scheduledAt?: string;
+}
 /** Type, time zone and date of an interview. An optional date is sent only when it is filled in. */
-export function InterviewFields({ required = false }: { required?: boolean }) {
+export function InterviewFields({
+  required = false,
+  initial,
+}: {
+  required?: boolean;
+  initial?: InterviewDraft;
+}) {
   const { t, label } = useLocale();
   return (
     <>
       <div className="form-row">
         <Field label={t('Interview type')}>
-          <select name="type">
+          <select name="type" defaultValue={initial?.type}>
             {['recruiter', 'technical', 'final', 'other'].map((type) => (
               <option key={type} value={type}>
                 {label(type)}
@@ -37,13 +49,18 @@ export function InterviewFields({ required = false }: { required?: boolean }) {
         <Field label={t('Timezone')}>
           <input
             name="timezone"
-            defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
+            defaultValue={initial?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone}
             required
           />
         </Field>
       </div>
       <Field label={t('Scheduled date')}>
-        <input name="scheduledAt" type="datetime-local" required={required} />
+        <input
+          name="scheduledAt"
+          type="datetime-local"
+          required={required}
+          defaultValue={initial?.scheduledAt}
+        />
       </Field>
       <p className="muted">{t('The time is on the clock of this time zone.')}</p>
     </>

@@ -8,6 +8,7 @@ import {
 import { parse } from '../crm.service';
 import { Database } from '../database';
 import type { Prisma } from '../generated/prisma/client';
+import { fromProfile, profileSchema } from '../resume.domain';
 import { lockPreparation } from './owner-lock';
 import { studyInput, type levels, type languages } from './preparation.domain';
 import { levelInTitle, topicsInText } from './vacancy-topics';
@@ -121,6 +122,46 @@ export class StudyService {
     const level = levelInTitle(vacancy.title);
     const [found] = await this.topicsIn(ownerId, [`${vacancy.title}\n${vacancy.description}`]);
     return found.map((technologyId) => ({ technologyId, level }));
+  }
+  /** What the saved vacancies ask for most, and whether the confirmed facts already name it. */
+  async demand(ownerId: string) {
+    const [vacancies, row] = await Promise.all([
+      this.db.vacancy.findMany({
+        where: { ownerId },
+        select: { title: true, description: true },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+      }),
+      this.db.candidateProfile.findUnique({ where: { ownerId } }),
+    ]);
+    const profile = profileSchema.safeParse(row?.content).data;
+    const facts = profile ? fromProfile(profile) : null;
+    const own = [
+      facts?.headline,
+      ...(facts?.blocks.flatMap(({ title, context, text }) => [title, context, text]) ?? []),
+    ].join('\n');
+    const [known, ...named] = await this.topicsIn(ownerId, [
+      own,
+      ...vacancies.map(({ title, description }) => `${title}\n${description}`),
+    ]);
+    const counts = new Map<string, number>();
+    for (const id of named.flat()) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const wanted = vacancies.map(({ title }) => levelInTitle(title));
+    const share = (level: (typeof levels)[number]) => wanted.filter((v) => v === level).length;
+    const level = (['senior', 'middle', 'junior'] as const).reduce((best, next) =>
+      share(next) > share(best) ? next : best,
+    );
+    return {
+      vacancies: vacancies.length,
+      topics: [...counts]
+        .map(([technologyId, count]) => ({
+          technologyId,
+          level,
+          count,
+          known: known.includes(technologyId),
+        }))
+        .sort((a, b) => b.count - a.count),
+    };
   }
   /** Ids of the visible topics that each text names. */
   async topicsIn(ownerId: string, texts: readonly string[]) {

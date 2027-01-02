@@ -5,6 +5,7 @@ import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { Field, Form } from '../../components/ui';
 import { AddForm } from './add-form';
+import { CompanyMessage } from './company-message';
 import { ApplicationDetails } from './application-details';
 import { ActivityControls } from './record-controls';
 import { Reminders } from './reminders';
@@ -31,6 +32,7 @@ export function ApplicationOverview({ application: a }: { application: Applicati
             onDone={() => void refresh()}
           />
         </section>
+        {a.submittedAt && <CompanyMessage application={a} />}
         <section className="panel">
           <h2>{t('Next actions')}</h2>
           {a.actions.map((action) => (

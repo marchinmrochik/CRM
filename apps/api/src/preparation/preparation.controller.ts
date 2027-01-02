@@ -69,6 +69,9 @@ export class PreparationController {
   @Put('study') saveChoice(@Owner() ownerId: string, @Body() body: unknown) {
     return this.study.saveChoice(ownerId, body);
   }
+  @Get('demand') demand(@Owner() ownerId: string) {
+    return this.study.demand(ownerId);
+  }
   @Get('vacancies/:id/topics') vacancyTopics(@Owner() ownerId: string, @Param('id') id: string) {
     return this.study.vacancyTopics(ownerId, id);
   }

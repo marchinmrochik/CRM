@@ -287,6 +287,46 @@ describe('study plan', () => {
     expect((await plans.save(owner, next, at(60))).plan).toMatchObject({ status: 'active' });
   });
 });
+it('counts what the saved vacancies ask for and what the profile already names', async () => {
+  expect(await studies.demand(owner)).toEqual({ vacancies: 0, topics: [] });
+  const add = (title: string, description: string) =>
+    addApplication(db, owner, { company: `Demand ${title}`, title, description });
+  await add('Senior Frontend Engineer', 'React and Git. React again.');
+  await add('Senior Engineer', 'React.js');
+  await add('Developer', 'Nothing known.');
+  const fact = (title: string, approved: boolean) => ({
+    id: randomUUID(),
+    kind: 'skill',
+    title,
+    context: '',
+    text: title,
+    approved,
+  });
+  await db.candidateProfile.create({
+    data: {
+      ownerId: owner,
+      content: {
+        format: 2,
+        name: 'Synthetic Owner',
+        headline: '',
+        email: '',
+        phone: '',
+        location: '',
+        website: '',
+        facts: [fact('React', true), fact('Git', false)],
+      },
+    },
+  });
+  expect(await studies.demand(owner)).toEqual({
+    vacancies: 3,
+    topics: [
+      { technologyId: react, level: 'senior', count: 2, known: true },
+      { technologyId: git, level: 'senior', count: 1, known: false },
+    ],
+  });
+  expect((await studies.demand(stranger)).topics).toEqual([]);
+  await db.candidateProfile.deleteMany({ where: { ownerId: owner } });
+});
 it('suggests topics from a saved vacancy of the owner', async () => {
   const { vacancy } = await addApplication(db, owner, {
     company: 'Synthetic company',

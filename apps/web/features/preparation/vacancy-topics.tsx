@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, type Vacancy } from '../../lib/api';
 import type { StudyTopic } from '../../lib/preparation';
 import { useLocale } from '../../components/locale';
@@ -8,10 +8,13 @@ import { ErrorNotice, Field } from '../../components/ui';
 /** Adds the technologies of a saved vacancy to the choice. The owner checks and saves it. */
 export function VacancyTopics({
   vacancies,
+  initial,
   name,
   onSuggest,
 }: {
   vacancies: Vacancy[];
+  /** The vacancy to start with, or an empty text. */
+  initial: string;
   name: (technologyId: string) => string;
   onSuggest: (topics: StudyTopic[]) => void;
 }) {
@@ -32,6 +35,10 @@ export function VacancyTopics({
       setError(error instanceof Error ? error : new Error(t('Request failed.')));
     }
   };
+  const start = useRef(() => {
+    if (vacancies.some((vacancy) => vacancy.id === initial)) void suggest(initial);
+  });
+  useEffect(() => start.current(), []);
   return (
     <section className="panel settings-field">
       <Field label={t('Take topics from a saved vacancy')}>

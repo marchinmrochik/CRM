@@ -41,6 +41,7 @@ export const operationTitles: Record<string, string> = {
   'english.review': 'Check of English',
   'interview.debrief': 'Review of a real interview',
   'letter.draft': 'Cover letter',
+  'message.read': 'Letter of a company',
   'resume.tailor': 'Resume proposal',
   'resume.import': 'Resume import',
   'resume.analyze': 'Resume analysis',

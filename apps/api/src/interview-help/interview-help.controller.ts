@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, Inject, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Inject, Param, Post, Put } from '@nestjs/common';
 import { Owner } from '../owner';
 import { BriefService } from './brief.service';
+import { CompanyMessageService } from './company-message.service';
 import { DebriefService } from './debrief.service';
 
 @Controller('api/v1/applications/:id')
@@ -8,7 +9,26 @@ export class InterviewHelpController {
   constructor(
     @Inject(BriefService) private readonly briefs: BriefService,
     @Inject(DebriefService) private readonly debriefs: DebriefService,
+    @Inject(CompanyMessageService) private readonly messages: CompanyMessageService,
   ) {}
+  @Post('message/read') readMessage(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    return this.messages.read(ownerId, id, body);
+  }
+  @Get('interviews/:interviewId/calendar')
+  @Header('Content-Type', 'text/calendar; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="interview.ics"')
+  @Header('Cache-Control', 'no-store')
+  calendar(
+    @Owner() ownerId: string,
+    @Param('id') id: string,
+    @Param('interviewId') interviewId: string,
+  ) {
+    return this.messages.calendar(ownerId, id, interviewId);
+  }
   @Get('brief') brief(@Owner() ownerId: string, @Param('id') id: string) {
     return this.briefs.get(ownerId, id);
   }
