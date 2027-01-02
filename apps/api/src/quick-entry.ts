@@ -2,7 +2,8 @@ import { salaryInput } from './application-details';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import type { Database } from './database';
-import { companyInput, vacancyInput } from './domain';
+import { channels, companyInput, vacancyInput } from './domain';
+import { sourceOfLink } from './vacancy-source';
 
 export const quickInput = vacancyInput
   .omit({ companyId: true })
@@ -13,6 +14,9 @@ export const quickInput = vacancyInput
       .union([z.url({ protocol: /^https?$/ }).max(2048), z.literal('')])
       .default('')
       .transform((value) => value || null),
+    /** Without a name the site of the link is used. */
+    source: z.string().trim().max(100).default(''),
+    channel: z.enum(channels).nullable().default(null),
     stack: z.string().trim().max(10000).default(''),
     level: z.string().trim().max(200).default(''),
     stopConditions: z.string().trim().max(10000).default(''),
@@ -41,8 +45,21 @@ export function vacancyKey(value: string) {
 const normal = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typeof quickInput>) {
-  const { company, allowRepeat, submission, salary, stack, level, stopConditions, ...fields } =
-    input;
+  const {
+    company,
+    allowRepeat,
+    submission,
+    salary,
+    stack,
+    level,
+    stopConditions,
+    channel,
+    ...vacancyFields
+  } = input;
+  const fields = {
+    ...vacancyFields,
+    source: vacancyFields.source || sourceOfLink(vacancyFields.url) || 'Manual',
+  };
   const submittedAt = submission ? new Date(submission.submittedAt) : null;
   if (submittedAt && submittedAt.getTime() > Date.now() + 60_000)
     throw new BadRequestException('Submission cannot be in the future.');
@@ -108,6 +125,7 @@ export function saveQuickEntry(db: Database, ownerId: string, input: z.infer<typ
         level,
         stack,
         stopConditions,
+        channel,
         salaryAmount: salary?.amount,
         salaryCurrency: salary?.currency,
         salaryPeriod: salary?.period,

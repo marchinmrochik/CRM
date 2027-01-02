@@ -3,6 +3,7 @@ import type { AnalyticsReport } from '@jobhunt/analytics';
 import { useLocale } from '../../../components/locale';
 import { Metric, StageMetrics } from './metric';
 import { formatDuration } from './format';
+import { channelTitle } from '../channel';
 
 export function ComparisonTable({
   groups,
@@ -12,10 +13,10 @@ export function ComparisonTable({
 }: {
   groups: AnalyticsReport['sources'];
   title: string;
-  kind: 'source' | 'resumeKey';
+  kind: 'source' | 'channel' | 'resumeKey';
   onSelect: (key: string) => void;
 }) {
-  const { t } = useLocale();
+  const { t, known } = useLocale();
   return (
     <section className="panel">
       <h2>{t(title)}</h2>
@@ -32,6 +33,7 @@ export function ComparisonTable({
                 'Group',
                 'Submitted',
                 'Responses',
+                'Positive replies',
                 'Interviews',
                 'Offers',
                 'Unresolved',
@@ -48,10 +50,11 @@ export function ComparisonTable({
               <tr key={group.key}>
                 <th scope="row">
                   <button className="text-button" onClick={() => onSelect(group.key)}>
-                    {['no-resume', 'not-recorded'].includes(group.key) ||
-                    (kind === 'source' && group.key === 'Manual')
-                      ? t(group.label)
-                      : group.label}
+                    {kind === 'channel'
+                      ? t(channelTitle(group.key))
+                      : ['no-resume', 'not-recorded'].includes(group.key)
+                        ? t(group.label)
+                        : known(group.label)}
                   </button>
                   {group.smallSample && (
                     <small className="analytics-caution">{t('Small sample')}</small>

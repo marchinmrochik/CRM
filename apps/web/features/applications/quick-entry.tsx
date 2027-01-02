@@ -9,6 +9,7 @@ import { useLocale } from '../../components/locale';
 import { useRefresh } from '../../components/actions';
 import { Dialog, Field, FormActions } from '../../components/ui';
 import { useUnsavedChanges } from '../../components/unsaved-changes';
+import { ChannelSelect } from './channel';
 import { CurrencyOptions } from './currency-options';
 import {
   initialDraft as empty,
@@ -73,6 +74,7 @@ export function QuickEntry() {
         level: draft.level,
         workMode: draft.workMode,
         stopConditions: draft.stopConditions,
+        channel: draft.channel || null,
         salary: draft.amount
           ? { amount: draft.amount, currency: draft.currency, period: draft.period }
           : null,
@@ -248,6 +250,13 @@ export function QuickEntry() {
                     </Field>
                   </div>
                 </details>
+                <Field label={t('How you reached them')}>
+                  <ChannelSelect
+                    name="channel"
+                    value={draft.channel}
+                    onChange={(e) => change({ channel: e.target.value })}
+                  />
+                </Field>
                 <label className="check">
                   <input
                     type="checkbox"

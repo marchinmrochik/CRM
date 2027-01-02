@@ -64,6 +64,8 @@ model Application {
   level String?
   stack String?
   stopConditions String?
+  /// How the owner reached the company; one of `channels` in domain.ts.
+  channel String?
   coverLetter String?
   letterLanguage String?
   salaryAmount Decimal? @db.Decimal(14, 2)

@@ -40,6 +40,27 @@ export const activity = z.discriminatedUnion('kind', [
     .strict(),
   deletion.extend({ kind: z.enum(['delete_note', 'delete_action', 'delete_interview']) }),
 ]);
+/** The caller has already checked the owner and the revision of the application. */
+export async function scheduleInterview(
+  tx: Prisma.TransactionClient,
+  ownerId: string,
+  applicationId: string,
+  data: z.infer<typeof interviewTime>,
+) {
+  const interview = await tx.interview.create({
+    data: { applicationId, ...data, scheduledAt: new Date(data.scheduledAt) },
+  });
+  await tx.applicationEvent.create({
+    data: {
+      applicationId,
+      type: 'interview_scheduled',
+      label: `${data.type} interview scheduled`,
+      actor: ownerId,
+      metadata: { interviewId: interview.id, scheduledAt: data.scheduledAt },
+    },
+  });
+  return interview;
+}
 export function ensureChange(count: number) {
   if (!count) throw new ConflictException('Record changed or removed. Reload before retrying.');
   return { ok: true };

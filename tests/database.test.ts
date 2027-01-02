@@ -1,5 +1,6 @@
 import { activity, changeActivity, deleteRecord, deletion } from '../apps/api/src/record-changes';
 import { quickInput, saveQuickEntry } from '../apps/api/src/quick-entry';
+import { sourceOfLink } from '../apps/api/src/vacancy-source';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { Database } from '../apps/api/src/database';
@@ -236,6 +237,70 @@ it('keeps dated status changes and a correction without erasing the first event'
   ).toBe(when);
   expect(saved.status).toBe('interview');
   expect(saved.events.filter((e) => e.type === 'status_changed')).toHaveLength(4);
+});
+
+it('adds the interview together with its status and refuses a date with another status', async () => {
+  const input = quickInput.parse({
+    company: 'Date Labs',
+    title: 'Dated Engineer',
+    description: 'Synthetic description',
+    submission: { submittedAt: new Date(Date.now() - 3600000).toISOString(), resumeId: null },
+  });
+  const added = await saveQuickEntry(db, owner, input);
+  if (added.duplicate) throw Error('Unexpected duplicate');
+  const interview = {
+    type: 'technical',
+    scheduledAt: '2027-03-01T10:00:00.000Z',
+    timezone: 'Europe/Kyiv',
+  };
+  const { revision } = await crm.application(owner, added.id);
+  await expect(
+    crm.transition(owner, added.id, { status: 'responded', revision, interview }),
+  ).rejects.toThrow('highlighted');
+  await crm.transition(owner, added.id, { status: 'interview', revision, interview });
+  const row = await crm.application(owner, added.id);
+  expect(row.status).toBe('interview');
+  expect(row.interviews).toMatchObject([{ type: 'technical', timezone: 'Europe/Kyiv' }]);
+  expect(row.events.map((event) => event.type)).toContain('interview_scheduled');
+});
+it('takes the source from the link and keeps the channel; both can be corrected later', async () => {
+  const input = quickInput.parse({
+    company: 'Channel Labs',
+    title: 'Channel Engineer',
+    description: 'Synthetic description',
+    url: 'https://jobs.dou.ua/companies/channel/vacancies/1/',
+    channel: 'referral',
+  });
+  const added = await saveQuickEntry(db, owner, input);
+  if (added.duplicate) throw Error('Unexpected duplicate');
+  const row = await crm.application(owner, added.id);
+  expect(row.channel).toBe('referral');
+  expect(row.vacancy.source).toBe('DOU');
+  expect(row.vacancySnapshot).toMatchObject({ source: 'DOU' });
+  await crm.updateDetails(owner, added.id, {
+    revision: row.revision,
+    location: 'Unknown',
+    workMode: 'remote',
+    url: null,
+    salary: null,
+    contacts: [],
+    source: 'Meetup',
+    channel: 'direct',
+  });
+  const saved = await crm.application(owner, added.id);
+  expect(saved).toMatchObject({ channel: 'direct', vacancy: { source: 'Meetup' } });
+  expect(saved.vacancySnapshot).toMatchObject({ source: 'Meetup', title: input.title });
+});
+it.each([
+  ['https://www.linkedin.com/jobs/view/1', 'LinkedIn'],
+  ['https://djinni.co/jobs/1-role/', 'Djinni'],
+  ['https://boards.greenhouse.io/example/jobs/1', 'Greenhouse'],
+  ['https://careers.example.com/roles/1', 'careers.example.com'],
+  ['https://notlinkedin.com/1', 'notlinkedin.com'],
+  ['', null],
+  ['not a link', null],
+])('names the source of %s', (link, name) => {
+  expect(sourceOfLink(link)).toBe(name);
 });
 
 it('matches duplicate links and companies atomically, and rolls back invalid resumes', async () => {

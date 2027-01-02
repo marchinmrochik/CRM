@@ -2,6 +2,7 @@
 import type { AnalyticsReport, CohortFilters } from '@jobhunt/analytics';
 import { useLocale } from '../../../components/locale';
 import { Field } from '../../../components/ui';
+import { channelTitle } from '../channel';
 
 export function StatisticsFilters({
   report,
@@ -39,6 +40,19 @@ export function StatisticsFilters({
             {report.dimensions.sources.map((source) => (
               <option key={source} value={source}>
                 {known(source)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('How you reached them')}>
+          <select
+            value={filters.channel ?? ''}
+            onChange={(e) => change({ channel: e.target.value })}
+          >
+            <option value="">{t('All channels')}</option>
+            {report.dimensions.channels.map((channel) => (
+              <option key={channel} value={channel}>
+                {t(channelTitle(channel))}
               </option>
             ))}
           </select>

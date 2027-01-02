@@ -29,6 +29,7 @@ export const initialDraft = {
   ...fields,
   url: '',
   description: '',
+  channel: '',
   applied: false,
   date: '',
   resume: '',

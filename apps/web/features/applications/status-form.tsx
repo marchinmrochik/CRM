@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { api, iso, type Resume } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Field, Form } from '../../components/ui';
+import { fromZone } from '../../lib/zoned-time';
+import { InterviewFields } from './interview-time';
 
 export interface StatusTarget {
   id: string;
@@ -45,6 +47,13 @@ export function StatusForm({
           status,
           reopen: data.has('reopen'),
           correct: data.has('correct'),
+          ...(data.get('scheduledAt') && {
+            interview: {
+              type: data.get('type'),
+              timezone: data.get('timezone'),
+              scheduledAt: fromZone(String(data.get('scheduledAt')), String(data.get('timezone'))),
+            },
+          }),
           ...(data.get('occurredAt') && { occurredAt: iso(data.get('occurredAt')) }),
           ...(sending && {
             submittedAt: iso(data.get('submittedAt')),
@@ -96,6 +105,14 @@ export function StatusForm({
               ))}
             </select>
           </Field>
+        </>
+      )}
+      {status === 'interview' && (
+        <>
+          <p className="muted">
+            {t('Add the date now if you know it. Reminders and preparation start from it.')}
+          </p>
+          <InterviewFields />
         </>
       )}
       {a.closed && (

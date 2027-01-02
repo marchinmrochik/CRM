@@ -20,7 +20,7 @@ export function StatisticsReport({ report: r }: { report: AnalyticsReport }) {
     <>
       <p className="info-banner">
         {t(
-          'Status history counts each application once per stage. Rejections count as answers. Skipped interviews are not inferred. Select a number to see the applications.',
+          'Status history counts each application once per stage. Rejections count as answers, but not as positive replies. Skipped interviews are not inferred. Select a number to see the applications.',
         )}
       </p>
       <div className="stats-grid">

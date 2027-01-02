@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { api, type Application } from '../../lib/api';
 import { useLocale } from '../../components/locale';
 import { Dialog, Field, Form } from '../../components/ui';
+import { ChannelSelect, channelTitle } from './channel';
 import { CurrencyOptions } from './currency-options';
 import { useRefresh } from '../../components/actions';
 import { useConfirmLeave, useUnsavedChanges } from '../../components/unsaved-changes';
 
 export function ApplicationDetails({ application: a }: { application: Application }) {
-  const { t, label } = useLocale();
+  const { t, label, known } = useLocale();
   const [editing, setEditing] = useState<Application | null>(null);
   const place = [
     a.location !== 'Unknown' && a.location,
@@ -19,6 +20,12 @@ export function ApplicationDetails({ application: a }: { application: Applicatio
   return (
     <section className="panel">
       <h2>{t('Application details')}</h2>
+      <p>
+        {t('Source')}: {known(a.vacancySnapshot.source ?? 'Manual')}
+      </p>
+      <p>
+        {t('How you reached them')}: {t(channelTitle(a.channel))}
+      </p>
       {a.level && (
         <p>
           {t('Job level')}: {a.level}
@@ -96,6 +103,8 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
               location: data.get('location') || 'Unknown',
               workMode: data.get('workMode'),
               url: data.get('url') || null,
+              source: data.get('source') || undefined,
+              channel: data.get('channel') || null,
               salary: data.get('amount')
                 ? {
                     amount: data.get('amount'),
@@ -138,6 +147,19 @@ function Editor({ initial: a, close }: { initial: Application; close: () => void
         <Field label={t('Vacancy link')}>
           <input type="url" name="url" maxLength={2048} defaultValue={a.url ?? ''} />
         </Field>
+        <div className="form-row">
+          <Field label={t('Source')}>
+            <input
+              name="source"
+              maxLength={100}
+              defaultValue={a.vacancySnapshot.source === 'Manual' ? '' : a.vacancySnapshot.source}
+              placeholder={t('For example, LinkedIn')}
+            />
+          </Field>
+          <Field label={t('How you reached them')}>
+            <ChannelSelect name="channel" defaultValue={a.channel ?? ''} />
+          </Field>
+        </div>
         <div className="form-row">
           <Field label={t('Job level')}>
             <input name="level" maxLength={200} defaultValue={a.level ?? ''} />

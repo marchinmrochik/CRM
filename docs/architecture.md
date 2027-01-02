@@ -46,9 +46,9 @@ Deleting an application removes its dependent history, notes, actions, contacts 
 
 ## Application statistics
 
-The submission cohort includes submitted applications through the report time. Filters use inclusive UTC days, captured vacancy sources and the actual submitted resume artifact. Weeks start on Monday UTC. Only weeks with submissions appear.
+The submission cohort includes submitted applications through the report time. Filters use inclusive UTC days, captured vacancy sources, channels and the actual submitted resume artifact. Weeks start on Monday UTC. Only weeks with submissions appear.
 
-Each application contributes at most once per stage. Responded, interview, offer, accepted and rejected are answers. Legacy in_progress and offer_received map to responded and offer. Interview requires its own status. Offer or accepted counts as an offer. No response, withdrawn and applied do not imply an answer. Current unresolved counts exclude accepted, rejected, withdrawn and no response. Reopening keeps prior observations. A correction supersedes the last status event for statistics and leaves both events in history. The submission itself stays intact.
+Each application contributes at most once per stage. Responded, interview, offer, accepted and rejected are answers; all of them except rejected are positive replies. Legacy in_progress and offer_received map to responded and offer. Interview requires its own status. Offer or accepted counts as an offer. No response, withdrawn and applied do not imply an answer. Current unresolved counts exclude accepted, rejected, withdrawn and no response. Reopening keeps prior observations. A correction supersedes the last status event for statistics and leaves both events in history. The submission itself stays intact.
 
 A rate divides the stage count by all submissions in the selected group. An empty denominator has no rate. The interface shows only counts below five submissions. Median response time uses elapsed hours to the earliest valid answer after or at submission, averaged across the middle pair for even samples and displayed in days. Unanswered applications do not enter the median. Legacy manual observations are separate from status metrics. Detail previews show at most 50 rows. The full membership lists support inspection beyond that limit.
 

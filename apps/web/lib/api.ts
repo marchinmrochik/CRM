@@ -95,6 +95,7 @@ export interface Contact {
   link: string | null;
 }
 export interface Application {
+  channel?: string | null;
   location?: string;
   workMode?: string;
   url?: string;
@@ -121,6 +122,7 @@ export interface Application {
     company: string;
     description: string;
     url?: string;
+    source?: string;
   };
   resume?: Resume;
   noResume: boolean;
@@ -181,6 +183,8 @@ export const statuses = [
   'no_response',
   'withdrawn',
 ];
+/** How the owner reached the company. The API accepts the same list. */
+export const channels = ['job_site', 'company_site', 'recruiter', 'referral', 'direct', 'other'];
 export const label = (value: string) =>
   value.replaceAll('_', ' ').replace(/^./, (s) => s.toUpperCase());
 export const date = (value?: string) =>

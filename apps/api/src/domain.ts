@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { interviewTime } from './record-changes';
 
 export const statuses = [
   'draft',
@@ -10,6 +11,15 @@ export const statuses = [
   'rejected',
   'no_response',
   'withdrawn',
+] as const;
+/** Ways to reach a company. Their results differ much more than the results of resumes. */
+export const channels = [
+  'job_site',
+  'company_site',
+  'recruiter',
+  'referral',
+  'direct',
+  'other',
 ] as const;
 export const terminal = new Set<string>(['accepted', 'rejected', 'no_response', 'withdrawn']);
 export const companyInput = z.object({
@@ -33,6 +43,8 @@ export const transitionInput = z.object({
   submittedAt: z.iso.datetime().optional(),
   resumeId: z.uuid().optional(),
   noResume: z.boolean().default(false),
+  /** The date is usually known together with the invitation. */
+  interview: interviewTime.optional(),
   correct: z.boolean().default(false),
   reopen: z.boolean().default(false),
 });

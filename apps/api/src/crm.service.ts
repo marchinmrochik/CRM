@@ -1,4 +1,4 @@
-import { version, ensureChange, touch, interviewTime } from './record-changes';
+import { version, ensureChange, touch, interviewTime, scheduleInterview } from './record-changes';
 import {
   BadRequestException,
   ConflictException,
@@ -152,7 +152,7 @@ export class CrmService {
     });
   }
   async updateDetails(ownerId: string, id: string, body: unknown) {
-    const { revision, contacts, salary, ...details } = parse(applicationDetails, body);
+    const { revision, contacts, salary, source, ...details } = parse(applicationDetails, body);
     return this.db.$transaction(async (tx) => {
       const changed = await tx.application.updateMany({
         where: { id, ownerId, revision },
@@ -166,6 +166,17 @@ export class CrmService {
       });
       if (!changed.count)
         throw new ConflictException('Application changed. Reload before retrying.');
+      if (source) {
+        const row = await tx.application.findUniqueOrThrow({ where: { id } });
+        const snapshot = row.vacancySnapshot as Prisma.JsonObject;
+        await tx.application.update({
+          where: { id },
+          data: {
+            vacancySnapshot: { ...snapshot, source },
+            vacancy: { update: { source } },
+          },
+        });
+      }
       const ids = contacts.flatMap((contact) => (contact.id ? [contact.id] : []));
       if (new Set(ids).size !== ids.length)
         throw new BadRequestException('Check the highlighted fields.');
@@ -193,6 +204,8 @@ export class CrmService {
   }
   async transition(ownerId: string, id: string, body: unknown) {
     const data = parse(transitionInput, body);
+    if (data.interview && data.status !== 'interview')
+      throw new BadRequestException('Check the highlighted fields.');
     if (data.resumeId && data.status === 'applied')
       await this.checkGenerated(ownerId, data.resumeId);
     return this.db.$transaction(async (tx) => {
@@ -272,6 +285,7 @@ export class CrmService {
           },
         },
       });
+      if (data.interview) await scheduleInterview(tx, ownerId, id, data.interview);
       return tx.application.findUniqueOrThrow({ where: { id, ownerId } });
     });
   }
@@ -436,19 +450,7 @@ export class CrmService {
     const data = parse(interviewTime, body);
     return this.db.$transaction(async (tx) => {
       await touch(tx, ownerId, id);
-      const interview = await tx.interview.create({
-        data: { applicationId: id, ...data, scheduledAt: new Date(data.scheduledAt) },
-      });
-      await tx.applicationEvent.create({
-        data: {
-          applicationId: id,
-          type: 'interview_scheduled',
-          label: `${data.type} interview scheduled`,
-          actor: ownerId,
-          metadata: { interviewId: interview.id, scheduledAt: data.scheduledAt },
-        },
-      });
-      return interview;
+      return scheduleInterview(tx, ownerId, id, data);
     });
   }
   async updateInterview(ownerId: string, appId: string, id: string, body: unknown) {

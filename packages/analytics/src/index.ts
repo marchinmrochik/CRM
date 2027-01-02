@@ -5,7 +5,7 @@ export const milestoneKinds = [
   'final_interview',
   'offer',
 ] as const;
-export type Milestone = (typeof milestoneKinds)[number];
+export type Milestone = (typeof milestoneKinds)[number] | 'positive_response';
 export type EvidenceEvent = {
   id: string;
   type: string;
@@ -18,6 +18,7 @@ export type AnalyticsApplication = {
   title: string;
   company: string;
   source: string;
+  channel: string;
   status: string;
   submittedAt: string | null;
   resumeKey: string;
@@ -26,7 +27,13 @@ export type AnalyticsApplication = {
   events: EvidenceEvent[];
   interviews: { id: string; type: string }[];
 };
-export type CohortFilters = { from?: string; to?: string; source?: string; resumeKey?: string };
+export type CohortFilters = {
+  from?: string;
+  to?: string;
+  source?: string;
+  channel?: string;
+  resumeKey?: string;
+};
 export type Evidence = {
   milestones: Partial<Record<Milestone, string>>;
   invalid: number;
@@ -56,7 +63,7 @@ export function evidence(application: AnalyticsApplication, asOf: string): Evide
     if (voided.has(event.id)) continue;
     if (
       event.type === 'milestone_recorded' &&
-      milestoneKinds.includes(event.metadata.kind as Milestone)
+      (milestoneKinds as readonly unknown[]).includes(event.metadata.kind)
     )
       add(event.metadata.kind as Milestone, event.occurredAt);
     if (
@@ -79,7 +86,9 @@ export function evidence(application: AnalyticsApplication, asOf: string): Evide
     ),
   };
 }
-const stagesFromStatus = ['recruiter_response', 'interview', 'offer'] as const;
+const stagesFromStatus = ['recruiter_response', 'positive_response', 'interview', 'offer'] as const;
+/** A refusal is an answer too, but not a sign of interest. */
+const positive = ['responded', 'in_progress', 'interview', 'offer', 'offer_received', 'accepted'];
 export function statusEvidence(application: AnalyticsApplication, asOf: string): Evidence {
   const start = time(application.submittedAt!),
     end = time(asOf);
@@ -111,18 +120,8 @@ export function statusEvidence(application: AnalyticsApplication, asOf: string):
     const record = (stage: Milestone) => {
       if (!milestones[stage] || time(milestones[stage]!) > at) milestones[stage] = event.occurredAt;
     };
-    if (
-      [
-        'responded',
-        'in_progress',
-        'interview',
-        'offer',
-        'offer_received',
-        'accepted',
-        'rejected',
-      ].includes(status)
-    )
-      record('recruiter_response');
+    if (positive.includes(status) || status === 'rejected') record('recruiter_response');
+    if (positive.includes(status)) record('positive_response');
     if (status === 'interview') record('interview');
     if (['offer', 'offer_received', 'accepted'].includes(status)) record('offer');
   }
@@ -174,15 +173,16 @@ function metrics(rows: Observed[], asOf: string) {
         : [],
     )
     .sort((a, b) => a - b);
+  const reached = (stage: Milestone) =>
+    rows.filter((r) => r.evidence.milestones[stage]).map((r) => r.id);
   const age = (r: Observed) => (time(asOf) - time(r.submittedAt!)) / 86400000;
   return {
     ids: {
       all: rows.map((r) => r.id),
-      recruiter_response: rows
-        .filter((r) => r.evidence.milestones.recruiter_response)
-        .map((r) => r.id),
-      interview: rows.filter((r) => r.evidence.milestones.interview).map((r) => r.id),
-      offer: rows.filter((r) => r.evidence.milestones.offer).map((r) => r.id),
+      recruiter_response: reached('recruiter_response'),
+      positive_response: reached('positive_response'),
+      interview: reached('interview'),
+      offer: reached('offer'),
       unresolved: unresolved.map((r) => r.id),
       unanswered: rows.filter((r) => !r.evidence.milestones.recruiter_response).map((r) => r.id),
       accepted: rows.filter((r) => r.status === 'accepted').map((r) => r.id),
@@ -230,10 +230,11 @@ export function buildReport(
     .filter(
       (r) =>
         (!filters.source || r.source === filters.source) &&
+        (!filters.channel || r.channel === filters.channel) &&
         (!filters.resumeKey || r.resumeKey === filters.resumeKey),
     )
     .map((r) => ({ ...r, evidence: statusEvidence(r, asOf) }));
-  const group = (key: 'source' | 'resumeKey') => {
+  const group = (key: 'source' | 'channel' | 'resumeKey') => {
     const groups = new Map<string, Observed[]>();
     for (const row of rows) {
       const members = groups.get(row[key]) ?? [];
@@ -244,7 +245,7 @@ export function buildReport(
       const members = groups.get(value)!;
       return {
         key: value,
-        label: key === 'source' ? value : members[0].resumeLabel,
+        label: key === 'resumeKey' ? members[0].resumeLabel : value,
         smallSample: members.length < 5,
         ...metrics(members, asOf),
       };
@@ -258,16 +259,18 @@ export function buildReport(
     weeks.set(key, ids);
   }
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     weekly: [...weeks.keys()].sort().map((week) => ({ week, ids: weeks.get(week)! })),
     members: rows.map(({ id, title, company }) => ({ id, title, company })),
     asOf,
     filters,
     ...metrics(rows, asOf),
     sources: group('source'),
+    channels: group('channel'),
     resumes: group('resumeKey'),
     dimensions: {
       sources: [...new Set(cohort.map((r) => r.source))].sort(),
+      channels: [...new Set(cohort.map((r) => r.channel))].sort(),
       resumes: [
         ...new Map(
           cohort.map((r) => [r.resumeKey, { key: r.resumeKey, label: r.resumeLabel }]),

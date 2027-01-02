@@ -6,6 +6,7 @@ const app = (patch: Partial<AnalyticsApplication> = {}): AnalyticsApplication =>
   title: 'Role',
   company: 'Example',
   source: 'Captured source',
+  channel: 'unknown',
   status: 'in_progress',
   submittedAt: '2026-09-01T00:00:00.000Z',
   resumeKey: 'version-one',
@@ -53,9 +54,9 @@ describe('submission cohort analytics', () => {
       percent: 100,
       missingEarlierEvidence: 0,
     });
-    expect(report.stages[2].transition).toEqual({ count: 0, denominator: 0, percent: null });
+    expect(report.stages[3].transition).toEqual({ count: 0, denominator: 0, percent: null });
     expect(report.noRecordedResponse).toBe(0);
-    expect(report.stages[1].missingEarlierEvidence).toBe(1);
+    expect(report.stages[2].missingEarlierEvidence).toBe(1);
   });
   it('preserves historical offers after rejection and reopening while current outcomes remain unresolved', () => {
     const application = app({
@@ -75,7 +76,7 @@ describe('submission cohort analytics', () => {
       ],
     });
     const report = buildReport([application], {}, asOf);
-    expect(report.stages[2].count).toBe(1);
+    expect(report.stages[3].count).toBe(1);
     expect(report.unresolved).toBe(1);
     expect(report.reopened).toBe(1);
     expect(report.rejected).toBe(0);
@@ -122,6 +123,37 @@ describe('submission cohort analytics', () => {
     expect(observed.interview).toBeDefined();
     expect(observed.final_interview).toBeDefined();
     expect(observed.human_interaction).toBeUndefined();
+  });
+  it('counts a refusal as an answer but not as interest, and compares channels', () => {
+    const rows = [
+      app({
+        id: 'refused',
+        channel: 'job_site',
+        events: [event('a', 'rejected', '2026-09-03T00:00:00.000Z')],
+      }),
+      app({
+        id: 'invited',
+        channel: 'referral',
+        events: [event('b', 'interview', '2026-09-04T00:00:00.000Z')],
+      }),
+      app({ id: 'silent', channel: 'job_site' }),
+    ];
+    const report = buildReport(rows, {}, asOf);
+    expect(report.ids.recruiter_response).toEqual(['refused', 'invited']);
+    expect(report.ids.positive_response).toEqual(['invited']);
+    expect(report.stages.map((stage) => stage.kind)).toEqual([
+      'recruiter_response',
+      'positive_response',
+      'interview',
+      'offer',
+    ]);
+    expect(report.channels.map(({ key, ids }) => [key, ids.positive_response.length])).toEqual([
+      ['job_site', 0],
+      ['referral', 1],
+    ]);
+    const sites = buildReport(rows, { channel: 'job_site' }, asOf);
+    expect(sites.submitted).toBe(2);
+    expect(sites.dimensions.channels).toEqual(['job_site', 'referral']);
   });
   it('uses inclusive UTC submission days and keeps source and sent-resume groups stable', () => {
     const rows = [
@@ -204,6 +236,7 @@ it('reports hand-counted status cohorts with corrections, weekly membership, sou
   const r = buildReport(rows, {}, asOf);
   expect(r.stages.map((s) => [s.count, s.percent])).toEqual([
     [4, 66.7],
+    [3, 50],
     [1, 16.7],
     [2, 33.3],
   ]);

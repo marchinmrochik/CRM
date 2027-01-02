@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { channels } from './domain';
 
 const link = z
   .url({ protocol: /^https?$/ })
@@ -27,6 +28,8 @@ export const applicationDetails = z
     location: z.string().trim().max(5000),
     workMode: z.enum(['unknown', 'remote', 'hybrid', 'office']),
     url: link,
+    source: z.string().trim().min(1).max(100).optional(),
+    channel: z.enum(channels).nullable().default(null),
     salary: salaryInput.nullable(),
     contacts: z
       .array(

@@ -68,8 +68,8 @@ export const applications: Message[] = [
   ['Show more applications', 'Показать ещё отклики'],
   ['No matching applications.', 'Подходящих откликов нет.'],
   [
-    'Status history counts each application once per stage. Rejections count as answers. Skipped interviews are not inferred. Select a number to see the applications.',
-    'Каждый отклик учитывается один раз на этапе. Отказ считается ответом. Пропущенные интервью не добавляются. Нажмите на число, чтобы увидеть отклики.',
+    'Status history counts each application once per stage. Rejections count as answers, but not as positive replies. Skipped interviews are not inferred. Select a number to see the applications.',
+    'Каждый отклик учитывается один раз на этапе. Отказ считается ответом, но не положительным. Пропущенные интервью не добавляются. Нажмите на число, чтобы увидеть отклики.',
   ],
 
   ['Check for a response', 'Проверить, пришёл ли ответ'],
@@ -405,4 +405,19 @@ export const applications: Message[] = [
   ['Not checked', 'Не проверено'],
   ['Yes, I can', 'Да, подходит'],
   ['No, it does not accept me', 'Нет: виза, страна или другое условие'],
+  ['How you reached them', 'Как вы вышли на компанию'],
+  ['All channels', 'Все способы'],
+  ['Channel comparison', 'Сравнение способов отклика'],
+  ['Positive replies', 'Положительные ответы'],
+  ['Job site', 'Сайт вакансий'],
+  ['Site of the company', 'Сайт компании'],
+  ['A recruiter wrote to me', 'Мне написал рекрутер'],
+  ['Recommended by someone there', 'Меня порекомендовали'],
+  ['I wrote to a person there', 'Я написал сотруднику'],
+  ['Another way', 'Другой способ'],
+  ['Not noted', 'Не указано'],
+  [
+    'Add the date now if you know it. Reminders and preparation start from it.',
+    'Если дата уже известна, добавьте её сейчас: от неё считаются напоминания и подготовка.',
+  ],
 ];

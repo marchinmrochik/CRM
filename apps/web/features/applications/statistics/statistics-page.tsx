@@ -52,6 +52,12 @@ export function StatisticsPage() {
           <Members.Provider value={displayed.members}>
             <StatisticsReport report={displayed} />
             <ComparisonTable
+              groups={displayed.channels}
+              title="Channel comparison"
+              kind="channel"
+              onSelect={(channel) => setFilters({ ...filters, channel })}
+            />
+            <ComparisonTable
               groups={displayed.sources}
               title="Source comparison"
               kind="source"

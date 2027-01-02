@@ -19,6 +19,7 @@ const filterSchema = z
     from: z.union([day, z.literal('')]).optional(),
     to: z.union([day, z.literal('')]).optional(),
     source: z.string().max(100).optional(),
+    channel: z.string().max(100).optional(),
     resumeKey: z.string().max(150).optional(),
   })
   .strict();
@@ -55,6 +56,7 @@ export class AnalyticsService {
             title: String(snapshot.title ?? ''),
             company: String(snapshot.company ?? ''),
             source: String(snapshot.source || 'Unknown'),
+            channel: a.channel ?? 'unknown',
             status: a.status,
             submittedAt: a.submittedAt?.toISOString() ?? null,
             resumeKey: a.resumeId ?? (a.noResume ? 'no-resume' : 'not-recorded'),

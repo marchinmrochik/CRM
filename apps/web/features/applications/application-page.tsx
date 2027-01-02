@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { DeleteRecord, ActivityControls } from './record-controls';
 import { api, ApiError, iso, type Application, type Resume } from '../../lib/api';
 import { fromZone } from '../../lib/zoned-time';
-import { InterviewTime } from './interview-time';
+import { InterviewFields, InterviewTime } from './interview-time';
 import { useRefresh } from '../../components/actions';
 import { useLocale } from '../../components/locale';
 import { NotFound } from '../../components/not-found';
@@ -220,27 +220,7 @@ function ApplicationDetail({ application: a }: { application: Application }) {
                 }
                 onDone={() => void refresh()}
               >
-                <div className="form-row">
-                  <Field label={t('Interview type')}>
-                    <select name="type">
-                      <option value="recruiter">{t('Recruiter')}</option>
-                      <option value="technical">{t('Technical')}</option>
-                      <option value="final">{t('Final')}</option>
-                      <option value="other">{t('Other')}</option>
-                    </select>
-                  </Field>
-                  <Field label={t('Timezone')}>
-                    <input
-                      name="timezone"
-                      defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
-                      required
-                    />
-                  </Field>
-                </div>
-                <Field label={t('Scheduled date')}>
-                  <input name="scheduledAt" type="datetime-local" required />
-                </Field>
-                <p className="muted">{t('The time is on the clock of this time zone.')}</p>
+                <InterviewFields required />
               </Form>
             </AddForm>
           </section>

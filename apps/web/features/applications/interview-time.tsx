@@ -1,5 +1,6 @@
 'use client';
 import { useLocale } from '../../components/locale';
+import { Field } from '../../components/ui';
 import { sameClock, toZone } from '../../lib/zoned-time';
 
 /** The time on the owner's clock, and also on the clock of the interview when it differs. */
@@ -15,6 +16,36 @@ export function InterviewTime({ at, timezone }: { at: string; timezone: string }
           ({t('{time} in {timezone}', { time: toZone(at, timezone).slice(11), timezone })})
         </span>
       )}
+    </>
+  );
+}
+/** Type, time zone and date of an interview. An optional date is sent only when it is filled in. */
+export function InterviewFields({ required = false }: { required?: boolean }) {
+  const { t, label } = useLocale();
+  return (
+    <>
+      <div className="form-row">
+        <Field label={t('Interview type')}>
+          <select name="type">
+            {['recruiter', 'technical', 'final', 'other'].map((type) => (
+              <option key={type} value={type}>
+                {label(type)}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('Timezone')}>
+          <input
+            name="timezone"
+            defaultValue={Intl.DateTimeFormat().resolvedOptions().timeZone}
+            required
+          />
+        </Field>
+      </div>
+      <Field label={t('Scheduled date')}>
+        <input name="scheduledAt" type="datetime-local" required={required} />
+      </Field>
+      <p className="muted">{t('The time is on the clock of this time zone.')}</p>
     </>
   );
 }
